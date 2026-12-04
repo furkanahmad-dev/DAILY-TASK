@@ -3,120 +3,320 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Al-Khaldi Logistics — Daily Notification & Fuel Calling Generator</title>
+  <title>Al-Khaldi Logistics — Unified Daily Operations Suite (3-in-1)</title>
+  <!-- Core Libraries -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
     :root {
-      --bg1: #0f172a;
-      --bg2: #1e293b;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
+      --bg-grad: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      --sidebar-grad: linear-gradient(180deg, #111827 0%, #1e293b 100%);
+      --card-bg: rgba(255, 255, 255, 0.97);
       --accent: #2563eb;
-      --accent2: #0ea5e9;
+      --accent-grad: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --sidebar-text: #f8fafc;
       --border: #e2e8f0;
-      --font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: var(--font);
-      background: linear-gradient(135deg, var(--bg1), var(--bg2));
-      color: var(--text);
-      min-height: 100vh;
-      padding: 18px;
-    }
-    .container { max-width: 1480px; margin: 0 auto; }
-    .topbar {
-      background: rgba(255,255,255,0.96);
-      border-radius: 14px;
-      padding: 16px 22px;
+      font-family: var(--font-family);
+      background: var(--bg-grad);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
       display: flex;
-      flex-wrap: wrap;
+    }
+
+    /* SIDEBAR (Fuel Dashboard Theme) */
+    .sidebar {
+      width: 268px;
+      background: var(--sidebar-grad);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      transition: width 0.25s ease;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+    .sidebar.collapsed { width: 70px; }
+    .sidebar.collapsed .hide-collapsed { display: none !important; }
+
+    .sb-header {
+      padding: 16px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .tc-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent-grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+      overflow: hidden;
+    }
+    .tc-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .sb-title h2 { font-size: 15px; font-weight: 700; line-height: 1.2; }
+    .sb-title span { font-size: 11px; color: #94a3b8; }
+
+    .sb-section-label {
+      padding: 14px 16px 6px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .nav-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s;
+      border: 1px solid transparent;
+    }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+    .nav-item.active {
+      background: var(--accent-grad);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+    .nav-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .sb-footer {
+      padding: 12px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sb-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .sb-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .signature {
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+      padding-top: 2px;
+    }
+
+    /* MAIN WORKSPACE */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100vh;
+    }
+    .topbar {
+      height: 58px;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-      margin-bottom: 18px;
+      gap: 12px;
+      flex-shrink: 0;
     }
-    .brand { display: flex; align-items: center; gap: 14px; }
-    .logo-box {
-      width: 48px; height: 48px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      color: #fff; font-weight: 800; font-size: 18px;
-      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    .top-left { display: flex; align-items: center; gap: 12px; }
+    .toggle-btn {
+      width: 34px; height: 34px; border-radius: 8px;
+      border: 1px solid var(--border); background: #f8fafc;
+      cursor: pointer; font-size: 15px; font-weight: bold;
     }
-    .logo-box img { width: 100%; height: 100%; object-fit: cover; }
-    .brand h1 { font-size: 20px; color: #0f172a; }
-    .brand p { font-size: 12px; color: var(--muted); }
-    .theme-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12px; }
-    .theme-controls label {
-      display: flex; align-items: center; gap: 5px; background: #f8fafc;
-      padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border);
+    .active-tool-info h1 { font-size: 15px; font-weight: 700; color: var(--text-main); }
+    .active-tool-info p { font-size: 11px; color: var(--text-muted); }
+
+    .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    .theme-controls select, .theme-controls input[type="color"] {
-      border: none; background: transparent; cursor: pointer; font-size: 12px;
+    .pill-btn:hover { background: #e2e8f0; }
+    .pill-btn.primary { background: var(--accent-grad); color: #fff; border: none; }
+    .pill-btn.success { background: #16a34a; color: #fff; border: none; }
+    .pill-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* SCROLLABLE MODULE CONTAINER */
+    .workspace-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
     }
-    .upload-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 16px; margin-bottom: 18px;
-    }
+    .module-view { display: none; max-width: 1480px; margin: 0 auto; }
+    .module-view.active { display: block; }
+
+    /* SHARED UI CARDS & TABLES */
     .card {
-      background: var(--card); border-radius: 14px; padding: 18px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
+      margin-bottom: 16px;
+      border: 1px solid rgba(255,255,255,0.4);
     }
     .card h3 {
-      font-size: 15px; margin-bottom: 6px;
-      display: flex; align-items: center; justify-content: space-between;
+      font-size: 15px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
     .badge {
-      font-size: 11px; padding: 3px 8px; border-radius: 999px;
-      background: #e0f2fe; color: #0369a1; font-weight: 600;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 700;
     }
     .badge.ok { background: #dcfce7; color: #15803d; }
-    .card p.hint { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
-    .file-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    input[type="file"] {
-      font-size: 12px; padding: 6px; border: 1px dashed #94a3b8;
-      border-radius: 8px; width: 100%; background: #f8fafc;
+    .hint { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.4; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+
+    .kpi-grad {
+      border-radius: 14px;
+      padding: 16px 18px;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
     }
-    .btn {
-      padding: 8px 14px; border: none; border-radius: 8px;
-      font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.15s;
-      display: inline-flex; align-items: center; gap: 6px;
+    .kg-1 { background: linear-gradient(135deg, #2563eb, #06b6d4); }
+    .kg-2 { background: linear-gradient(135deg, #7c3aed, #ec4899); }
+    .kg-3 { background: linear-gradient(135deg, #059669, #10b981); }
+    .kg-4 { background: linear-gradient(135deg, #ea580c, #f59e0b); }
+    .kg-5 { background: linear-gradient(135deg, #dc2626, #f43f5e); }
+    .kpi-grad h4 { font-size: 11px; opacity: 0.92; text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-grad .num { font-size: 25px; font-weight: 800; margin: 5px 0 2px; }
+    .kpi-grad p { font-size: 11px; opacity: 0.88; }
+
+    input[type="file"].file-box {
+      font-size: 12px;
+      padding: 8px;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 9px;
+      width: 100%;
+      background: #f8fafc;
+      cursor: pointer;
     }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { filter: brightness(1.08); }
-    .btn-success { background: #16a34a; color: #fff; }
-    .btn-success:hover { filter: brightness(1.08); }
-    .btn-outline { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    .tab-btn {
-      padding: 10px 18px; border-radius: 10px; border: none;
-      font-weight: 700; font-size: 13px; cursor: pointer;
-      background: rgba(255,255,255,0.2); color: #fff;
+    .ctrl-input {
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 12px;
+      background: #fff;
+      color: #0f172a;
     }
-    .tab-btn.active { background: #ffffff; color: var(--accent); box-shadow: 0 4px 12px rgba(0,0,0,0.18); }
-    .panel { display: none; }
-    .panel.active { display: block; }
     .toolbar {
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-      justify-content: space-between; margin-bottom: 12px; padding-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
     .toolbar-left, .toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .ctrl-input {
-      padding: 7px 10px; border: 1px solid #cbd5e1;
-      border-radius: 8px; font-size: 12px; background: #fff;
+
+    .sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .sub-tab {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .stats-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .sub-tab.active {
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .stats-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     .stat-pill {
-      background: #f8fafc; border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
     }
+
     .table-wrap {
-      overflow: auto; max-height: 540px;
-      border: 1px solid var(--border); border-radius: 10px;
+      overflow: auto;
+      max-height: 500px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
     }
     table { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
     th {
@@ -127,212 +327,564 @@
     tr:hover td { background: #f8fafc; }
     td input, td select {
       padding: 4px 6px; border: 1px solid #cbd5e1;
-      border-radius: 5px; font-size: 11.5px; width: 100%; min-width: 90px;
+      border-radius: 5px; font-size: 11.5px; width: 100%; min-width: 85px;
     }
     .unmatched { background: #fef2f2 !important; }
-    .footer {
-      text-align: center; color: rgba(255,255,255,0.85);
-      font-size: 12px; margin-top: 18px; padding: 8px;
+    .row-not-updated { background: #fff1f2; }
+
+    .tag-upd { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 11px; }
+    .tag-not { background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 11px; }
+    .tag-acc { background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+    .tag-sig { background: #fecdd3; color: #881337; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+
+    /* SATELLITE MODULE SPECIFIC */
+    .drop-zone-sat {
+      border: 2.5px dashed #10b981;
+      background: #f0fdf4;
+      border-radius: 12px;
+      padding: 28px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .drop-zone-sat:hover { background: #dcfce7; }
+    .log-box {
+      display: none;
+      margin-top: 14px;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px;
+      border-radius: 10px;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.68);
+      display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #ffffff; border-radius: 16px; width: 100%; max-width: 780px;
+      max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+    }
+    .modal-header {
+      padding: 16px 20px; background: #0f172a; color: #fff;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-body { padding: 18px; overflow-y: auto; flex: 1; }
+    .grad-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 14px; }
+    .grad-swatch {
+      height: 38px; border-radius: 8px; cursor: pointer;
+      border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 11px; font-weight: 700;
+    }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 9px; border-radius: 7px; background: #fff;
+      border: 1px solid #cbd5e1; font-size: 11.5px; font-weight: 600;
+    }
+    .chip button { border: none; background: none; color: #dc2626; font-weight: 800; cursor: pointer; }
+
+    /* TOAST */
+    #toastBox {
+      position: fixed; bottom: 18px; right: 18px; z-index: 90;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .toast {
+      background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px;
+      font-size: 12px; font-weight: 600; box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+      border-left: 4px solid #22c55e;
     }
   </style>
 </head>
 <body>
-<div class="container">
-  <!-- TOP HEADER -->
-  <div class="topbar">
-    <div class="brand">
-      <div class="logo-box" id="logoBox">AK</div>
-      <div>
-        <h1>Al-Khaldi Logistics — Daily Operations Sheet Generator</h1>
-        <p>Master Vehicle Sync • Filtered Notification Events Sheet • Diesel Fuel Calling Sheet</p>
+
+  <div id="toastBox"></div>
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-header">
+      <div class="tc-logo" id="tcLogoBox">TC</div>
+      <div class="sb-title hide-collapsed">
+        <h2>Al-Khaldi Logistics</h2>
+        <span>3-in-1 Operations Hub</span>
       </div>
     </div>
-    <div class="theme-controls">
-      <label>BG 1 <input type="color" id="bg1Picker" value="#0f172a"></label>
-      <label>BG 2 <input type="color" id="bg2Picker" value="#1e293b"></label>
-      <label>Card <input type="color" id="cardPicker" value="#ffffff"></label>
-      <label>Font
-        <select id="fontPicker">
-          <option value="'Segoe UI', sans-serif">Segoe UI</option>
-          <option value="Arial, sans-serif">Arial</option>
-          <option value="'Calibri', sans-serif">Calibri</option>
-          <option value="Tahoma, sans-serif">Tahoma</option>
-        </select>
-      </label>
-      <label style="cursor:pointer;">Logo <input type="file" id="logoUpload" accept="image/*" style="display:none;"></label>
+
+    <div class="sb-section-label hide-collapsed">Daily Operations Modules</div>
+    <div class="nav-list">
+      <div class="nav-item active" id="nav-mod1" onclick="switchModule('mod1')">
+        <div class="nav-icon"><i class="fa-solid fa-bell"></i></div>
+        <div class="hide-collapsed">
+          <div>1. Notification & Fuel Calling</div>
+          <div style="font-size:10px;opacity:0.8;font-weight:400;">Events + Diesel Bills + Master</div>
+        </div>
+      </div>
+
+      <div class="nav-item" id="nav-mod2" onclick="switchModule('mod2')">
+        <div class="nav-icon"><i class="fa-solid fa-satellite-dish"></i></div>
+        <div class="hide-collapsed">
+          <div>2. Satellite Signal Follow-Up</div>
+          <div style="font-size:10px;opacity:0.8;font-weight:400;">Day / Night / 24-Hr GSM Check</div>
+        </div>
+      </div>
+
+      <div class="nav-item" id="nav-mod3" onclick="switchModule('mod3')">
+        <div class="nav-icon"><i class="fa-solid fa-truck-fast"></i></div>
+        <div class="hide-collapsed">
+          <div>3. 5-Group Last Update</div>
+          <div style="font-size:10px;opacity:0.8;font-weight:400;">Fuel, SABIC, Sat, Car, SPP</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-footer">
+      <button class="sb-btn" onclick="openThemeModal()">
+        <i class="fa-solid fa-palette"></i>
+        <span class="hide-collapsed">Theme & Gradients</span>
+      </button>
+      <div class="signature hide-collapsed">Design by Furkan Ahmad</div>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <div class="main-area">
+    <header class="topbar">
+      <div class="top-left">
+        <button class="toggle-btn" onclick="document.getElementById('sidebar').classList.toggle('collapsed')" title="Toggle Sidebar">☰</button>
+        <div class="active-tool-info">
+          <h1 id="topModuleTitle">1. Daily Notification & Diesel Calling Generator</h1>
+          <p id="topModuleDesc">Master Vehicle Sync (Permanent) • Valid Notification Events • Diesel Fuel Calling (AM/PM & Day/Night Shift)</p>
+        </div>
+      </div>
+      <div class="top-right">
+        <span class="badge ok" id="topMasterStatus">Master: 0 Vehicles</span>
+        <button class="pill-btn" onclick="openThemeModal()"><i class="fa-solid fa-palette"></i> Theme</button>
+      </div>
+    </header>
+
+    <div class="workspace-scroll">
+
+      <!-- =================================================================== -->
+      <!-- MODULE 1: NOTIFICATION & DIESEL CALLING GENERATOR                   -->
+      <!-- =================================================================== -->
+      <div class="module-view active" id="mod1">
+        <div class="grid-3" style="margin-bottom:14px;">
+          <!-- Master File -->
+          <div class="card" style="margin-bottom:0;">
+            <h3>1. Master Vehicle File <span class="badge" id="m1MasterBadge">0 Vehicles</span></h3>
+            <p class="hint">Upload <b>master.xlsx</b> (DOOR NO., PLATE, ID, NAME, PROJECT, CONTACT). Permanently saved in browser until replaced.</p>
+            <div id="m1MasterSavedInfo" style="font-size:11px;font-weight:700;margin-bottom:8px;color:#64748b;">Checking saved Master...</div>
+            <input type="file" class="file-box" id="m1MasterInput" accept=".xlsx,.xls,.csv" />
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              <button class="pill-btn" onclick="switchM1Tab('m1MasterTab')">Edit Master</button>
+              <button class="pill-btn success" onclick="exportM1MasterExcel()">Download Master .xlsx</button>
+            </div>
+          </div>
+
+          <!-- Notification Raw -->
+          <div class="card" style="margin-bottom:0;">
+            <h3>2. Notification Raw Events <span class="badge" id="m1NotifBadge">0 Events</span></h3>
+            <p class="hint">Upload <b>notification_Events_xxxx.xlsx</b>. Valid events filter, same-day dedup & Master lookup auto-apply.</p>
+            <input type="file" class="file-box" id="m1NotifInput" accept=".xlsx,.xls,.csv" />
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              <button class="pill-btn primary" onclick="switchM1Tab('m1NotifTab')">View Notification</button>
+              <button class="pill-btn success" onclick="exportM1NotifExcel()">Export Notification .xlsx</button>
+            </div>
+          </div>
+
+          <!-- Fuel Bills Raw -->
+          <div class="card" style="margin-bottom:0;">
+            <h3>3. Fuel Bills Raw Report <span class="badge" id="m1FuelBadge">0 Bills</span></h3>
+            <p class="hint">Upload <b>bills_download_bills_link_xxxx.xlsx</b>. Cash→FUELWAY, Balance→PETRO APP, Liter slabs & AM/PM Shift.</p>
+            <input type="file" class="file-box" id="m1BillsInput" accept=".xlsx,.xls,.csv" />
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              <button class="pill-btn primary" onclick="switchM1Tab('m1FuelTab')">View Calling</button>
+              <button class="pill-btn success" onclick="exportM1FuelExcel()">Export Calling .xlsx</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-tabs">
+          <button class="sub-tab active" id="btn-m1NotifTab" onclick="switchM1Tab('m1NotifTab')">File 1: Daily Notification Sheet</button>
+          <button class="sub-tab" id="btn-m1FuelTab" onclick="switchM1Tab('m1FuelTab')">File 2: Diesel Calling Sheet</button>
+          <button class="sub-tab" id="btn-m1MasterTab" onclick="switchM1Tab('m1MasterTab')">Master File Manager (Add / Edit / Update)</button>
+        </div>
+
+        <!-- M1 Panel: Notification -->
+        <div class="card m1-panel" id="m1NotifTab">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <label style="font-size:12px;font-weight:700;">Followed By:</label>
+              <input type="text" id="m1DefaultFollower" class="ctrl-input" value="FURKAN" />
+              <button class="pill-btn primary" onclick="applyM1FollowerAll()">Apply to All</button>
+              <input type="text" id="m1NotifSearch" class="ctrl-input" placeholder="Search Door, Plate, Project..." oninput="renderM1NotifTable()" />
+            </div>
+            <div class="toolbar-right">
+              <button class="pill-btn success" onclick="exportM1NotifExcel()"><i class="fa-solid fa-download"></i> Download Notification (.xlsx)</button>
+            </div>
+          </div>
+          <div class="stats-bar" id="m1NotifStats"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>DATE</th><th>DOOR NO</th><th>PLATE NO</th><th>DRIVER ID</th><th>DRIVER</th><th>PROJECT</th><th>MOBILE NO</th>
+                  <th>NOTIFICATION TYPE</th><th>NOTIFICATION TIME & DATE</th><th>EVENT NAME</th><th>STATUS</th><th>REMARK</th><th>EXCEEDING SPEED</th><th>FOLLOWED BY</th><th>EVENT LOCATION</th>
+                </tr>
+              </thead>
+              <tbody id="m1NotifTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- M1 Panel: Diesel Calling -->
+        <div class="card m1-panel" id="m1FuelTab" style="display:none;">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <label style="font-size:12px;font-weight:700;">Call Received By:</label>
+              <input type="text" id="m1DefaultReceiver" class="ctrl-input" value="FURKAN" />
+              <button class="pill-btn primary" onclick="applyM1ReceiverAll()">Apply to All</button>
+              <select id="m1FuelStationFilter" class="ctrl-input" onchange="renderM1FuelTable()">
+                <option value="ALL">All Stations (FUELWAY & PETRO APP)</option>
+                <option value="FUELWAY">FUELWAY Only</option>
+                <option value="PETRO APP">PETRO APP Only</option>
+              </select>
+              <input type="text" id="m1FuelSearch" class="ctrl-input" placeholder="Search Door, Plate, Driver..." oninput="renderM1FuelTable()" />
+            </div>
+            <div class="toolbar-right">
+              <button class="pill-btn success" onclick="exportM1FuelExcel()"><i class="fa-solid fa-download"></i> Download Calling (.xlsx)</button>
+            </div>
+          </div>
+          <div class="stats-bar" id="m1FuelStats"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>DATE</th><th>Door No</th><th>Plate No</th><th>Driver Name / Emp</th><th>Project</th><th>Shift</th><th>Station Name</th>
+                  <th>Fuel Issue(LTR)</th><th>Raw Liters</th><th>Issue Resolve Time</th><th>Status</th><th>Call Received By</th><th>REMARK</th><th>Fuel Restriction By Limit</th>
+                </tr>
+              </thead>
+              <tbody id="m1FuelTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- M1 Panel: Master Editor -->
+        <div class="card m1-panel" id="m1MasterTab" style="display:none;">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <button class="pill-btn primary" onclick="addM1MasterRow()">+ Add New Vehicle</button>
+              <input type="text" id="m1MasterSearch" class="ctrl-input" placeholder="Search Door, Plate, ID, Name, Project..." oninput="renderM1MasterTable()" />
+            </div>
+            <div class="toolbar-right">
+              <button class="pill-btn" onclick="saveM1MasterManual()">Save in Browser</button>
+              <button class="pill-btn success" onclick="exportM1MasterExcel()">Download Updated Master (.xlsx)</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>DOOR NO.</th><th>PLATE</th><th>ID</th><th>NAME</th><th>PROJECT</th><th>CONTACT</th><th>Action</th></tr>
+              </thead>
+              <tbody id="m1MasterTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- MODULE 2: SATELLITE SIGNAL FOLLOW-UP (24H / DAY / NIGHT)            -->
+      <!-- =================================================================== -->
+      <div class="module-view" id="mod2">
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <span class="badge ok" id="satModeBadge">DAY SHIFT (08:00 - 18:00 / 24H)</span>
+              <button class="pill-btn primary sat-mode-btn" data-mode="DAY" onclick="applySatPreset('DAY')">Day (08:00 - 18:00)</button>
+              <button class="pill-btn sat-mode-btn" data-mode="NIGHT" onclick="applySatPreset('NIGHT')">Night (19:00 - 05:00)</button>
+              <button class="pill-btn sat-mode-btn" data-mode="24HR" onclick="applySatPreset('24HR')">All 24 Hour (00:00 - 23:00)</button>
+            </div>
+            <div class="toolbar-right">
+              <button class="pill-btn" onclick="document.getElementById('satFileInput').click()"><i class="fa-solid fa-upload"></i> Upload Excel</button>
+              <button class="pill-btn success" id="satDownloadBtn" disabled onclick="downloadSatReport()"><i class="fa-solid fa-download"></i> Download Report</button>
+            </div>
+          </div>
+
+          <div class="grid-5">
+            <div>
+              <label style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:4px;">START HOUR (24H: 0-23)</label>
+              <input type="number" id="satFirstSlotHour" class="ctrl-input" style="width:100%;" value="8" min="0" max="23" oninput="updateSatBadge()" />
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:4px;">TOTAL SLOTS (HOURS)</label>
+              <input type="number" id="satNSlots" class="ctrl-input" style="width:100%;" value="11" min="1" max="24" oninput="updateSatBadge()" />
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:4px;">STOPPED AFTER (HRS)</label>
+              <input type="number" id="satStoppedAfter" class="ctrl-input" style="width:100%;" value="3" min="0.5" max="24" step="0.5" />
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:4px;">2-HR MIN GAP (MIN)</label>
+              <input type="number" id="satTwoHrGap" class="ctrl-input" style="width:100%;" value="90" min="10" max="600" />
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:4px;">LONG GAP SLOTS (ORANGE)</label>
+              <input type="number" id="satLongGapSlots" class="ctrl-input" style="width:100%;" value="3" min="2" max="24" />
+            </div>
+          </div>
+
+          <div class="drop-zone-sat" id="satDropZone" onclick="document.getElementById('satFileInput').click()">
+            <h3 style="justify-content:center;color:#166534;font-size:16px;">Drop "notification_Multi_Sensors_Enhanced_xxxx.xlsx" here</h3>
+            <p class="hint" style="margin-bottom:0;">or click here to select Excel file (.xlsx / .xls) — Auto-generates color-coded ExcelJS report</p>
+            <input type="file" id="satFileInput" accept=".xlsx,.xls" style="display:none;" />
+          </div>
+
+          <div class="grid-4" id="satKpiRow" style="display:none;margin-top:16px;">
+            <div class="kpi-grad kg-1"><h4>Total Units</h4><div class="num" id="satKTotal">0</div></div>
+            <div class="kpi-grad kg-3"><h4>Updated GSM</h4><div class="num" id="satKHourly">0</div></div>
+            <div class="kpi-grad kg-4"><h4>Update in 2 Hr</h4><div class="num" id="satK2Hr">0</div></div>
+            <div class="kpi-grad kg-5"><h4>Not Update</h4><div class="num" id="satKStop">0</div></div>
+          </div>
+
+          <div class="log-box" id="satLogBox"></div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- MODULE 3: 5-GROUP FLEET LAST UPDATE GENERATOR                       -->
+      <!-- =================================================================== -->
+      <div class="module-view" id="mod3">
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <label class="pill-btn success" style="cursor:pointer;">
+                <i class="fa-solid fa-folder-plus"></i> Sync All 5 Project Files
+                <input type="file" id="g5BulkFilesInput" accept=".xlsx,.xls,.csv" multiple style="display:none;" onchange="handleG5BulkFiles(event)" />
+              </label>
+              <button class="pill-btn" onclick="openG5Modal()">
+                <i class="fa-solid fa-pen-to-square"></i> Edit Vehicle Lists (<span id="g5TotalSavedBadge">0</span>)
+              </button>
+            </div>
+            <div class="toolbar-right">
+              <button class="pill-btn success" id="g5BtnAll5" disabled onclick="downloadG5All5()"><i class="fa-solid fa-file-arrow-down"></i> Download All 5 Files</button>
+              <button class="pill-btn primary" id="g5BtnCombined" disabled onclick="downloadG5Combined()"><i class="fa-solid fa-layer-group"></i> 5-in-1 Excel</button>
+            </div>
+          </div>
+
+          <div class="grid-3" style="align-items:center;">
+            <div style="grid-column: span 2;">
+              <div id="g5DropZone" onclick="document.getElementById('g5MasterInput').click()"
+                   style="border:2px dashed #3b82f6;background:#eff6ff;border-radius:12px;padding:24px;text-align:center;cursor:pointer;">
+                <input type="file" id="g5MasterInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleG5MasterSelect(event)" />
+                <h3 style="justify-content:center;color:#1e3a8a;" id="g5UploadTitle">Click or Drop Master Last Update File</h3>
+                <p class="hint" style="margin-bottom:0;" id="g5UploadSub">Supports <b>al-khaldi_Last Update_YYYY-MM-DD.xlsx</b> (Auto-detects Creation Date & Sensors)</p>
+                <div id="g5MetaBadge" style="display:none;margin-top:8px;font-size:12px;font-weight:700;color:#15803d;"></div>
+              </div>
+            </div>
+
+            <div style="background:#f8fafc;padding:14px;border-radius:12px;border:1px solid #e2e8f0;">
+              <div style="font-size:12px;font-weight:700;margin-bottom:8px;">Report Rules</div>
+              <div style="display:flex;gap:8px;margin-bottom:8px;">
+                <div style="flex:1;">
+                  <label style="font-size:11px;font-weight:600;">Cutoff (Hrs)</label>
+                  <input type="number" id="g5ThresholdHrs" value="4" step="0.5" class="ctrl-input" style="width:100%;" onchange="reprocessG5()" />
+                </div>
+                <div style="flex:1;">
+                  <label style="font-size:11px;font-weight:600;">Action Mode</label>
+                  <select id="g5ActionMode" class="ctrl-input" style="width:100%;" onchange="reprocessG5()">
+                    <option value="blank" selected>Keep Blank</option>
+                    <option value="smart">Auto-Suggest</option>
+                  </select>
+                </div>
+              </div>
+              <label style="font-size:11.5px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="g5SameDateCheck" checked onchange="reprocessG5()" /> Same-Date Check
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Group KPI Strip -->
+        <div class="grid-5" id="g5KpiStrip"></div>
+
+        <!-- Group Tabs & Preview Table -->
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-left" id="g5TabsBar"></div>
+            <div class="toolbar-right">
+              <button class="pill-btn" onclick="openG5Modal(g5ActiveKey)">Edit This List</button>
+              <button class="pill-btn success" id="g5BtnCurrent" disabled onclick="downloadG5Single(g5ActiveKey)">Download Current Excel</button>
+            </div>
+          </div>
+
+          <div class="toolbar" style="border-bottom:none;padding-bottom:0;">
+            <div class="toolbar-left">
+              <button class="pill-btn primary" id="g5FiltAll" onclick="setG5Filter('ALL')">All (<span id="g5CntAll">0</span>)</button>
+              <button class="pill-btn" id="g5FiltNot" onclick="setG5Filter('NOT_UPDATED')">Not Updated (<span id="g5CntNot">0</span>)</button>
+              <button class="pill-btn" id="g5FiltUpd" onclick="setG5Filter('UPDATED')">Updated (<span id="g5CntUpd">0</span>)</button>
+            </div>
+            <div class="toolbar-right">
+              <input type="text" id="g5SearchInput" class="ctrl-input" placeholder="Search Unit, Location, Reason..." oninput="renderG5Table()" />
+            </div>
+          </div>
+
+          <div class="table-wrap" style="margin-top:10px;">
+            <table>
+              <thead id="g5TableHead"></thead>
+              <tbody id="g5TableBody">
+                <tr><td colspan="9" style="text-align:center;padding:30px;color:#64748b;">Upload Master Last Update file above to view 5-Group reports.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 
-  <!-- 3 UPLOAD CARDS -->
-  <div class="upload-grid">
-    <!-- MASTER FILE -->
-    <div class="card">
-      <h3>1. Master Vehicle File <span class="badge" id="masterBadge">0 Vehicles</span></h3>
-      <p class="hint">Upload <b>master.xlsx</b> (DOOR NO., PLATE, ID, NAME, PROJECT, CONTACT). Auto-saved permanently until you replace it.</p>
-      <div id="masterSavedInfo" style="font-size:11.5px;font-weight:600;margin-bottom:8px;color:#64748b;">Checking saved Master...</div>
-      <input type="file" id="masterFileInput" accept=".xlsx,.xls,.csv" />
-      <div class="file-row" style="margin-top:10px;">
-        <button class="btn btn-outline" onclick="switchTab('masterTab')">Edit / Update Master</button>
-        <button class="btn btn-success" onclick="exportMasterExcel()">Download Master .xlsx</button>
+  <!-- MODAL: 5-GROUP VEHICLE LIST STUDIO -->
+  <div class="modal-backdrop" id="g5Modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>5-Group Vehicle List Manager</h3>
+        <button class="pill-btn" onclick="closeModal('g5Modal')">✕</button>
       </div>
-    </div>
-
-    <!-- NOTIFICATION RAW -->
-    <div class="card">
-      <h3>2. Notification Raw Events <span class="badge" id="notifBadge">0 Events</span></h3>
-      <p class="hint">Upload <b>notification_Events_xxxx.xlsx</b>. Valid events filter, dedup & Master details auto-apply.</p>
-      <input type="file" id="notifFileInput" accept=".xlsx,.xls,.csv" />
-      <div class="file-row" style="margin-top:10px;">
-        <button class="btn btn-primary" onclick="switchTab('notifTab')">Open Notification Sheet</button>
-        <button class="btn btn-success" onclick="exportNotifExcel()">Export Notification .xlsx</button>
-      </div>
-    </div>
-
-    <!-- BILLS / FUEL RAW -->
-    <div class="card">
-      <h3>3. Fuel Bills Raw Report <span class="badge" id="fuelBadge">0 Bills</span></h3>
-      <p class="hint">Upload <b>bills_download_bills_link_xxxx.xlsx</b>. Cash→FUELWAY, Balance→PETRO APP & Liter slabs auto-apply.</p>
-      <input type="file" id="billsFileInput" accept=".xlsx,.xls,.csv" />
-      <div class="file-row" style="margin-top:10px;">
-        <button class="btn btn-primary" onclick="switchTab('fuelTab')">Open Calling Sheet</button>
-        <button class="btn btn-success" onclick="exportFuelExcel()">Export Calling .xlsx</button>
+      <div class="modal-body">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;" id="g5ModalTabs"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+          <strong id="g5ModalGroupTitle">Fuel & Water</strong>
+          <div style="display:flex;gap:6px;">
+            <label class="pill-btn primary" style="cursor:pointer;">
+              Upload Project Excel
+              <input type="file" accept=".xlsx,.xls,.csv,.txt" style="display:none;" onchange="importG5GroupFile(event)" />
+            </label>
+            <button class="pill-btn" onclick="clearG5SingleGroup()">Clear List</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <textarea id="g5PasteArea" rows="2" class="ctrl-input" style="flex:1;font-family:monospace;" placeholder="Paste vehicle units (one per line or comma separated)..."></textarea>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <button class="pill-btn success" onclick="applyG5Paste('add')">+ Add</button>
+            <button class="pill-btn" onclick="applyG5Paste('replace')">Replace</button>
+          </div>
+        </div>
+        <div id="g5ChipsBox" style="max-height:220px;overflow-y:auto;padding:10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;display:flex;flex-wrap:wrap;gap:6px;"></div>
       </div>
     </div>
   </div>
 
-  <!-- NAVIGATION TABS -->
-  <div class="tabs">
-    <button class="tab-btn active" id="btn-notifTab" onclick="switchTab('notifTab')">File 1: Daily Notification Sheet</button>
-    <button class="tab-btn" id="btn-fuelTab" onclick="switchTab('fuelTab')">File 2: Diesel Calling Sheet</button>
-    <button class="tab-btn" id="btn-masterTab" onclick="switchTab('masterTab')">Master File Manager (Add / Edit / Update)</button>
-  </div>
-
-  <!-- PANEL 1: NOTIFICATION SHEET -->
-  <div class="card panel active" id="notifTab">
-    <div class="toolbar">
-      <div class="toolbar-left">
-        <label style="font-size:12px;font-weight:600;">Followed By (Default):</label>
-        <input type="text" id="defaultFollower" class="ctrl-input" value="FURKAN" placeholder="Enter Follower Name" />
-        <button class="btn btn-primary" onclick="applyFollowerToAll()">Apply Follower to All</button>
-        <input type="text" id="notifSearch" class="ctrl-input" placeholder="Search Door, Plate, Project, Event..." oninput="renderNotifTable()" />
+  <!-- MODAL: THEME & GRADIENT CUSTOMIZER -->
+  <div class="modal-backdrop" id="themeModal">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-header">
+        <h3>Theme & Gradient Customizer</h3>
+        <button class="pill-btn" onclick="closeModal('themeModal')">✕</button>
       </div>
-      <div class="toolbar-right">
-        <button class="btn btn-success" onclick="exportNotifExcel()">Download Notification Sheet (.xlsx)</button>
+      <div class="modal-body">
+        <label style="font-size:12px;font-weight:700;">Background & Sidebar Gradient Presets</label>
+        <div class="grad-presets">
+          <div class="grad-swatch" style="background:linear-gradient(135deg,#0f172a,#1e1b4b)" onclick="applyThemePreset('linear-gradient(135deg,#0f172a,#1e1b4b)','linear-gradient(180deg,#111827,#1e293b)','linear-gradient(135deg,#2563eb,#06b6d4)')">Midnight Blue</div>
+          <div class="grad-swatch" style="background:linear-gradient(135deg,#134e4a,#0f172a)" onclick="applyThemePreset('linear-gradient(135deg,#134e4a,#0f172a)','linear-gradient(180deg,#042f2e,#111827)','linear-gradient(135deg,#0d9488,#22c55e)')">Emerald Fleet</div>
+          <div class="grad-swatch" style="background:linear-gradient(135deg,#311042,#1e1b4b)" onclick="applyThemePreset('linear-gradient(135deg,#311042,#1e1b4b)','linear-gradient(180deg,#1f102e,#111827)','linear-gradient(135deg,#9333ea,#ec4899)')">Royal Purple</div>
+          <div class="grad-swatch" style="background:linear-gradient(135deg,#1e293b,#334155)" onclick="applyThemePreset('linear-gradient(135deg,#1e293b,#334155)','linear-gradient(180deg,#0f172a,#1e293b)','linear-gradient(135deg,#f59e0b,#ea580c)')">Amber Steel</div>
+          <div class="grad-swatch" style="background:linear-gradient(135deg,#0c4a6e,#1e3a8a)" onclick="applyThemePreset('linear-gradient(135deg,#0c4a6e,#1e3a8a)','linear-gradient(180deg,#082f49,#172554)','linear-gradient(135deg,#0284c7,#38bdf8)')">Ocean Sky</div>
+          <div class="grad-swatch" style="background:linear-gradient(135deg,#18181b,#27272a)" onclick="applyThemePreset('linear-gradient(135deg,#18181b,#27272a)','linear-gradient(180deg,#09090b,#18181b)','linear-gradient(135deg,#ef4444,#f97316)')">Carbon Red</div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Font Family</label>
+          <select class="ctrl-input" style="width:100%;" onchange="document.documentElement.style.setProperty('--font-family', this.value); savePortalTheme();">
+            <option value="'Segoe UI', Tahoma, sans-serif">Segoe UI</option>
+            <option value="Arial, sans-serif">Arial</option>
+            <option value="'Calibri', sans-serif">Calibri</option>
+            <option value="Tahoma, sans-serif">Tahoma</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Upload Custom Logo (replaces TC badge)</label>
+          <input type="file" accept="image/*" onchange="uploadCustomLogo(event)" />
+        </div>
       </div>
-    </div>
-    <div class="stats-bar" id="notifStats"></div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>DATE</th>
-            <th>DOOR NO</th>
-            <th>PLATE NO</th>
-            <th>DRIVER ID</th>
-            <th>DRIVER</th>
-            <th>PROJECT</th>
-            <th>MOBILE NO</th>
-            <th>NOTIFICATION TYPE</th>
-            <th>NOTIFICATION TIME & DATE</th>
-            <th>EVENT NAME</th>
-            <th>STATUS</th>
-            <th>REMARK</th>
-            <th>EXCEEDING SPEED</th>
-            <th>FOLLOWED BY</th>
-            <th>EVENT LOCATION</th>
-          </tr>
-        </thead>
-        <tbody id="notifTbody"></tbody>
-      </table>
     </div>
   </div>
-
-  <!-- PANEL 2: DIESEL CALLING SHEET -->
-  <div class="card panel" id="fuelTab">
-    <div class="toolbar">
-      <div class="toolbar-left">
-        <label style="font-size:12px;font-weight:600;">Call Received By (Default):</label>
-        <input type="text" id="defaultReceiver" class="ctrl-input" value="FURKAN" placeholder="Enter Call Receiver Name" />
-        <button class="btn btn-primary" onclick="applyReceiverToAll()">Apply Receiver to All</button>
-        <select id="fuelStationFilter" class="ctrl-input" onchange="renderFuelTable()">
-          <option value="ALL">All Stations (FUELWAY & PETRO APP)</option>
-          <option value="FUELWAY">FUELWAY Only</option>
-          <option value="PETRO APP">PETRO APP Only</option>
-        </select>
-        <input type="text" id="fuelSearch" class="ctrl-input" placeholder="Search Door, Plate, Driver, Project..." oninput="renderFuelTable()" />
-      </div>
-      <div class="toolbar-right">
-        <button class="btn btn-success" onclick="exportFuelExcel()">Download Calling Sheet (.xlsx)</button>
-      </div>
-    </div>
-    <div class="stats-bar" id="fuelStats"></div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>DATE</th>
-            <th>Door No</th>
-            <th>Plate No</th>
-            <th>Driver Name / Emp</th>
-            <th>Project</th>
-            <th>Shift</th>
-            <th>Station Name</th>
-            <th>Fuel Issue(LTR)</th>
-            <th>Raw Liters</th>
-            <th>Issue Resolve Time</th>
-            <th>Status</th>
-            <th>Call Received By</th>
-            <th>REMARK</th>
-            <th>Fuel Restriction By Limit</th>
-          </tr>
-        </thead>
-        <tbody id="fuelTbody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- PANEL 3: MASTER EDITOR -->
-  <div class="card panel" id="masterTab">
-    <div class="toolbar">
-      <div class="toolbar-left">
-        <button class="btn btn-primary" onclick="addMasterRow()">+ Add New Vehicle</button>
-        <input type="text" id="masterSearch" class="ctrl-input" placeholder="Search Door, Plate, ID, Name, Project..." oninput="renderMasterTable()" />
-      </div>
-      <div class="toolbar-right">
-        <button class="btn btn-outline" onclick="saveMasterLocal()">Save in Browser</button>
-        <button class="btn btn-success" onclick="exportMasterExcel()">Download Updated Master (.xlsx)</button>
-      </div>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>DOOR NO.</th>
-            <th>PLATE</th>
-            <th>ID</th>
-            <th>NAME</th>
-            <th>PROJECT</th>
-            <th>CONTACT</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="masterTbody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="footer">Design by Furkan Ahmad • Al-Khaldi Logistics Fleet & Fuel Operations</div>
-</div>
 
 <script>
-  let masterData = [];
-  let notifRows = [];
-  let fuelRows = [];
+  // =========================================================================
+  // GLOBAL NAVIGATION & THEME
+  // =========================================================================
+  const MODULE_INFO = {
+    mod1: { title: "1. Daily Notification & Diesel Calling Generator", desc: "Master Vehicle Sync (Permanent) • Valid Notification Events • Diesel Fuel Calling (AM/PM & Day/Night Shift)" },
+    mod2: { title: "2. Satellite Signal Follow-Up (24H / Day / Night)", desc: "Hourly GSM Signal Tracking • NOT UPDATE & 2-Hr Median Gap Detection • Color-Coded ExcelJS Export" },
+    mod3: { title: "3. 5-Group Fleet Last Update Generator", desc: "Fuel & Water, SABIC, Satellite Trucks, Small Car & SPP Project Automated Status & Sensor Reports" }
+  };
 
-  // --- PERSISTENT MASTER STORAGE (IndexedDB + localStorage backup) ---
+  function switchModule(modId) {
+    document.querySelectorAll('.module-view').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    document.getElementById(modId).classList.add('active');
+    document.getElementById('nav-' + modId).classList.add('active');
+    document.getElementById('topModuleTitle').textContent = MODULE_INFO[modId].title;
+    document.getElementById('topModuleDesc').textContent = MODULE_INFO[modId].desc;
+  }
+
+  function openThemeModal() { document.getElementById('themeModal').classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function applyThemePreset(bg, sb, ac) {
+    document.documentElement.style.setProperty('--bg-grad', bg);
+    document.documentElement.style.setProperty('--sidebar-grad', sb);
+    document.documentElement.style.setProperty('--accent-grad', ac);
+    savePortalTheme();
+  }
+
+  function savePortalTheme() {
+    const st = getComputedStyle(document.documentElement);
+    try {
+      localStorage.setItem('ak_unified_theme_v1', JSON.stringify({
+        bg: st.getPropertyValue('--bg-grad'),
+        sb: st.getPropertyValue('--sidebar-grad'),
+        ac: st.getPropertyValue('--accent-grad'),
+        font: st.getPropertyValue('--font-family')
+      }));
+    } catch(e) {}
+  }
+
+  function uploadCustomLogo(e) {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => { document.getElementById('tcLogoBox').innerHTML = `<img src="${ev.target.result}" alt="Logo">`; };
+    r.readAsDataURL(f);
+  }
+
+  function toast(msg) {
+    const box = document.getElementById('toastBox');
+    const div = document.createElement('div');
+    div.className = 'toast';
+    div.textContent = msg;
+    box.appendChild(div);
+    setTimeout(() => div.remove(), 3400);
+  }
+
+  function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  // =========================================================================
+  // MODULE 1: NOTIFICATION & DIESEL CALLING + PERMANENT MASTER STORAGE
+  // =========================================================================
+  let m1Master = [];
+  let m1NotifRows = [];
+  let m1FuelRows = [];
+
   const DB_NAME = 'AlKhaldiFleetMasterDB';
   const STORE_NAME = 'masterStore';
 
@@ -342,18 +894,15 @@
       const req = indexedDB.open(DB_NAME, 1);
       req.onupgradeneeded = e => {
         const db = e.target.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          db.createObjectStore(STORE_NAME);
-        }
+        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });
   }
 
-  async function persistMasterData(data, fileName = '') {
+  async function persistM1Master(data, fileName = '') {
     try { localStorage.setItem('ak_master_v1', JSON.stringify(data)); } catch(e) {}
-    try { localStorage.setItem('ak_master_meta_v1', JSON.stringify({ fileName, updatedAt: new Date().toLocaleString() })); } catch(e) {}
     try {
       const db = await openMasterDB();
       const tx = db.transaction(STORE_NAME, 'readwrite');
@@ -363,109 +912,60 @@
     } catch(e) {}
   }
 
-  async function loadPersistedMaster() {
-    let loaded = null;
-    let meta = null;
+  async function loadM1Master() {
+    let loaded = null, meta = null;
     try {
       const db = await openMasterDB();
       loaded = await new Promise(res => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).get('masterRecords');
-        req.onsuccess = () => res(req.result || null);
-        req.onerror = () => res(null);
+        const r = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get('masterRecords');
+        r.onsuccess = () => res(r.result || null); r.onerror = () => res(null);
       });
       meta = await new Promise(res => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).get('masterMeta');
-        req.onsuccess = () => res(req.result || null);
-        req.onerror = () => res(null);
+        const r = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get('masterMeta');
+        r.onsuccess = () => res(r.result || null); r.onerror = () => res(null);
       });
     } catch(e) {}
-
     if (!loaded) {
-      try {
-        const raw = localStorage.getItem('ak_master_v1');
-        if (raw) loaded = JSON.parse(raw);
-        const mRaw = localStorage.getItem('ak_master_meta_v1');
-        if (mRaw) meta = JSON.parse(mRaw);
-      } catch(e) {}
+      try { loaded = JSON.parse(localStorage.getItem('ak_master_v1') || 'null'); } catch(e) {}
     }
-
-    if (Array.isArray(loaded) && loaded.length > 0) {
-      masterData = loaded;
-      updateMasterBadge(meta);
-      renderMasterTable();
+    if (Array.isArray(loaded) && loaded.length) {
+      m1Master = loaded;
+      updateM1MasterUI(meta);
+      renderM1MasterTable();
     }
   }
 
-  window.addEventListener('DOMContentLoaded', () => {
-    loadPersistedMaster();
-  });
-
-  document.getElementById('bg1Picker').addEventListener('input', e => document.documentElement.style.setProperty('--bg1', e.target.value));
-  document.getElementById('bg2Picker').addEventListener('input', e => document.documentElement.style.setProperty('--bg2', e.target.value));
-  document.getElementById('cardPicker').addEventListener('input', e => document.documentElement.style.setProperty('--card', e.target.value));
-  document.getElementById('fontPicker').addEventListener('change', e => document.documentElement.style.setProperty('--font', e.target.value));
-  document.getElementById('logoUpload').addEventListener('change', e => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      document.getElementById('logoBox').innerHTML = `<img src="${ev.target.result}" alt="Logo">`;
-    };
-    reader.readAsDataURL(file);
-  });
-
-  function switchTab(tabId) {
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(tabId).classList.add('active');
-    document.getElementById('btn-' + tabId).classList.add('active');
+  function updateM1MasterUI(meta = null) {
+    const count = m1Master.length;
+    document.getElementById('m1MasterBadge').textContent = `${count} Vehicles`;
+    document.getElementById('m1MasterBadge').className = count ? 'badge ok' : 'badge';
+    document.getElementById('topMasterStatus').textContent = `Master: ${count} Vehicles`;
+    const info = document.getElementById('m1MasterSavedInfo');
+    if (count) {
+      info.textContent = `Master permanently saved in browser${meta && meta.updatedAt ? ' (' + meta.updatedAt + ')' : ''}.`;
+      info.style.color = '#15803d';
+    } else {
+      info.textContent = 'No Master file saved yet.';
+      info.style.color = '#64748b';
+    }
   }
 
-  function normKey(v) {
-    return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  function switchM1Tab(id) {
+    document.querySelectorAll('.m1-panel').forEach(p => p.style.display = 'none');
+    document.querySelectorAll('#mod1 .sub-tab').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).style.display = 'block';
+    document.getElementById('btn-' + id).classList.add('active');
   }
 
-  function findMaster(door, plate) {
-    const dKey = normKey(door);
-    const pKey = normKey(plate);
-    if (dKey) {
-      const m = masterData.find(x => normKey(x.door) === dKey);
-      if (m) return m;
-    }
-    if (pKey) {
-      const m = masterData.find(x => normKey(x.plate) === pKey);
-      if (m) return m;
-    }
+  function normKey(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function findM1Master(door, plate) {
+    const dk = normKey(door), pk = normKey(plate);
+    if (dk) { const m = m1Master.find(x => normKey(x.door) === dk); if (m) return m; }
+    if (pk) { const m = m1Master.find(x => normKey(x.plate) === pk); if (m) return m; }
     return null;
   }
 
-  function updateMasterBadge(meta = null) {
-    const b = document.getElementById('masterBadge');
-    const savedTag = masterData.length ? ' • Saved' : '';
-    b.textContent = `${masterData.length} Vehicles${savedTag}`;
-    b.className = masterData.length ? 'badge ok' : 'badge';
-    const infoEl = document.getElementById('masterSavedInfo');
-    if (infoEl) {
-      if (masterData.length) {
-        const timeTxt = meta && meta.updatedAt ? ` (${meta.updatedAt})` : '';
-        infoEl.textContent = `Master permanently saved in browser${timeTxt}. Refresh ke baad bhi safe rahega.`;
-        infoEl.style.color = '#15803d';
-      } else {
-        infoEl.textContent = 'Abhi koi Master file saved nahi hai.';
-        infoEl.style.color = '#64748b';
-      }
-    }
-  }
-
-  async function saveMasterLocal() {
-    await persistMasterData(masterData);
-    updateMasterBadge({ updatedAt: new Date().toLocaleString() });
-    alert('Master file permanently saved! Page refresh ya browser band karke kholne par bhi ye Master safe rahegi.');
-  }
-
-  document.getElementById('masterFileInput').addEventListener('change', e => {
+  document.getElementById('m1MasterInput').addEventListener('change', e => {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -473,7 +973,7 @@
       const wb = XLSX.read(ev.target.result, { type: 'array' });
       const sheetName = wb.SheetNames.includes('-$-') ? '-$-' : wb.SheetNames[0];
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
-      masterData = rows.map(r => ({
+      m1Master = rows.map(r => ({
         door: String(r['DOOR NO.'] ?? r['DOOR NO'] ?? r['Door No'] ?? '').trim(),
         plate: String(r['PLATE'] ?? r['PLATE NO'] ?? r['Plate No'] ?? '').trim(),
         id: String(r['ID'] ?? r['DRIVER ID'] ?? '').trim(),
@@ -482,70 +982,57 @@
         contact: String(r['CONTACT'] ?? r['MOBILE NO'] ?? r['Mobile'] ?? '').trim()
       })).filter(r => r.door || r.plate);
 
-      persistMasterData(masterData, file.name);
-      updateMasterBadge({ fileName: file.name, updatedAt: new Date().toLocaleString() });
-      renderMasterTable();
-      if (notifRows.length) reMatchNotif();
-      if (fuelRows.length) reMatchFuel();
+      persistM1Master(m1Master, file.name);
+      updateM1MasterUI({ fileName: file.name, updatedAt: new Date().toLocaleString() });
+      renderM1MasterTable();
+      if (m1NotifRows.length) reMatchM1Notif();
+      if (m1FuelRows.length) reMatchM1Fuel();
+      toast(`Master updated with ${m1Master.length} vehicles!`);
     };
     reader.readAsArrayBuffer(file);
   });
 
-  function renderMasterTable() {
-    const q = (document.getElementById('masterSearch').value || '').toLowerCase();
-    const tbody = document.getElementById('masterTbody');
-    const filtered = masterData.map((r, idx) => ({ ...r, idx })).filter(r =>
+  function renderM1MasterTable() {
+    const q = (document.getElementById('m1MasterSearch').value || '').toLowerCase();
+    const filtered = m1Master.map((r, idx) => ({ ...r, idx })).filter(r =>
       !q || [r.door, r.plate, r.id, r.name, r.project, r.contact].some(v => String(v).toLowerCase().includes(q))
     );
-    tbody.innerHTML = filtered.slice(0, 500).map((r, i) => `
+    document.getElementById('m1MasterTbody').innerHTML = filtered.slice(0, 500).map((r, i) => `
       <tr>
         <td>${i + 1}</td>
-        <td><input value="${esc(r.door)}" onchange="updateMasterField(${r.idx}, 'door', this.value)"></td>
-        <td><input value="${esc(r.plate)}" onchange="updateMasterField(${r.idx}, 'plate', this.value)"></td>
-        <td><input value="${esc(r.id)}" onchange="updateMasterField(${r.idx}, 'id', this.value)"></td>
-        <td><input value="${esc(r.name)}" style="min-width:200px" onchange="updateMasterField(${r.idx}, 'name', this.value)"></td>
-        <td><input value="${esc(r.project)}" style="min-width:180px" onchange="updateMasterField(${r.idx}, 'project', this.value)"></td>
-        <td><input value="${esc(r.contact)}" onchange="updateMasterField(${r.idx}, 'contact', this.value)"></td>
-        <td><button class="btn btn-danger" style="padding:4px 8px" onclick="deleteMasterRow(${r.idx})">Delete</button></td>
+        <td><input value="${esc(r.door)}" onchange="m1Master[${r.idx}].door=this.value;persistM1Master(m1Master)"></td>
+        <td><input value="${esc(r.plate)}" onchange="m1Master[${r.idx}].plate=this.value;persistM1Master(m1Master)"></td>
+        <td><input value="${esc(r.id)}" onchange="m1Master[${r.idx}].id=this.value;persistM1Master(m1Master)"></td>
+        <td><input value="${esc(r.name)}" style="min-width:190px" onchange="m1Master[${r.idx}].name=this.value;persistM1Master(m1Master)"></td>
+        <td><input value="${esc(r.project)}" style="min-width:170px" onchange="m1Master[${r.idx}].project=this.value;persistM1Master(m1Master)"></td>
+        <td><input value="${esc(r.contact)}" onchange="m1Master[${r.idx}].contact=this.value;persistM1Master(m1Master)"></td>
+        <td><button class="pill-btn" style="color:#dc2626;" onclick="m1Master.splice(${r.idx},1);persistM1Master(m1Master);updateM1MasterUI();renderM1MasterTable();">Delete</button></td>
       </tr>
     `).join('');
   }
 
-  function updateMasterField(idx, key, val) {
-    masterData[idx][key] = val.trim();
-    persistMasterData(masterData, typeof file !== 'undefined' && file ? file.name : '');
+  function addM1MasterRow() {
+    m1Master.unshift({ door: '', plate: '', id: '', name: '', project: '', contact: '' });
+    updateM1MasterUI();
+    renderM1MasterTable();
   }
 
-  function addMasterRow() {
-    masterData.unshift({ door: '', plate: '', id: '', name: '', project: '', contact: '' });
-    updateMasterBadge();
-    renderMasterTable();
+  async function saveM1MasterManual() {
+    await persistM1Master(m1Master);
+    updateM1MasterUI({ updatedAt: new Date().toLocaleString() });
+    toast('Master data permanently saved in browser!');
   }
 
-  function deleteMasterRow(idx) {
-    masterData.splice(idx, 1);
-    persistMasterData(masterData, typeof file !== 'undefined' && file ? file.name : '');
-    updateMasterBadge();
-    renderMasterTable();
-  }
-
-  function exportMasterExcel() {
-    if (!masterData.length) return alert('No Master data to export.');
-    const out = masterData.map(r => ({
-      'DOOR NO.': r.door,
-      'PLATE': r.plate,
-      'ID': r.id,
-      'NAME': r.name,
-      'PROJECT': r.project,
-      'CONTACT': r.contact
-    }));
+  function exportM1MasterExcel() {
+    if (!m1Master.length) return toast('No Master data to export.');
+    const out = m1Master.map(r => ({ 'DOOR NO.': r.door, 'PLATE': r.plate, 'ID': r.id, 'NAME': r.name, 'PROJECT': r.project, 'CONTACT': r.contact }));
     const ws = XLSX.utils.json_to_sheet(out);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
     XLSX.writeFile(wb, `master_updated_${todayStr()}.xlsx`);
   }
 
-  // --- NOTIFICATION LOGIC INTEGRATED FROM NOTIF.HTML ---
+  // Notification Logic (from NOTIF.HTML)
   const VALID_NOTIF_EVENTS = [
     'TC Al-khaldi Zone Overspeeding Notificaitons',
     'Al-Khaldi Truck BATTERY UNPLUGGED',
@@ -578,7 +1065,7 @@
     return '';
   }
 
-  document.getElementById('notifFileInput').addEventListener('change', e => {
+  document.getElementById('m1NotifInput').addEventListener('change', e => {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -586,31 +1073,20 @@
       const wb = XLSX.read(ev.target.result, { type: 'array' });
       const ws = wb.Sheets[wb.SheetNames[0]];
       const rawData = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-
-      let headerIndex = -1;
-      for (let i = 0; i < rawData.length; i++) {
-        const rowStr = rawData[i].map(val => String(val).trim());
-        if (rowStr.includes('Unit Name') || rowStr.includes('Event')) {
-          headerIndex = i;
-          break;
-        }
-      }
-      if (headerIndex === -1) return alert("Error: 'Unit Name' or 'Event' column not found!");
+      let headerIndex = rawData.findIndex(r => r.map(v => String(v).trim()).includes('Unit Name'));
+      if (headerIndex === -1) return toast("Error: 'Unit Name' column not found!");
 
       const headers = rawData[headerIndex].map(h => String(h).trim());
       const rowsObjects = [];
       for (let i = headerIndex + 1; i < rawData.length; i++) {
-        const r = rawData[i];
         const obj = {};
-        headers.forEach((h, idx) => { obj[h] = r[idx] !== undefined ? r[idx] : ''; });
-        if (String(obj['Unit Name'] || '').trim() && String(obj['Event'] || '').trim()) {
-          rowsObjects.push(obj);
-        }
+        headers.forEach((h, idx) => { obj[h] = rawData[i][idx] !== undefined ? rawData[i][idx] : ''; });
+        if (String(obj['Unit Name'] || '').trim() && String(obj['Event'] || '').trim()) rowsObjects.push(obj);
       }
 
       const filtered = rowsObjects.filter(row => {
-        const ev = String(row['Event'] || '').trim();
-        return VALID_NOTIF_EVENTS.includes(ev) || ev.toLowerCase().includes('panic');
+        const evName = String(row['Event'] || '').trim();
+        return VALID_NOTIF_EVENTS.includes(evName) || evName.toLowerCase().includes('panic');
       });
 
       const uniqueMap = new Map();
@@ -621,29 +1097,23 @@
         const dateVal = row['Date'];
         let shortDate = '';
         if (dateVal) {
-          const parsedDate = new Date(dateVal);
-          shortDate = !isNaN(parsedDate) ? parsedDate.toISOString().split('T')[0] : String(dateVal).split(' ')[0];
+          const pd = new Date(dateVal);
+          shortDate = !isNaN(pd) ? pd.toISOString().split('T')[0] : String(dateVal).split(' ')[0];
         }
         const key = isPanic ? `${unit}_${shortDate}_${evClean.toLowerCase()}` : `${unit}_${shortDate}`;
         if (!uniqueMap.has(key)) uniqueMap.set(key, { ...row, _shortDate: shortDate });
       });
 
-      const dedupedList = Array.from(uniqueMap.values());
-      const follower = document.getElementById('defaultFollower').value.trim() || 'FURKAN';
-
-      notifRows = dedupedList.map(row => {
-        const unitName = String(row['Unit Name'] || '').trim();
-        const parts = unitName.split('-');
+      const follower = document.getElementById('m1DefaultFollower').value.trim() || 'FURKAN';
+      m1NotifRows = Array.from(uniqueMap.values()).map(row => {
+        const parts = String(row['Unit Name'] || '').trim().split('-');
         const doorRaw = parts[0] ? parts[0].trim() : '';
         const plateRaw = parts.length > 1 ? parts.slice(1).join('-').trim() : '';
-        const m = findMaster(doorRaw, plateRaw);
-
+        const m = findM1Master(doorRaw, plateRaw);
         let spd = String(row['Speed'] || '').trim().replace('K/H', '').trim();
         spd = (!spd || spd === 'nan' || spd === 'None' || spd === 'N/A') ? '' : `${spd}K/H`;
-
-        const ev = String(row['Event'] || '').trim();
-        const ntype = getNotifType(ev);
-        const addr = row['Address'] || row['Location'] || '';
+        const evName = String(row['Event'] || '').trim();
+        const ntype = getNotifType(evName);
 
         return {
           date: row._shortDate || todayStr(),
@@ -655,97 +1125,79 @@
           mobile: m ? m.contact : '',
           notifType: ntype,
           notifTimeDate: row['Date'] || '',
-          eventName: ev,
+          eventName: evName,
           status: '',
           remark: getNotifRemark(ntype),
           speed: spd,
           followedBy: follower,
-          location: String(addr).trim(),
+          location: String(row['Address'] || row['Location'] || '').trim(),
           matched: !!m
         };
       });
 
-      document.getElementById('notifBadge').textContent = `${notifRows.length} Events`;
-      document.getElementById('notifBadge').className = 'badge ok';
-      renderNotifTable();
-      switchTab('notifTab');
+      document.getElementById('m1NotifBadge').textContent = `${m1NotifRows.length} Events`;
+      document.getElementById('m1NotifBadge').className = 'badge ok';
+      renderM1NotifTable();
+      switchM1Tab('m1NotifTab');
+      toast(`Processed ${m1NotifRows.length} filtered notification events!`);
     };
     reader.readAsArrayBuffer(file);
   });
 
-  function reMatchNotif() {
-    notifRows.forEach(r => {
-      const m = findMaster(r.door, r.plate);
-      if (m) {
-        r.door = m.door;
-        r.plate = m.plate;
-        r.driverId = m.id;
-        r.driverName = m.name;
-        r.project = m.project;
-        r.mobile = m.contact;
-        r.matched = true;
-      }
+  function reMatchM1Notif() {
+    m1NotifRows.forEach(r => {
+      const m = findM1Master(r.door, r.plate);
+      if (m) { r.door = m.door; r.plate = m.plate; r.driverId = m.id; r.driverName = m.name; r.project = m.project; r.mobile = m.contact; r.matched = true; }
     });
-    renderNotifTable();
+    renderM1NotifTable();
   }
 
-  function applyFollowerToAll() {
-    const val = document.getElementById('defaultFollower').value.trim();
-    notifRows.forEach(r => r.followedBy = val);
-    renderNotifTable();
+  function applyM1FollowerAll() {
+    const v = document.getElementById('m1DefaultFollower').value.trim();
+    m1NotifRows.forEach(r => r.followedBy = v);
+    renderM1NotifTable();
   }
 
-  function renderNotifTable() {
-    const q = (document.getElementById('notifSearch').value || '').toLowerCase();
-    const filtered = notifRows.map((r, idx) => ({ ...r, idx })).filter(r =>
+  function renderM1NotifTable() {
+    const q = (document.getElementById('m1NotifSearch').value || '').toLowerCase();
+    const filtered = m1NotifRows.map((r, idx) => ({ ...r, idx })).filter(r =>
       !q || [r.door, r.plate, r.driverName, r.project, r.notifType, r.eventName].some(v => String(v).toLowerCase().includes(q))
     );
-    const unmatchedCount = notifRows.filter(r => !r.matched).length;
-    document.getElementById('notifStats').innerHTML = `
-      <div class="stat-pill">Filtered & Deduped Events: ${notifRows.length}</div>
-      <div class="stat-pill">Master Matched: ${notifRows.length - unmatchedCount}</div>
-      <div class="stat-pill" style="color:${unmatchedCount ? '#dc2626' : '#16a34a'}">Unmatched Vehicles: ${unmatchedCount}</div>
+    const unmatched = m1NotifRows.filter(r => !r.matched).length;
+    document.getElementById('m1NotifStats').innerHTML = `
+      <div class="stat-pill">Filtered Events: ${m1NotifRows.length}</div>
+      <div class="stat-pill">Master Matched: ${m1NotifRows.length - unmatched}</div>
+      <div class="stat-pill" style="color:${unmatched ? '#dc2626' : '#16a34a'}">Unmatched: ${unmatched}</div>
     `;
-    document.getElementById('notifTbody').innerHTML = filtered.slice(0, 600).map((r, i) => `
+    document.getElementById('m1NotifTbody').innerHTML = filtered.slice(0, 600).map((r, i) => `
       <tr class="${r.matched ? '' : 'unmatched'}">
         <td>${i + 1}</td>
-        <td><input value="${esc(r.date)}" onchange="notifRows[${r.idx}].date=this.value"></td>
-        <td><input value="${esc(r.door)}" onchange="notifRows[${r.idx}].door=this.value"></td>
-        <td><input value="${esc(r.plate)}" onchange="notifRows[${r.idx}].plate=this.value"></td>
-        <td><input value="${esc(r.driverId)}" onchange="notifRows[${r.idx}].driverId=this.value"></td>
-        <td><input value="${esc(r.driverName)}" style="min-width:180px" onchange="notifRows[${r.idx}].driverName=this.value"></td>
-        <td><input value="${esc(r.project)}" style="min-width:170px" onchange="notifRows[${r.idx}].project=this.value"></td>
-        <td><input value="${esc(r.mobile)}" onchange="notifRows[${r.idx}].mobile=this.value"></td>
-        <td><input value="${esc(r.notifType)}" style="min-width:150px" onchange="notifRows[${r.idx}].notifType=this.value"></td>
-        <td><input value="${esc(r.notifTimeDate)}" style="min-width:140px" onchange="notifRows[${r.idx}].notifTimeDate=this.value"></td>
-        <td><input value="${esc(r.eventName)}" style="min-width:190px" onchange="notifRows[${r.idx}].eventName=this.value"></td>
-        <td><input value="${esc(r.status)}" onchange="notifRows[${r.idx}].status=this.value"></td>
-        <td><input value="${esc(r.remark)}" style="min-width:210px" onchange="notifRows[${r.idx}].remark=this.value"></td>
-        <td><input value="${esc(r.speed)}" style="min-width:70px" onchange="notifRows[${r.idx}].speed=this.value"></td>
-        <td><input value="${esc(r.followedBy)}" onchange="notifRows[${r.idx}].followedBy=this.value"></td>
-        <td><input value="${esc(r.location)}" style="min-width:190px" onchange="notifRows[${r.idx}].location=this.value"></td>
+        <td><input value="${esc(r.date)}" onchange="m1NotifRows[${r.idx}].date=this.value"></td>
+        <td><input value="${esc(r.door)}" onchange="m1NotifRows[${r.idx}].door=this.value"></td>
+        <td><input value="${esc(r.plate)}" onchange="m1NotifRows[${r.idx}].plate=this.value"></td>
+        <td><input value="${esc(r.driverId)}" onchange="m1NotifRows[${r.idx}].driverId=this.value"></td>
+        <td><input value="${esc(r.driverName)}" style="min-width:175px" onchange="m1NotifRows[${r.idx}].driverName=this.value"></td>
+        <td><input value="${esc(r.project)}" style="min-width:165px" onchange="m1NotifRows[${r.idx}].project=this.value"></td>
+        <td><input value="${esc(r.mobile)}" onchange="m1NotifRows[${r.idx}].mobile=this.value"></td>
+        <td><input value="${esc(r.notifType)}" style="min-width:145px" onchange="m1NotifRows[${r.idx}].notifType=this.value"></td>
+        <td><input value="${esc(r.notifTimeDate)}" style="min-width:135px" onchange="m1NotifRows[${r.idx}].notifTimeDate=this.value"></td>
+        <td><input value="${esc(r.eventName)}" style="min-width:180px" onchange="m1NotifRows[${r.idx}].eventName=this.value"></td>
+        <td><input value="${esc(r.status)}" onchange="m1NotifRows[${r.idx}].status=this.value"></td>
+        <td><input value="${esc(r.remark)}" style="min-width:195px" onchange="m1NotifRows[${r.idx}].remark=this.value"></td>
+        <td><input value="${esc(r.speed)}" style="min-width:65px" onchange="m1NotifRows[${r.idx}].speed=this.value"></td>
+        <td><input value="${esc(r.followedBy)}" onchange="m1NotifRows[${r.idx}].followedBy=this.value"></td>
+        <td><input value="${esc(r.location)}" style="min-width:180px" onchange="m1NotifRows[${r.idx}].location=this.value"></td>
       </tr>
     `).join('');
   }
 
-  function exportNotifExcel() {
-    if (!notifRows.length) return alert('Please upload Notification Raw Events file first.');
-    const out = notifRows.map(r => ({
-      'DATE': r.date,
-      'DOOR NO': r.door,
-      'PLATE NO': r.plate,
-      'DRIVER ID': r.driverId,
-      'DRIVER': r.driverName,
-      'PROJECT': r.project,
-      'MOBILE NO': r.mobile,
-      'NOTIFICATION TYPE': r.notifType,
-      'NOTIFICATION TIME & DATE': r.notifTimeDate,
-      'EVENT NAME': r.eventName,
-      'STATUS': r.status,
-      'REMARK': r.remark,
-      'EXCEEDING SPEED': r.speed,
-      'FOLLOWED BY': r.followedBy,
-      'EVENT LOCATION': r.location
+  function exportM1NotifExcel() {
+    if (!m1NotifRows.length) return toast('Upload Notification Raw file first.');
+    const out = m1NotifRows.map(r => ({
+      'DATE': r.date, 'DOOR NO': r.door, 'PLATE NO': r.plate, 'DRIVER ID': r.driverId, 'DRIVER': r.driverName,
+      'PROJECT': r.project, 'MOBILE NO': r.mobile, 'NOTIFICATION TYPE': r.notifType,
+      'NOTIFICATION TIME & DATE': r.notifTimeDate, 'EVENT NAME': r.eventName, 'STATUS': r.status,
+      'REMARK': r.remark, 'EXCEEDING SPEED': r.speed, 'FOLLOWED BY': r.followedBy, 'EVENT LOCATION': r.location
     }));
     const ws = XLSX.utils.json_to_sheet(out);
     const wb = XLSX.utils.book_new();
@@ -753,9 +1205,9 @@
     XLSX.writeFile(wb, `DAILY_NOTIFICATION_SHEET_${todayStr()}.xlsx`);
   }
 
-  // --- DIESEL CALLING LOGIC ---
-  function mapLiterSlab(rawLiters) {
-    const l = parseFloat(rawLiters);
+  // Diesel Calling Logic (Cash -> FUELWAY, Balance -> PETRO APP, AM/PM, 7AM-7PM Shift, Liter Slabs)
+  function mapLiterSlab(raw) {
+    const l = parseFloat(raw);
     if (isNaN(l) || l <= 0) return 0;
     if (l < 100) return 100;
     if (l <= 150) return 150;
@@ -765,13 +1217,28 @@
     return 400;
   }
 
-  // Shift: 07:00 AM (Subah 7) to 06:59 PM (Sham 7) -> Day Shift; 07:00 PM to 06:59 AM -> Night Shift
-  function detectShift(timeStr) {
+  function formatTimeAMPM(dtStr) {
+    const s = String(dtStr || '').trim();
+    if (!s) return '';
+    const ampmMatch = s.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)/i);
+    if (ampmMatch) {
+      let hr = parseInt(ampmMatch[1], 10) % 12 || 12;
+      return `${pad2(hr)}:${ampmMatch[2]} ${ampmMatch[3].toUpperCase()}`;
+    }
+    const m = s.match(/(\d{1,2}):(\d{2})/);
+    if (!m) return '';
+    let hr = parseInt(m[1], 10);
+    const mer = hr >= 12 ? 'PM' : 'AM';
+    hr = hr % 12 || 12;
+    return `${pad2(hr)}:${m[2]} ${mer}`;
+  }
+
+  function detectShift7to7(timeStr) {
     const s = String(timeStr || '').trim();
     const ampm = s.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)/i);
     if (ampm) {
       let hr = parseInt(ampm[1], 10) % 12;
-      if (ampm[2].toUpperCase() === 'PM') hr += 12;
+      if (ampm[3].toUpperCase() === 'PM') hr += 12;
       return (hr >= 7 && hr < 19) ? 'Day Shift' : 'Night Shift';
     }
     const m = s.match(/(\d{1,2}):(\d{2})/);
@@ -780,70 +1247,40 @@
     return (hr >= 7 && hr < 19) ? 'Day Shift' : 'Night Shift';
   }
 
-  function formatTimeAMPM(dtStr) {
-    const s = String(dtStr || '').trim();
-    if (!s) return '';
-    const ampmMatch = s.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)/i);
-    if (ampmMatch) {
-      let hr = parseInt(ampmMatch[1], 10);
-      const min = ampmMatch[2];
-      const mer = ampmMatch[3].toUpperCase();
-      hr = hr % 12 || 12;
-      return `${String(hr).padStart(2, '0')}:${min} ${mer}`;
-    }
-    const m = s.match(/(\d{1,2}):(\d{2})/);
-    if (!m) return '';
-    let hr = parseInt(m[1], 10);
-    const min = m[2];
-    const mer = hr >= 12 ? 'PM' : 'AM';
-    hr = hr % 12 || 12;
-    return `${String(hr).padStart(2, '0')}:${min} ${mer}`;
-  }
-
-  document.getElementById('billsFileInput').addEventListener('change', e => {
+  document.getElementById('m1BillsInput').addEventListener('change', e => {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = ev => {
       const wb = XLSX.read(ev.target.result, { type: 'array' });
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
-      const receiver = document.getElementById('defaultReceiver').value.trim() || 'FURKAN';
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+      const receiver = document.getElementById('m1DefaultReceiver').value.trim() || 'FURKAN';
 
-      fuelRows = rows.filter(r => r['Invoice number'] || r['Vehicle'] || r['Internal number']).map(r => {
+      m1FuelRows = rows.filter(r => r['Invoice number'] || r['Vehicle'] || r['Internal number']).map(r => {
         const doorRaw = String(r['Internal number'] ?? '').trim();
         const plateRaw = String(r['Vehicle'] ?? '').replace(/\s+/g, '').trim();
-        const m = findMaster(doorRaw, plateRaw);
-
+        const m = findM1Master(doorRaw, plateRaw);
         const pmRaw = String(r['Payment method'] ?? '').trim();
-        let stationName = pmRaw;
-        if (pmRaw.toLowerCase() === 'cash') stationName = 'FUELWAY';
-        else if (pmRaw.toLowerCase().includes('balance')) stationName = 'PETRO APP';
+        let station = pmRaw;
+        if (pmRaw.toLowerCase() === 'cash') station = 'FUELWAY';
+        else if (pmRaw.toLowerCase().includes('balance')) station = 'PETRO APP';
 
-        let driverEmp = '';
-        if (m && (m.id || m.name)) {
-          driverEmp = `${m.id} - ${m.name}`.replace(/^\s*-\s*/, '');
-        } else {
-          driverEmp = String(r['delegate'] ?? '').trim();
-        }
-
+        const driverEmp = (m && (m.id || m.name)) ? `${m.id} - ${m.name}`.replace(/^\s*-\s*/, '') : String(r['delegate'] ?? '').trim();
         const dtStr = String(r['Date'] ?? '').trim();
-        const dateOnly = dtStr.split(' ')[0] || todayStr();
-        const timeOnly = formatTimeAMPM(dtStr);
-        const rawLiters = parseFloat(r['Number of liters']) || 0;
-        const slabLiters = mapLiterSlab(rawLiters);
+        const timeAMPM = formatTimeAMPM(dtStr);
+        const rawL = parseFloat(r['Number of liters']) || 0;
 
         return {
-          date: dateOnly,
+          date: dtStr.split(' ')[0] || todayStr(),
           door: m ? m.door : doorRaw,
           plate: m ? m.plate : plateRaw,
           driverEmp,
           project: m ? m.project : String(r['Branch'] ?? '').trim(),
-          shift: detectShift(timeOnly),
-          stationName,
-          fuelIssue: slabLiters,
-          rawLiters: rawLiters.toFixed(2),
-          resolveTime: timeOnly,
+          shift: detectShift7to7(timeAMPM),
+          stationName: station,
+          fuelIssue: mapLiterSlab(rawL),
+          rawLiters: rawL.toFixed(2),
+          resolveTime: timeAMPM,
           status: 'SOLVED',
           receivedBy: receiver,
           remark: '',
@@ -852,97 +1289,73 @@
         };
       });
 
-      document.getElementById('fuelBadge').textContent = `${fuelRows.length} Bills`;
-      document.getElementById('fuelBadge').className = 'badge ok';
-      renderFuelTable();
-      switchTab('fuelTab');
+      document.getElementById('m1FuelBadge').textContent = `${m1FuelRows.length} Bills`;
+      document.getElementById('m1FuelBadge').className = 'badge ok';
+      renderM1FuelTable();
+      switchM1Tab('m1FuelTab');
+      toast(`Processed ${m1FuelRows.length} fuel bills!`);
     };
     reader.readAsArrayBuffer(file);
   });
 
-  function reMatchFuel() {
-    fuelRows.forEach(r => {
-      const m = findMaster(r.door, r.plate);
-      if (m) {
-        r.door = m.door;
-        r.plate = m.plate;
-        r.driverEmp = `${m.id} - ${m.name}`.replace(/^\s*-\s*/, '');
-        r.project = m.project;
-        r.matched = true;
-      }
+  function reMatchM1Fuel() {
+    m1FuelRows.forEach(r => {
+      const m = findM1Master(r.door, r.plate);
+      if (m) { r.door = m.door; r.plate = m.plate; r.driverEmp = `${m.id} - ${m.name}`.replace(/^\s*-\s*/, ''); r.project = m.project; r.matched = true; }
     });
-    renderFuelTable();
+    renderM1FuelTable();
   }
 
-  function applyReceiverToAll() {
-    const val = document.getElementById('defaultReceiver').value.trim();
-    fuelRows.forEach(r => r.receivedBy = val);
-    renderFuelTable();
+  function applyM1ReceiverAll() {
+    const v = document.getElementById('m1DefaultReceiver').value.trim();
+    m1FuelRows.forEach(r => r.receivedBy = v);
+    renderM1FuelTable();
   }
 
-  function renderFuelTable() {
-    const q = (document.getElementById('fuelSearch').value || '').toLowerCase();
-    const stFilter = document.getElementById('fuelStationFilter').value;
-
-    const filtered = fuelRows.map((r, idx) => ({ ...r, idx })).filter(r => {
-      const matchSt = stFilter === 'ALL' || r.stationName === stFilter;
-      const matchQ = !q || [r.door, r.plate, r.driverEmp, r.project, r.stationName].some(v => String(v).toLowerCase().includes(q));
-      return matchSt && matchQ;
-    });
-
-    const totalLiters = filtered.reduce((acc, r) => acc + (Number(r.fuelIssue) || 0), 0);
-    const fuelwayCount = filtered.filter(r => r.stationName === 'FUELWAY').length;
-    const petroCount = filtered.filter(r => r.stationName === 'PETRO APP').length;
-
-    document.getElementById('fuelStats').innerHTML = `
+  function renderM1FuelTable() {
+    const q = (document.getElementById('m1FuelSearch').value || '').toLowerCase();
+    const stFilter = document.getElementById('m1FuelStationFilter').value;
+    const filtered = m1FuelRows.map((r, idx) => ({ ...r, idx })).filter(r =>
+      (stFilter === 'ALL' || r.stationName === stFilter) &&
+      (!q || [r.door, r.plate, r.driverEmp, r.project, r.stationName].some(v => String(v).toLowerCase().includes(q)))
+    );
+    const totalL = filtered.reduce((a, r) => a + (Number(r.fuelIssue) || 0), 0);
+    const fwCnt = filtered.filter(r => r.stationName === 'FUELWAY').length;
+    const paCnt = filtered.filter(r => r.stationName === 'PETRO APP').length;
+    document.getElementById('m1FuelStats').innerHTML = `
       <div class="stat-pill">Total Records: ${filtered.length}</div>
-      <div class="stat-pill">FUELWAY (Cash): ${fuelwayCount}</div>
-      <div class="stat-pill">PETRO APP (Balance): ${petroCount}</div>
-      <div class="stat-pill">Total Issued Liters (Slab): ${totalLiters.toLocaleString()} L</div>
+      <div class="stat-pill">FUELWAY: ${fwCnt}</div>
+      <div class="stat-pill">PETRO APP: ${paCnt}</div>
+      <div class="stat-pill">Total Issued Liters: ${totalL.toLocaleString()} L</div>
     `;
-
-    document.getElementById('fuelTbody').innerHTML = filtered.slice(0, 600).map((r, i) => `
+    document.getElementById('m1FuelTbody').innerHTML = filtered.slice(0, 600).map((r, i) => `
       <tr class="${r.matched ? '' : 'unmatched'}">
         <td>${i + 1}</td>
-        <td><input value="${esc(r.date)}" onchange="fuelRows[${r.idx}].date=this.value"></td>
-        <td><input value="${esc(r.door)}" onchange="fuelRows[${r.idx}].door=this.value"></td>
-        <td><input value="${esc(r.plate)}" onchange="fuelRows[${r.idx}].plate=this.value"></td>
-        <td><input value="${esc(r.driverEmp)}" style="min-width:210px" onchange="fuelRows[${r.idx}].driverEmp=this.value"></td>
-        <td><input value="${esc(r.project)}" style="min-width:170px" onchange="fuelRows[${r.idx}].project=this.value"></td>
-        <td>
-          <select onchange="fuelRows[${r.idx}].shift=this.value">
-            <option ${r.shift==='Day Shift'?'selected':''}>Day Shift</option>
-            <option ${r.shift==='Night Shift'?'selected':''}>Night Shift</option>
-          </select>
-        </td>
-        <td><input value="${esc(r.stationName)}" style="min-width:130px" onchange="fuelRows[${r.idx}].stationName=this.value"></td>
-        <td><input type="number" value="${r.fuelIssue}" style="min-width:75px" onchange="fuelRows[${r.idx}].fuelIssue=Number(this.value)"></td>
+        <td><input value="${esc(r.date)}" onchange="m1FuelRows[${r.idx}].date=this.value"></td>
+        <td><input value="${esc(r.door)}" onchange="m1FuelRows[${r.idx}].door=this.value"></td>
+        <td><input value="${esc(r.plate)}" onchange="m1FuelRows[${r.idx}].plate=this.value"></td>
+        <td><input value="${esc(r.driverEmp)}" style="min-width:195px" onchange="m1FuelRows[${r.idx}].driverEmp=this.value"></td>
+        <td><input value="${esc(r.project)}" style="min-width:165px" onchange="m1FuelRows[${r.idx}].project=this.value"></td>
+        <td><select onchange="m1FuelRows[${r.idx}].shift=this.value"><option ${r.shift==='Day Shift'?'selected':''}>Day Shift</option><option ${r.shift==='Night Shift'?'selected':''}>Night Shift</option></select></td>
+        <td><input value="${esc(r.stationName)}" style="min-width:120px" onchange="m1FuelRows[${r.idx}].stationName=this.value"></td>
+        <td><input type="number" value="${r.fuelIssue}" style="min-width:70px" onchange="m1FuelRows[${r.idx}].fuelIssue=Number(this.value)"></td>
         <td style="color:#64748b">${r.rawLiters}</td>
-        <td><input value="${esc(r.resolveTime)}" style="min-width:75px" onchange="fuelRows[${r.idx}].resolveTime=this.value"></td>
-        <td><input value="${esc(r.status)}" onchange="fuelRows[${r.idx}].status=this.value"></td>
-        <td><input value="${esc(r.receivedBy)}" onchange="fuelRows[${r.idx}].receivedBy=this.value"></td>
-        <td><input value="${esc(r.remark)}" onchange="fuelRows[${r.idx}].remark=this.value"></td>
-        <td><input value="${esc(r.restriction)}" style="min-width:80px" onchange="fuelRows[${r.idx}].restriction=this.value"></td>
+        <td><input value="${esc(r.resolveTime)}" style="min-width:85px" onchange="m1FuelRows[${r.idx}].resolveTime=this.value"></td>
+        <td><input value="${esc(r.status)}" onchange="m1FuelRows[${r.idx}].status=this.value"></td>
+        <td><input value="${esc(r.receivedBy)}" onchange="m1FuelRows[${r.idx}].receivedBy=this.value"></td>
+        <td><input value="${esc(r.remark)}" onchange="m1FuelRows[${r.idx}].remark=this.value"></td>
+        <td><input value="${esc(r.restriction)}" style="min-width:70px" onchange="m1FuelRows[${r.idx}].restriction=this.value"></td>
       </tr>
     `).join('');
   }
 
-  function exportFuelExcel() {
-    if (!fuelRows.length) return alert('Please upload Bills Raw file first.');
-    const out = fuelRows.map(r => ({
-      'DATE': r.date,
-      'Door No': r.door,
-      'Plate No': r.plate,
-      'Driver Name / Emp': r.driverEmp,
-      'Project': r.project,
-      'Shift': r.shift,
-      'Station Name': r.stationName,
-      'Fuel Issue(LTR)': r.fuelIssue,
-      'Issue Resolve Time': r.resolveTime,
-      'Status': r.status,
-      'Call Received By': r.receivedBy,
-      'REMARK ': r.remark,
-      'Fuel Restriction By Limit': r.restriction
+  function exportM1FuelExcel() {
+    if (!m1FuelRows.length) return toast('Upload Fuel Bills Raw file first.');
+    const out = m1FuelRows.map(r => ({
+      'DATE': r.date, 'Door No': r.door, 'Plate No': r.plate, 'Driver Name / Emp': r.driverEmp,
+      'Project': r.project, 'Shift': r.shift, 'Station Name': r.stationName, 'Fuel Issue(LTR)': r.fuelIssue,
+      'Issue Resolve Time': r.resolveTime, 'Status': r.status, 'Call Received By': r.receivedBy,
+      'REMARK ': r.remark, 'Fuel Restriction By Limit': r.restriction
     }));
     const ws = XLSX.utils.json_to_sheet(out);
     const wb = XLSX.utils.book_new();
@@ -950,8 +1363,649 @@
     XLSX.writeFile(wb, `DAILY_DRIVER_CALLING_RECORD_${todayStr()}.xlsx`);
   }
 
-  function todayStr() { return new Date().toISOString().slice(0, 10); }
-  function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+  // =========================================================================
+  // MODULE 2: SATELLITE SIGNAL FOLLOW-UP (EXACT LOGIC FROM satttt.HTML)
+  // =========================================================================
+  const FLEET_B64 = "eJyFms2KHUcMhV/FzNoDVar/5Q1jcEhuAmMHnBi//2uku3R0OoGWvNPiQ1QfqVSS7v3+/SXl395SSvn1n7fHzKO9fHy5rD//+vrl17dPH758fvz9y+Plx0fyAr6T7yFfNt/KBK+Wz9fNr2a8Wj7fXv94e5RazlNcls938IP8aSn34fH+6X/wADwJx4eZr1/fHi2nfFCX5fMLvJCXiM8JfCVfQz4rX5rxJQxuFvCD/Aj5An6SD/XJO1ht9KJ6wvL5/vrt/ZFzP1W8rHv+uZP58xGl1M8UuCyfF/CT/LxPhufO5BORVgGr5TvXTE6lIJPV8vkGvpKP/XfwnXz8sQN8I+8nw3Mn86YkGy+x+GvrU+qCPmq5/JHMKvmi+OtOfPlvmaomplp3zgVlSl1WOvfEFJSdfeSd75fl8039t2z+myeOoOzoKci7mSyoPOpV6N+rDILKo6duPL8XXEHlUa+F/osrvkaqjoxIwXKdZ1xD3pTk3hRB2dleJZn/bfl8gX9mTovPs4NbS4aYsHxegyvJxFTL5zv0mdTHK4PKa3DztLKjls/rTZzdKsOMkzlrcPOy4Krl8pJwnsbzhN8rGTz9z9i/QM9OPb1KpXyB/0r/4fdKhf6D+oeXVxr0of4r1F9weXme9JPz4PIyvimOr0x8b+L3hvkviO/s5EM9C+K76H+F/gviuxb58H4VQfFh5S8xX5DPjfkc5lvRl7SWBF4tn2/wP+g/zIfSwU/yYbzKAL/Ix9+L+C7erxV/r91fxneF8a0W30E+/N6atR6mbPXQbVOVF/Csn26bqnwBX8iH9aGiPqdFPtSzNtRzey/U8nmrz531IdYTnRKbjRQ3GxWdUrP8VMvnF5oZ49Vy+ZbAC/lQ/2bNEme6GuZb05lOhnV6avm8vb+sb+6MpnxF82P5meL72NBcDatXavk86vNgc/WT81t9Zv8ww3xrE/7ZjI1YfzRXg83VCPOnoxNmPU9xPe/oryb1nKGeHc0w63+K639HfBffuxW+dx3xZX1LcX3riC/rW4rrW9f45sH3aITx6tZfWT6o5fP2/gr5ML7d3l/W20j/fHTbr7+/P3pppyqX5fMZfCYfnD+fw45SlXwQr3xOskoV8l7zn8/JSJFOOAhWPiejTe0re1k+38HzY6PLm8/JaFP7ib4sn5/KL/pfsf8F/4v+g2TL53C0qUnxo+Ywn8ORqijUM0i2fA5H6pXJEzXn+RyO9CsZ3KD5f3KylmGPnQTF6tqZ5MXLFeh5rU0yi20Oiu2Tk3hevIzL1+d5TeKdxSdoJp+cxEvmpJxjXotJaVY8S/C4X2sTadSzxXou6L+of6hPtmbAHmu1fD6jObfHurg7OuXRDExrTiQYRp42jB8tGJu9HH4vh/FKvt4Xn6dN4pXBqj8JVu4Qp1Ic/zI+9ySuIaoMVnAYi2wjHB8GkW2dfHedSwI8CPtvynPP4JosdO7u4ZW3Hm+SD9NAdEar2T62xsqL9XjskXp4bcWuLXskdxWsPHo87jRSXNYwg5fMmTTYWT05gxfhNQ92UE/O4EUy+fAaYgYvIuQDfXbPcFBZbKcEy+f3NZdkOy5YPr/LuJSKHgaWzxf4L/Qf6J9Rxg+qkg9uYkYZz6mCh+XzaBsqn8VgxnlebcPksxjsrJ67bdAfHM5TXNbd5d09gyJC2Bf/PV3iF4rvHaZi+30Wv55s4FXL53Vgb7bAgeXzWsNnN/9q+bwuZBrLbHODVa9teZ3NFnTTLW712pYf1CTvJX+9tuXHqYXn9/Sv2JbrT5ccqN2BrmJbrl+Z+L2hPnijV7M3fbkL6oqFuZ5i8DyhPliYT1uAw/L5gvNknscrVhULc/2p1s7f3IVevRbmh+qZ+sf+O/JzMj/D+OrCvFYuoKq7gKpYmG9KTB+1fH5Bz049ncdU2jrO/uUxmv7MReueHcpq70jrjh39yJkvjzV0yUPrnhVltcekdcfOUV8f346KtBW+rHu2KbvH2cu6Z7uy+0fKy7pnh7L7iy7rnp2b1d7qsu7ZpX6lmF9xdZhJ2UQdkqvDzDjv4nm9GM8p0LdRX/e8E7HY653LumcRi0V9vSXMwXZo1qmZ7xex2O3NZd2zE5oxH5KbDxOxaPTr5vpc0HdSM2+mPdiKbxv8NvcMC5olxs1bJB8s8jcxFt6PUgdr+cvzes3GwVr+Zp7XqYUHu8AKWe9erATNFu+QNxcfLPKs8Nu8vwYcLDQrjJv348rBDpx38byeviuZDoWsdzdXQu4U3k1vRpWVcY8Xz+stMw+2IM+YD97u4WBNM8bY+wX9YE0zxqK4scjIs8oa5fV6Bwt9u32beH3YwZq+lfp69WFl05f3+PbfDT/+BQlT3yY=";
+  function decodeSatFleet() {
+    const binStr = atob(FLEET_B64);
+    const bytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+    return JSON.parse(pako.inflate(bytes, { to: 'string' }));
+  }
+  const SAT_FLEET = decodeSatFleet();
+  const ST_HOURLY = "UPDATED GSM", ST_2HR = "UPDATE IN 2 HR", ST_STOP = "NOT UPDATE";
+  let satCurrentMode = "DAY";
+  let satLastBlob = null;
+  let satLastFilename = "";
+
+  function updateSatBadge() {
+    const sH = parseInt(document.getElementById('satFirstSlotHour').value, 10) || 0;
+    const slots = parseInt(document.getElementById('satNSlots').value, 10) || 1;
+    const eH = (sH + slots - 1) % 24;
+    document.getElementById('satModeBadge').textContent = `${satCurrentMode} (${pad2(sH)}:00 - ${pad2(eH)}:59 / 24H)`;
+  }
+
+  function applySatPreset(mode) {
+    satCurrentMode = mode;
+    document.querySelectorAll('.sat-mode-btn').forEach(b => {
+      b.classList.toggle('primary', b.dataset.mode === mode);
+    });
+    if (mode === 'DAY') { document.getElementById('satFirstSlotHour').value = 8; document.getElementById('satNSlots').value = 11; }
+    else if (mode === 'NIGHT') { document.getElementById('satFirstSlotHour').value = 19; document.getElementById('satNSlots').value = 11; }
+    else if (mode === '24HR') { document.getElementById('satFirstSlotHour').value = 0; document.getElementById('satNSlots').value = 24; }
+    updateSatBadge();
+  }
+
+  const satDrop = document.getElementById('satDropZone');
+  satDrop.addEventListener('dragover', e => { e.preventDefault(); satDrop.style.background = '#dcfce7'; });
+  satDrop.addEventListener('dragleave', () => { satDrop.style.background = '#f0fdf4'; });
+  satDrop.addEventListener('drop', e => {
+    e.preventDefault(); satDrop.style.background = '#f0fdf4';
+    if (e.dataTransfer.files.length) handleSatFile(e.dataTransfer.files[0]);
+  });
+  document.getElementById('satFileInput').addEventListener('change', e => {
+    if (e.target.files.length) handleSatFile(e.target.files[0]);
+    e.target.value = '';
+  });
+
+  function downloadSatReport() {
+    if (!satLastBlob) return;
+    const url = URL.createObjectURL(satLastBlob);
+    const a = document.createElement('a'); a.href = url; a.download = satLastFilename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function parseSatTimestamp(val) {
+    if (val === null || val === undefined || val === "") return null;
+    if (val instanceof Date && !isNaN(val)) return val;
+    if (typeof val === "number") {
+      const utcDays = Math.floor(val - 25569);
+      const dateInfo = new Date(utcDays * 86400 * 1000);
+      const fractionalDay = val - Math.floor(val) + 0.0000001;
+      let totalSeconds = Math.floor(86400 * fractionalDay);
+      const seconds = totalSeconds % 60; totalSeconds -= seconds;
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor(totalSeconds / 60) % 60;
+      return new Date(dateInfo.getUTCFullYear(), dateInfo.getUTCMonth(), dateInfo.getUTCDate(), hours, minutes, seconds);
+    }
+    const s = String(val).trim();
+    let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if (m) return new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5], +(m[6]||0));
+    m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if (m) return new Date(+m[3], +m[2]-1, +m[1], +m[4], +m[5], +(m[6]||0));
+    const d = new Date(s);
+    return isNaN(d) ? null : d;
+  }
+
+  function satMedian(arr) {
+    if (!arr.length) return 0;
+    const s = [...arr].sort((a, b) => a - b);
+    const mid = Math.floor(s.length / 2);
+    return s.length % 2 !== 0 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+  }
+
+  async function handleSatFile(file) {
+    const FIRST_SLOT_HOUR   = Math.min(23, Math.max(0, parseInt(document.getElementById('satFirstSlotHour').value, 10) || 0));
+    const N_SLOTS           = Math.min(24, Math.max(1, parseInt(document.getElementById('satNSlots').value, 10) || 1));
+    const STOPPED_AFTER_HRS = parseFloat(document.getElementById('satStoppedAfter').value);
+    const TWO_HR_MIN_GAP    = parseFloat(document.getElementById('satTwoHrGap').value);
+    const LONG_GAP_SLOTS    = parseInt(document.getElementById('satLongGapSlots').value, 10);
+    updateSatBadge();
+
+    const buf = await file.arrayBuffer();
+    const wbRaw = XLSX.read(buf, { type: 'array', cellDates: false });
+    const rawRows = XLSX.utils.sheet_to_json(wbRaw.Sheets[wbRaw.SheetNames[0]], { header: 1, defval: null });
+
+    let hIdx = rawRows.findIndex(r => r[0] !== null && String(r[0]).trim().toLowerCase() === 'unit name');
+    if (hIdx === -1) return toast('Error: Could not find "Unit Name" column header.');
+
+    const records = [], allUnitsInReport = new Set();
+    let reportEnd = null;
+    for (let i = hIdx + 1; i < rawRows.length; i++) {
+      const uRaw = rawRows[i][0], tRaw = rawRows[i][1];
+      if (uRaw === null || tRaw === null) continue;
+      const unit = String(uRaw).trim();
+      if (!unit || unit.toLowerCase().startsWith('summary')) continue;
+      const t = parseSatTimestamp(tRaw);
+      if (!t) continue;
+      records.push({ unit, t });
+      allUnitsInReport.add(unit);
+      if (!reportEnd || t > reportEnd) reportEnd = t;
+    }
+    if (!records.length) return toast('No valid timestamp records found.');
+
+    records.sort((a, b) => a.unit.localeCompare(b.unit) || a.t - b.t);
+    const candToday = new Date(reportEnd.getFullYear(), reportEnd.getMonth(), reportEnd.getDate(), FIRST_SLOT_HOUR, 0, 0);
+    const candPrev = new Date(candToday.getTime() - 24 * 3600 * 1000);
+    const wStart = reportEnd < candToday ? candPrev : candToday;
+    const startDate = new Date(wStart.getFullYear(), wStart.getMonth(), wStart.getDate());
+    const wEnd = new Date(wStart.getTime() + N_SLOTS * 3600 * 1000);
+    const dataEnd = reportEnd < wEnd ? reportEnd : wEnd;
+
+    const byUnit = new Map();
+    for (const rec of records) {
+      if (rec.t >= wStart && rec.t < wEnd) {
+        const slot = Math.floor((rec.t - wStart) / 3600000);
+        if (!byUnit.has(rec.unit)) byUnit.set(rec.unit, []);
+        byUnit.get(rec.unit).push({ t: rec.t, slot });
+      }
+    }
+
+    const stopCutoff = new Date(dataEnd.getTime() - STOPPED_AFTER_HRS * 3600 * 1000);
+    const elapsed = Math.min(N_SLOTS, Math.max(0, Math.floor((dataEnd - wStart) / 3600000) + 1));
+    const known = new Set(SAT_FLEET.map(x => x[0]));
+    const extra = [...allUnitsInReport].filter(u => !known.has(u)).sort();
+    const rows = [...SAT_FLEET.map(x => [x[0], x[1], x[2]]), ...extra.map(u => [u, u.split('-').pop(), ''])];
+
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Sheet1');
+    const thinBorder = { top:{style:'thin'}, left:{style:'thin'}, bottom:{style:'thin'}, right:{style:'thin'} };
+    const fillGreen  = { type:'pattern', pattern:'solid', fgColor:{argb:'FF92D050'} };
+    const fillRed    = { type:'pattern', pattern:'solid', fgColor:{argb:'FFFF0000'} };
+    const fillOrange = { type:'pattern', pattern:'solid', fgColor:{argb:'FFFFC000'} };
+    const centerAlign = { horizontal:'center', vertical:'center' };
+    const baseFont = { name:'Calibri', size:11 }, boldFont = { name:'Calibri', size:11, bold:true };
+
+    const heads = ['DATE', 'UNIT', 'PLATE ', 'LOCATION', 'STATUS', 'REMARK'];
+    const headerRow = ws.getRow(1);
+    heads.forEach((h, idx) => { headerRow.getCell(idx + 1).value = h; });
+    for (let s = 0; s < N_SLOTS; s++) {
+      const slotTime = new Date(wStart.getTime() + s * 3600000);
+      const c = headerRow.getCell(7 + s);
+      c.value = (slotTime.getHours() * 3600 + slotTime.getMinutes() * 60) / 86400;
+      c.numFmt = 'h:mm AM/PM';
+    }
+    for (let c = 1; c < 7 + N_SLOTS; c++) {
+      const cell = headerRow.getCell(c); cell.fill = fillGreen; cell.font = boldFont; cell.alignment = centerAlign; cell.border = thinBorder;
+    }
+
+    const counts = { [ST_HOURLY]: 0, [ST_2HR]: 0, [ST_STOP]: 0 };
+    const noData = [], longGaps = [];
+    const excelDateSerial = Date.UTC(startDate.getFullYear(), startDate.getMonth(), startDate.getDate()) / 86400000 + 25569;
+
+    rows.forEach(([unit, plate, loc], idx) => {
+      const r = idx + 2;
+      const rowObj = ws.getRow(r);
+      const g = byUnit.get(unit);
+      let lastSlot = -1, status = ST_STOP;
+      const firstBySlot = new Map();
+
+      if (!g || g.length === 0) {
+        status = ST_STOP; noData.push(unit);
+      } else {
+        for (const item of g) {
+          if (!firstBySlot.has(item.slot) || item.t < firstBySlot.get(item.slot)) firstBySlot.set(item.slot, item.t);
+          if (item.slot > lastSlot) lastSlot = item.slot;
+        }
+        const gapsMin = [];
+        for (let i = 1; i < g.length; i++) gapsMin.push((g[i].t - g[i-1].t) / 60000);
+        const med = satMedian(gapsMin);
+        const maxT = g[g.length - 1].t;
+        if (maxT < stopCutoff) status = ST_STOP;
+        else if (med >= TWO_HR_MIN_GAP) status = ST_2HR;
+        else status = ST_HOURLY;
+      }
+      counts[status] += 1;
+
+      [excelDateSerial, unit, plate, loc, status, null].forEach((v, cIdx) => { rowObj.getCell(cIdx + 1).value = v; });
+      rowObj.getCell(1).numFmt = 'mm-dd-yy';
+
+      for (let s = 0; s < N_SLOTS; s++) {
+        const cell = rowObj.getCell(7 + s);
+        if (firstBySlot.has(s)) {
+          const dtVal = firstBySlot.get(s);
+          cell.value = (dtVal.getHours() * 3600 + dtVal.getMinutes() * 60 + dtVal.getSeconds()) / 86400;
+        }
+        cell.numFmt = 'h:mm:ss';
+        if (status === ST_STOP && s > lastSlot) cell.fill = fillRed;
+      }
+
+      if (lastSlot >= 0) {
+        const limit = status === ST_STOP ? lastSlot + 1 : elapsed;
+        let run = [];
+        for (let s = 0; s <= limit; s++) {
+          if (s < limit && !firstBySlot.has(s)) { run.push(s); continue; }
+          if (run.length >= LONG_GAP_SLOTS) {
+            for (const q of run) rowObj.getCell(7 + q).fill = fillOrange;
+            const a = new Date(wStart.getTime() + run[0] * 3600000);
+            const b = new Date(wStart.getTime() + run[run.length - 1] * 3600000);
+            longGaps.push(`${unit} (${pad2(a.getHours())}:${pad2(a.getMinutes())}-${pad2(b.getHours())}:${pad2(b.getMinutes())}, ${run.length} slots)`);
+          }
+          run = [];
+        }
+      }
+
+      for (let c = 1; c < 7 + N_SLOTS; c++) {
+        const cell = rowObj.getCell(c); cell.font = baseFont; cell.border = thinBorder;
+        if (c !== 6) cell.alignment = centerAlign;
+      }
+    });
+
+    [11, 20, 10, 17, 16, 28].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+    for (let c = 7; c < 7 + N_SLOTS; c++) ws.getColumn(c).width = 10;
+    ws.views = [{ state: 'frozen', xSplit: 6, ySplit: 1 }];
+
+    const outName = `SATELLITE_SIGNAL_FOLLOW-UP_${satCurrentMode}_${startDate.getFullYear()}-${pad2(startDate.getMonth()+1)}-${pad2(startDate.getDate())}.xlsx`;
+    const buffer = await wb.xlsx.writeBuffer();
+    satLastBlob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    satLastFilename = outName;
+    document.getElementById('satDownloadBtn').disabled = false;
+    downloadSatReport();
+
+    document.getElementById('satKpiRow').style.display = 'grid';
+    document.getElementById('satKTotal').textContent = rows.length;
+    document.getElementById('satKHourly').textContent = counts[ST_HOURLY];
+    document.getElementById('satK2Hr').textContent = counts[ST_2HR];
+    document.getElementById('satKStop').textContent = counts[ST_STOP];
+
+    const logBox = document.getElementById('satLogBox');
+    logBox.style.display = 'block';
+    logBox.textContent = `Mode   : ${satCurrentMode} (Start ${pad2(FIRST_SLOT_HOUR)}:00, ${N_SLOTS} slots)\nUnits  : ${rows.length} | GSM: ${counts[ST_HOURLY]} | 2-Hr: ${counts[ST_2HR]} | Not Update: ${counts[ST_STOP]}\nNo data (${noData.length}): ${noData.join(', ')}\nOrange 3+ slots (${longGaps.length}): ${longGaps.join(', ')}\nSaved: ${outName}`;
+    toast(`Generated ${outName}`);
+  }
+
+  // =========================================================================
+  // MODULE 3: 5-GROUP LAST UPDATE GENERATOR (EXACT LOGIC FROM daily-task)
+  // =========================================================================
+  const G5_CONFIG = {
+    Fuel_Water: { key: 'Fuel_Water', label: 'Fuel & Water', fileName: 'Fuel  Water Update.xlsx', sheetName: 'Worksheet', headers: ['Unit Name', 'Last Update', 'Update Status', 'Remark', 'Reason For Not Update', 'Action', 'Acc Status', 'Vehicle Battery'] },
+    SABIC: { key: 'SABIC', label: 'SABIC', fileName: 'SABIC FOLLOWUP.xlsx', sheetName: 'SABIC FOLLOW-UP', headers: ['UNIT', 'LAST UPDATE', 'Update Status', 'Remark', 'Reason For Not Update', 'Action', 'Acc Status', 'Vehicle Battery'] },
+    Satellite: { key: 'Satellite', label: 'Satellite Trucks', fileName: 'SATTELLITE TRUCKS FOLLOW UP.xlsx', sheetName: 'Sheet1', headers: ['UNIT', 'LAST UPDATE', 'UPDATE STATUS', 'Remark', 'Reason For Not Update', 'Action', 'Acc Status', 'Vehicle Battery'] },
+    Small_Car: { key: 'Small_Car', label: 'Small Car', fileName: 'SMALL CAR UPDATE.xlsx', sheetName: 'Report Data', headers: ['DATE', 'UNIT', 'Last Update', 'Location', 'Reason', 'Acc Status', 'Vehicle Battery'] },
+    SPP: { key: 'SPP', label: 'SPP Project', fileName: 'SPP PROJECT UPDATE.xlsx', sheetName: 'Worksheet', headers: ['Unit Name', 'Last Update', 'Update Status', 'Remark', 'Reason For Not Update', 'Action', 'Acc Status', 'Vehicle Battery'] }
+  };
+  const G5_KEYS = ['Fuel_Water', 'SABIC', 'Satellite', 'Small_Car', 'SPP'];
+  const G5_STORAGE = 'alkhaldi_fleet_5groups_v2';
+
+  let g5Lists = { Fuel_Water: [], SABIC: [], Satellite: [], Small_Car: [], SPP: [] };
+  let g5MasterRows = [], g5MasterMap = new Map(), g5MasterNumMap = new Map(), g5WialonGroups = new Map();
+  let g5RefTs = null, g5RefDateStr = '', g5Reports = {};
+  let g5ActiveKey = 'Fuel_Water', g5Filter = 'ALL', g5ModalKey = 'Fuel_Water';
+
+  function loadG5Lists() {
+    try {
+      const s = localStorage.getItem(G5_STORAGE);
+      if (s) g5Lists = { ...g5Lists, ...JSON.parse(s) };
+    } catch(e) {}
+    updateG5SavedBadge();
+    renderG5Kpis();
+    renderG5Tabs();
+  }
+
+  function saveG5Lists() {
+    try { localStorage.setItem(G5_STORAGE, JSON.stringify(g5Lists)); } catch(e) {}
+    updateG5SavedBadge();
+  }
+
+  function updateG5SavedBadge() {
+    const tot = G5_KEYS.reduce((a, k) => a + (g5Lists[k] || []).length, 0);
+    document.getElementById('g5TotalSavedBadge').textContent = tot;
+  }
+
+  function normG5(s) { return String(s || '').trim().replace(/\s+/g, ' ').toUpperCase(); }
+  function numG5(s) { const m = String(s || '').match(/\d{3,6}/); return m ? m[0] : ''; }
+
+  function findG5Record(unitLabel) {
+    const nk = normG5(unitLabel);
+    if (g5MasterMap.has(nk)) return g5MasterMap.get(nk);
+    const ck = nk.replace(/[^A-Z0-9]/g, '');
+    if (ck && g5MasterMap.has(ck)) return g5MasterMap.get(ck);
+    const nt = numG5(nk);
+    if (nt && g5MasterNumMap.has(nt) && g5MasterNumMap.get(nt).length === 1) return g5MasterNumMap.get(nt)[0];
+    return null;
+  }
+
+  function extractG5Sensors(sensorsText, fAcc = '', fBat = '') {
+    const t = String(sensorsText || '');
+    let accStatus = '', vehicleBattery = '';
+    const am = t.match(/\bAcc(?:\s*Status)?\s*:\s*([^,\n\r;|]+)/i);
+    if (am) accStatus = `Acc : ${am[1].trim()}`;
+    else if (fAcc) accStatus = /^acc\s*:/i.test(fAcc.trim()) ? fAcc.trim() : `Acc : ${fAcc.trim()}`;
+
+    const bm = t.match(/\b(?:Vehicle\s*)?Battery(?:\s*Voltage)?\s*:\s*([^,\n\r;|]+)/i);
+    if (bm) vehicleBattery = `Vehicle Battery : ${bm[1].trim()}`;
+    else if (fBat) vehicleBattery = /battery\s*:/i.test(fBat.trim()) ? fBat.trim() : `Vehicle Battery : ${fBat.trim()}`;
+    return { accStatus, vehicleBattery };
+  }
+
+  function handleG5MasterSelect(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array', cellDates: true });
+      const aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+      let detectedRef = null;
+      for (let r = 0; r < Math.min(8, aoa.length); r++) {
+        for (let c = 0; c < Math.min(8, (aoa[r]||[]).length); c++) {
+          const cm = String(aoa[r][c] || '').match(/Creation Date\s*:\s*(.+)/i);
+          if (cm) { detectedRef = parseSatTimestamp(cm[1].trim()); break; }
+        }
+        if (detectedRef) break;
+      }
+      let hIdx = aoa.findIndex(r => (r||[]).map(v => String(v||'').trim().toLowerCase()).includes('unit name'));
+      if (hIdx === -1) return toast("Could not find 'Unit Name' header in Master Last Update file.");
+
+      const hdrs = aoa[hIdx].map(v => String(v||'').trim().toLowerCase());
+      const ci = {
+        unit: hdrs.findIndex(h => h === 'unit name' || h === 'unit'),
+        last: hdrs.findIndex(h => h === 'last update' || h === 'last message'),
+        loc: hdrs.findIndex(h => h === 'location' || h === 'address'),
+        st: hdrs.findIndex(h => h === 'status'),
+        sen: hdrs.findIndex(h => h.includes('sensor')),
+        acc: hdrs.findIndex(h => h === 'acc status' || h === 'acc' || h === 'ignition'),
+        bat: hdrs.findIndex(h => h === 'vehicle battery' || h === 'battery' || h === 'power'),
+        grp: hdrs.findIndex(h => h.includes('vehicle group') || h === 'group')
+      };
+
+      g5MasterRows = []; g5MasterMap.clear(); g5MasterNumMap.clear(); g5WialonGroups.clear();
+      let maxDt = null;
+      for (let r = hIdx + 1; r < aoa.length; r++) {
+        const row = aoa[r] || [];
+        const rawU = row[ci.unit];
+        if (!rawU || String(rawU).trim() === '') continue;
+        const uClean = String(rawU).trim();
+        const nk = normG5(uClean);
+        const pDt = ci.last >= 0 ? parseSatTimestamp(row[ci.last]) : null;
+        if (pDt && (!maxDt || pDt > maxDt)) maxDt = pDt;
+        const fmtDt = pDt ? `${pDt.getFullYear()}-${pad2(pDt.getMonth()+1)}-${pad2(pDt.getDate())} ${pad2(pDt.getHours())}:${pad2(pDt.getMinutes())}:${pad2(pDt.getSeconds())}` : String(row[ci.last]||'').trim();
+        const { accStatus, vehicleBattery } = extractG5Sensors(ci.sen >= 0 ? row[ci.sen] : '', ci.acc >= 0 ? row[ci.acc] : '', ci.bat >= 0 ? row[ci.bat] : '');
+        const grp = ci.grp >= 0 ? String(row[ci.grp]||'').trim() : '';
+        if (grp) {
+          if (!g5WialonGroups.has(grp)) g5WialonGroups.set(grp, []);
+          g5WialonGroups.get(grp).push(uClean);
+        }
+        const rec = {
+          unitName: uClean, lastUpdateDate: pDt, lastUpdateStr: fmtDt,
+          location: ci.loc >= 0 ? String(row[ci.loc]||'').trim() : '',
+          masterStatus: ci.st >= 0 ? String(row[ci.st]||'').trim() : '',
+          accStatus, vehicleBattery
+        };
+        g5MasterRows.push(rec);
+        g5MasterMap.set(nk, rec);
+        const ck = nk.replace(/[^A-Z0-9]/g, '');
+        if (ck && !g5MasterMap.has(ck)) g5MasterMap.set(ck, rec);
+        const nt = numG5(nk);
+        if (nt) { if (!g5MasterNumMap.has(nt)) g5MasterNumMap.set(nt, []); g5MasterNumMap.get(nt).push(rec); }
+      }
+
+      g5RefTs = detectedRef || maxDt || new Date();
+      g5RefDateStr = `${g5RefTs.getFullYear()}-${pad2(g5RefTs.getMonth()+1)}-${pad2(g5RefTs.getDate())}`;
+
+      document.getElementById('g5UploadTitle').textContent = file.name;
+      document.getElementById('g5UploadSub').textContent = `Parsed ${g5MasterRows.length} vehicles`;
+      const mb = document.getElementById('g5MetaBadge');
+      mb.style.display = 'block';
+      mb.textContent = `Reference Time: ${g5RefDateStr} ${pad2(g5RefTs.getHours())}:${pad2(g5RefTs.getMinutes())} | Total Fleet Rows: ${g5MasterRows.length}`;
+
+      document.getElementById('g5BtnAll5').disabled = false;
+      document.getElementById('g5BtnCombined').disabled = false;
+      document.getElementById('g5BtnCurrent').disabled = false;
+
+      if (G5_KEYS.reduce((a, k) => a + g5Lists[k].length, 0) === 0 && g5WialonGroups.size > 0) {
+        g5WialonGroups.forEach((units, gName) => {
+          const gl = gName.toLowerCase();
+          let target = gl.includes('fuel') || gl.includes('water') ? 'Fuel_Water' : gl.includes('sabic') ? 'SABIC' : gl.includes('sat') ? 'Satellite' : gl.includes('small') || gl.includes('car') ? 'Small_Car' : gl.includes('spp') ? 'SPP' : null;
+          if (target) g5Lists[target] = [...new Set([...g5Lists[target], ...units])];
+        });
+        saveG5Lists();
+      }
+      reprocessG5();
+      toast(`Processed ${g5MasterRows.length} vehicles for 5-Group reports!`);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function reprocessG5() {
+    if (!g5MasterRows.length) return;
+    const cutoffHrs = parseFloat(document.getElementById('g5ThresholdHrs').value) || 4;
+    const cutoffMs = cutoffHrs * 3600000;
+    const sameDateReq = document.getElementById('g5SameDateCheck').checked;
+    const actionMode = document.getElementById('g5ActionMode').value;
+    g5Reports = {};
+
+    G5_KEYS.forEach(k => {
+      const list = g5Lists[k] || [];
+      let upd = 0, notUpd = 0;
+      const rows = list.map(uLabel => {
+        const rec = findG5Record(uLabel);
+        if (!rec) {
+          notUpd++;
+          return { dateStr: g5RefDateStr, unit: uLabel, lastUpdate: 'NOT FOUND IN MASTER', updateStatus: 'NOT UPDATED', remark: 'Missing from Master file', reason: 'NO SIGNAL', action: actionMode === 'smart' ? 'Verify Unit' : '', accStatus: '', vehicleBattery: '', isUpdated: false, sortTime: 0 };
+        }
+        const ldt = rec.lastUpdateDate;
+        const lDateStr = ldt ? `${ldt.getFullYear()}-${pad2(ldt.getMonth()+1)}-${pad2(ldt.getDate())}` : '';
+        const within = ldt && (g5RefTs.getTime() - ldt.getTime() <= cutoffMs);
+        const isUpd = sameDateReq ? (lDateStr === g5RefDateStr && within) : within;
+        if (isUpd) upd++; else notUpd++;
+
+        const isAccOff = /\boff\b/i.test(rec.accStatus || '');
+        let reason = '', action = '';
+        if (k === 'Small_Car') {
+          reason = isUpd ? (rec.masterStatus || 'Operational') : (rec.masterStatus && rec.masterStatus.toLowerCase() !== 'operational' ? rec.masterStatus : (isAccOff ? 'Acc off' : 'No Signal'));
+        } else if (!isUpd) {
+          reason = isAccOff ? 'ACC OFF' : 'NO SIGNAL';
+          if (actionMode === 'smart') action = isAccOff ? 'Vehicle Parked / Ignition OFF' : 'Follow up with Driver / Check GPS';
+        }
+        const cleanUpd = k !== 'Small_Car' && isUpd;
+        return {
+          dateStr: g5RefDateStr, unit: rec.unitName || uLabel, lastUpdate: rec.lastUpdateStr,
+          updateStatus: isUpd ? 'UPDATED' : 'NOT UPDATED',
+          remark: cleanUpd ? '' : rec.location,
+          reason: cleanUpd ? '' : reason,
+          action: cleanUpd ? '' : action,
+          accStatus: cleanUpd ? '' : rec.accStatus,
+          vehicleBattery: cleanUpd ? '' : rec.vehicleBattery,
+          isUpdated: isUpd, sortTime: ldt ? ldt.getTime() : 0
+        };
+      });
+      rows.sort((a, b) => (a.isUpdated !== b.isUpdated) ? (a.isUpdated ? 1 : -1) : (a.sortTime - b.sortTime));
+      g5Reports[k] = { rows, stats: { total: list.length, updated: upd, notUpdated: notUpd } };
+    });
+
+    renderG5Kpis();
+    renderG5Tabs();
+    renderG5Table();
+  }
+
+  function renderG5Kpis() {
+    const strip = document.getElementById('g5KpiStrip');
+    const grads = ['kg-1', 'kg-2', 'kg-3', 'kg-4', 'kg-5'];
+    strip.innerHTML = G5_KEYS.map((k, idx) => {
+      const rep = g5Reports[k];
+      const tot = rep ? rep.stats.total : (g5Lists[k] || []).length;
+      const notU = rep ? rep.stats.notUpdated : '-';
+      const upd = rep ? rep.stats.updated : '-';
+      return `
+        <div class="kpi-grad ${grads[idx]}" style="cursor:pointer;outline:${g5ActiveKey===k?'3px solid #fff':'none'}" onclick="g5ActiveKey='${k}';renderG5Kpis();renderG5Tabs();renderG5Table();">
+          <h4>${G5_CONFIG[k].label} (${tot})</h4>
+          <div class="num">${notU} <span style="font-size:12px;font-weight:600;">Not Upd</span></div>
+          <p>Updated: ${upd}</p>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderG5Tabs() {
+    document.getElementById('g5TabsBar').innerHTML = G5_KEYS.map(k => `
+      <button class="pill-btn ${g5ActiveKey===k?'primary':''}" onclick="g5ActiveKey='${k}';renderG5Kpis();renderG5Tabs();renderG5Table();">
+        ${G5_CONFIG[k].label} (${(g5Lists[k]||[]).length})
+      </button>
+    `).join('');
+    document.getElementById('g5BtnCurrent').textContent = `Download ${G5_CONFIG[g5ActiveKey].fileName}`;
+  }
+
+  function setG5Filter(f) {
+    g5Filter = f;
+    document.getElementById('g5FiltAll').className = f === 'ALL' ? 'pill-btn primary' : 'pill-btn';
+    document.getElementById('g5FiltNot').className = f === 'NOT_UPDATED' ? 'pill-btn primary' : 'pill-btn';
+    document.getElementById('g5FiltUpd').className = f === 'UPDATED' ? 'pill-btn primary' : 'pill-btn';
+    renderG5Table();
+  }
+
+  function renderG5Table() {
+    const rep = g5Reports[g5ActiveKey];
+    const headers = G5_CONFIG[g5ActiveKey].headers;
+    document.getElementById('g5TableHead').innerHTML = `<tr><th>#</th>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`;
+    if (!rep) return;
+
+    document.getElementById('g5CntAll').textContent = rep.stats.total;
+    document.getElementById('g5CntNot').textContent = rep.stats.notUpdated;
+    document.getElementById('g5CntUpd').textContent = rep.stats.updated;
+
+    const q = (document.getElementById('g5SearchInput').value || '').toLowerCase();
+    const rows = rep.rows.filter(r => {
+      if (g5Filter === 'NOT_UPDATED' && r.isUpdated) return false;
+      if (g5Filter === 'UPDATED' && !r.isUpdated) return false;
+      if (q && !`${r.unit} ${r.remark} ${r.reason} ${r.accStatus}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    document.getElementById('g5TableBody').innerHTML = rows.map((r, i) => {
+      if (g5ActiveKey === 'Small_Car') {
+        return `<tr class="${r.isUpdated?'':'row-not-updated'}"><td>${i+1}</td><td>${r.dateStr}</td><td><b>${esc(r.unit)}</b></td><td>${esc(r.lastUpdate)}</td><td>${esc(r.remark)}</td><td>${esc(r.reason)}</td><td>${esc(r.accStatus)}</td><td>${esc(r.vehicleBattery)}</td></tr>`;
+      }
+      const stTag = r.isUpdated ? '<span class="tag-upd">UPDATED</span>' : '<span class="tag-not">NOT UPDATED</span>';
+      const rsTag = r.reason ? `<span class="${r.reason==='ACC OFF'?'tag-acc':'tag-sig'}">${esc(r.reason)}</span>` : '';
+      return `<tr class="${r.isUpdated?'':'row-not-updated'}"><td>${i+1}</td><td><b>${esc(r.unit)}</b></td><td>${esc(r.lastUpdate)}</td><td>${stTag}</td><td>${esc(r.remark)}</td><td>${rsTag}</td><td>${esc(r.action)}</td><td>${esc(r.accStatus)}</td><td>${esc(r.vehicleBattery)}</td></tr>`;
+    }).join('');
+  }
+
+  function buildG5AOA(k) {
+    const rep = g5Reports[k];
+    const headers = G5_CONFIG[k].headers;
+    const aoa = [headers];
+    if (!rep) return { sheetName: G5_CONFIG[k].sheetName, aoa };
+    rep.rows.forEach(r => {
+      if (k === 'Small_Car') aoa.push([r.dateStr, r.unit, r.lastUpdate, r.remark, r.reason, r.accStatus, r.vehicleBattery]);
+      else aoa.push([r.unit, r.lastUpdate, r.updateStatus, r.remark, r.reason, r.action, r.accStatus, r.vehicleBattery]);
+    });
+    return { sheetName: G5_CONFIG[k].sheetName, aoa };
+  }
+
+  function downloadG5Single(k) {
+    if (!g5MasterRows.length) return toast('Upload Master Last Update file first.');
+    const { sheetName, aoa } = buildG5AOA(k);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), sheetName.slice(0, 31));
+    XLSX.writeFile(wb, G5_CONFIG[k].fileName);
+  }
+
+  function downloadG5All5() {
+    if (!g5MasterRows.length) return toast('Upload Master Last Update file first.');
+    G5_KEYS.forEach((k, idx) => setTimeout(() => downloadG5Single(k), idx * 350));
+  }
+
+  function downloadG5Combined() {
+    if (!g5MasterRows.length) return toast('Upload Master Last Update file first.');
+    const wb = XLSX.utils.book_new();
+    G5_KEYS.forEach(k => {
+      const { sheetName, aoa } = buildG5AOA(k);
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), sheetName.slice(0, 31));
+    });
+    XLSX.writeFile(wb, `Al-Khaldi_All_5_Groups_${g5RefDateStr || todayStr()}.xlsx`);
+  }
+
+  // 5-Group Vehicle List Modal & Bulk Sync
+  function openG5Modal(k = null) {
+    g5ModalKey = k || g5ActiveKey;
+    renderG5Modal();
+    document.getElementById('g5Modal').classList.add('open');
+  }
+
+  function renderG5Modal() {
+    document.getElementById('g5ModalTabs').innerHTML = G5_KEYS.map(k => `
+      <button class="pill-btn ${g5ModalKey===k?'primary':''}" onclick="g5ModalKey='${k}';renderG5Modal();">
+        ${G5_CONFIG[k].label} (${(g5Lists[k]||[]).length})
+      </button>
+    `).join('');
+    document.getElementById('g5ModalGroupTitle').textContent = `${G5_CONFIG[g5ModalKey].label} (${(g5Lists[g5ModalKey]||[]).length} vehicles)`;
+    document.getElementById('g5ChipsBox').innerHTML = (g5Lists[g5ModalKey] || []).map((u, idx) => `
+      <span class="chip">${esc(u)} <button onclick="g5Lists['${g5ModalKey}'].splice(${idx},1);saveG5Lists();renderG5Modal();reprocessG5();">×</button></span>
+    `).join('') || '<span style="font-size:12px;color:#64748b;">No vehicles in this group yet.</span>';
+  }
+
+  function applyG5Paste(mode) {
+    const tokens = document.getElementById('g5PasteArea').value.split(/[\r\n\t,]+/).map(s => s.trim()).filter(Boolean);
+    if (!tokens.length) return;
+    if (mode === 'replace') g5Lists[g5ModalKey] = [...new Set(tokens)];
+    else g5Lists[g5ModalKey] = [...new Set([...g5Lists[g5ModalKey], ...tokens])];
+    document.getElementById('g5PasteArea').value = '';
+    saveG5Lists(); renderG5Modal(); reprocessG5();
+  }
+
+  function clearG5SingleGroup() {
+    g5Lists[g5ModalKey] = [];
+    saveG5Lists(); renderG5Modal(); reprocessG5();
+  }
+
+  async function importG5GroupFile(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+    const aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+    const units = extractUnitsFromG5AOA(aoa);
+    if (units.length) {
+      g5Lists[g5ModalKey] = units;
+      saveG5Lists(); renderG5Modal(); reprocessG5();
+      toast(`Loaded ${units.length} vehicles into ${G5_CONFIG[g5ModalKey].label}`);
+    }
+    e.target.value = '';
+  }
+
+  function extractUnitsFromG5AOA(aoa) {
+    let uIdx = -1, startR = 0;
+    for (let r = 0; r < Math.min(10, aoa.length); r++) {
+      const low = (aoa[r]||[]).map(v => String(v||'').trim().toLowerCase());
+      const fi = low.findIndex(h => h === 'unit' || h === 'unit name' || h === 'plate' || h === 'vehicle');
+      if (fi !== -1) { uIdx = fi; startR = r + 1; break; }
+    }
+    const seen = new Set(), out = [];
+    for (let r = startR; r < aoa.length; r++) {
+      const row = aoa[r] || [];
+      let cand = uIdx !== -1 ? String(row[uIdx]||'').trim() : String(row[0]||row[1]||'').trim();
+      if (cand && !['unit','unit name','date','sl','sr','no'].includes(cand.toLowerCase()) && !/^\d{1,3}$/.test(cand)) {
+        const nk = normG5(cand);
+        if (!seen.has(nk)) { seen.add(nk); out.push(cand); }
+      }
+    }
+    return out;
+  }
+
+  async function handleG5BulkFiles(e) {
+    const files = Array.from(e.target.files || []);
+    let synced = 0;
+    for (const f of files) {
+      const nl = f.name.toLowerCase();
+      const target = nl.includes('fuel') || nl.includes('water') ? 'Fuel_Water' : nl.includes('sabic') ? 'SABIC' : nl.includes('sat') ? 'Satellite' : nl.includes('small') || nl.includes('car') ? 'Small_Car' : nl.includes('spp') ? 'SPP' : null;
+      if (!target) continue;
+      const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+      const aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+      const units = extractUnitsFromG5AOA(aoa);
+      if (units.length) { g5Lists[target] = units; synced++; }
+    }
+    if (synced) { saveG5Lists(); renderG5Kpis(); renderG5Tabs(); reprocessG5(); toast(`Synced ${synced} project lists!`); }
+    e.target.value = '';
+  }
+
+  // =========================================================================
+  // STARTUP INIT
+  // =========================================================================
+  window.addEventListener('DOMContentLoaded', () => {
+    try {
+      const st = JSON.parse(localStorage.getItem('ak_unified_theme_v1') || 'null');
+      if (st) {
+        if (st.bg) document.documentElement.style.setProperty('--bg-grad', st.bg);
+        if (st.sb) document.documentElement.style.setProperty('--sidebar-grad', st.sb);
+        if (st.ac) document.documentElement.style.setProperty('--accent-grad', st.ac);
+        if (st.font) document.documentElement.style.setProperty('--font-family', st.font);
+      }
+    } catch(e) {}
+    loadM1Master();
+    updateSatBadge();
+    loadG5Lists();
+  });
 </script>
 </body>
 </html>
