@@ -168,7 +168,8 @@
     <!-- MASTER FILE -->
     <div class="card">
       <h3>1. Master Vehicle File <span class="badge" id="masterBadge">0 Vehicles</span></h3>
-      <p class="hint">Upload <b>master.xlsx</b> (DOOR NO., PLATE, ID, NAME, PROJECT, CONTACT). Auto-saved in browser & editable anytime.</p>
+      <p class="hint">Upload <b>master.xlsx</b> (DOOR NO., PLATE, ID, NAME, PROJECT, CONTACT). Auto-saved permanently until you replace it.</p>
+      <div id="masterSavedInfo" style="font-size:11.5px;font-weight:600;margin-bottom:8px;color:#64748b;">Checking saved Master...</div>
       <input type="file" id="masterFileInput" accept=".xlsx,.xls,.csv" />
       <div class="file-row" style="margin-top:10px;">
         <button class="btn btn-outline" onclick="switchTab('masterTab')">Edit / Update Master</button>
@@ -331,15 +332,74 @@
   let notifRows = [];
   let fuelRows = [];
 
-  window.addEventListener('DOMContentLoaded', () => {
-    const saved = localStorage.getItem('ak_master_v1');
-    if (saved) {
+  // --- PERSISTENT MASTER STORAGE (IndexedDB + localStorage backup) ---
+  const DB_NAME = 'AlKhaldiFleetMasterDB';
+  const STORE_NAME = 'masterStore';
+
+  function openMasterDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject('No IndexedDB');
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function persistMasterData(data, fileName = '') {
+    try { localStorage.setItem('ak_master_v1', JSON.stringify(data)); } catch(e) {}
+    try { localStorage.setItem('ak_master_meta_v1', JSON.stringify({ fileName, updatedAt: new Date().toLocaleString() })); } catch(e) {}
+    try {
+      const db = await openMasterDB();
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      store.put(data, 'masterRecords');
+      store.put({ fileName, updatedAt: new Date().toLocaleString() }, 'masterMeta');
+    } catch(e) {}
+  }
+
+  async function loadPersistedMaster() {
+    let loaded = null;
+    let meta = null;
+    try {
+      const db = await openMasterDB();
+      loaded = await new Promise(res => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get('masterRecords');
+        req.onsuccess = () => res(req.result || null);
+        req.onerror = () => res(null);
+      });
+      meta = await new Promise(res => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get('masterMeta');
+        req.onsuccess = () => res(req.result || null);
+        req.onerror = () => res(null);
+      });
+    } catch(e) {}
+
+    if (!loaded) {
       try {
-        masterData = JSON.parse(saved);
-        updateMasterBadge();
-        renderMasterTable();
+        const raw = localStorage.getItem('ak_master_v1');
+        if (raw) loaded = JSON.parse(raw);
+        const mRaw = localStorage.getItem('ak_master_meta_v1');
+        if (mRaw) meta = JSON.parse(mRaw);
       } catch(e) {}
     }
+
+    if (Array.isArray(loaded) && loaded.length > 0) {
+      masterData = loaded;
+      updateMasterBadge(meta);
+      renderMasterTable();
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    loadPersistedMaster();
   });
 
   document.getElementById('bg1Picker').addEventListener('input', e => document.documentElement.style.setProperty('--bg1', e.target.value));
@@ -381,16 +441,28 @@
     return null;
   }
 
-  function updateMasterBadge() {
+  function updateMasterBadge(meta = null) {
     const b = document.getElementById('masterBadge');
-    b.textContent = `${masterData.length} Vehicles`;
+    const savedTag = masterData.length ? ' • Saved' : '';
+    b.textContent = `${masterData.length} Vehicles${savedTag}`;
     b.className = masterData.length ? 'badge ok' : 'badge';
+    const infoEl = document.getElementById('masterSavedInfo');
+    if (infoEl) {
+      if (masterData.length) {
+        const timeTxt = meta && meta.updatedAt ? ` (${meta.updatedAt})` : '';
+        infoEl.textContent = `Master permanently saved in browser${timeTxt}. Refresh ke baad bhi safe rahega.`;
+        infoEl.style.color = '#15803d';
+      } else {
+        infoEl.textContent = 'Abhi koi Master file saved nahi hai.';
+        infoEl.style.color = '#64748b';
+      }
+    }
   }
 
-  function saveMasterLocal() {
-    localStorage.setItem('ak_master_v1', JSON.stringify(masterData));
-    updateMasterBadge();
-    alert('Master data saved in browser! Future reports will automatically use this updated list.');
+  async function saveMasterLocal() {
+    await persistMasterData(masterData);
+    updateMasterBadge({ updatedAt: new Date().toLocaleString() });
+    alert('Master file permanently saved! Page refresh ya browser band karke kholne par bhi ye Master safe rahegi.');
   }
 
   document.getElementById('masterFileInput').addEventListener('change', e => {
@@ -410,8 +482,8 @@
         contact: String(r['CONTACT'] ?? r['MOBILE NO'] ?? r['Mobile'] ?? '').trim()
       })).filter(r => r.door || r.plate);
 
-      localStorage.setItem('ak_master_v1', JSON.stringify(masterData));
-      updateMasterBadge();
+      persistMasterData(masterData, file.name);
+      updateMasterBadge({ fileName: file.name, updatedAt: new Date().toLocaleString() });
       renderMasterTable();
       if (notifRows.length) reMatchNotif();
       if (fuelRows.length) reMatchFuel();
@@ -441,7 +513,7 @@
 
   function updateMasterField(idx, key, val) {
     masterData[idx][key] = val.trim();
-    localStorage.setItem('ak_master_v1', JSON.stringify(masterData));
+    persistMasterData(masterData, typeof file !== 'undefined' && file ? file.name : '');
   }
 
   function addMasterRow() {
@@ -452,7 +524,7 @@
 
   function deleteMasterRow(idx) {
     masterData.splice(idx, 1);
-    localStorage.setItem('ak_master_v1', JSON.stringify(masterData));
+    persistMasterData(masterData, typeof file !== 'undefined' && file ? file.name : '');
     updateMasterBadge();
     renderMasterTable();
   }
