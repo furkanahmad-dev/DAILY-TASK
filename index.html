@@ -1,1 +1,2626 @@
-content://com.whatsapp.provider.media/item/9c91d276-497e-4ae0-a83d-2c78b01e22e2
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>Al-Khaldi Logistics — Unified Daily Operations Suite (4-in-1)</title>
+ <!-- Core Libraries -->
+ <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
+<script>[["XLSX","xlsx/0.18.5/xlsx.full.min.js"],["ExcelJS","exceljs/4.4.0/exceljs.min.js"],["pako","pako/2.1.0/pako.min.js"]].forEach(function(l){if(!window[l[0]])document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/'+l[1]+'"><\/script>')});</script>
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+ <style>
+ :root {
+ --bg-grad: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+ --sidebar-grad: linear-gradient(180deg, #111827 0%, #1e293b 100%);
+ --card-bg: rgba(255, 255, 255, 0.97);
+ --accent: #2563eb;
+ --accent-grad: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+ --text-main: #0f172a;
+ --text-muted: #64748b;
+ --sidebar-text: #f8fafc;
+ --border: #e2e8f0;
+ --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+ }
+
+ * { box-sizing: border-box; margin: 0; padding: 0; }
+ body {
+ font-family: var(--font-family);
+ background: var(--bg-grad);
+ color: var(--text-main);
+ height: 100vh;
+ overflow: hidden;
+ display: flex;
+ }
+
+ /* SIDEBAR (Fuel Dashboard Theme) */
+ .sidebar {
+ width: 268px;
+ background: var(--sidebar-grad);
+ color: var(--sidebar-text);
+ display: flex;
+ flex-direction: column;
+ border-right: 1px solid rgba(255, 255, 255, 0.1);
+ transition: width 0.25s ease;
+ flex-shrink: 0;
+ z-index: 30;
+ }
+ .sidebar.collapsed { width: 70px; }
+ .sidebar.collapsed .hide-collapsed { display: none !important; }
+
+ .sb-header {
+ padding: 16px 14px;
+ display: flex;
+ align-items: center;
+ gap: 12px;
+ border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+ }
+ .tc-logo {
+ width: 42px;
+ height: 42px;
+ border-radius: 12px;
+ background: var(--accent-grad);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-weight: 900;
+ font-size: 16px;
+ color: #fff;
+ flex-shrink: 0;
+ box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+ overflow: hidden;
+ }
+ .tc-logo img { width: 100%; height: 100%; object-fit: cover; }
+ .sb-title h2 { font-size: 15px; font-weight: 700; line-height: 1.2; }
+ .sb-title span { font-size: 11px; color: #94a3b8; }
+
+ .sb-section-label {
+ padding: 14px 16px 6px;
+ font-size: 10px;
+ text-transform: uppercase;
+ letter-spacing: 1px;
+ color: #94a3b8;
+ font-weight: 700;
+ }
+
+ .nav-list {
+ flex: 1;
+ overflow-y: auto;
+ padding: 6px 10px;
+ display: flex;
+ flex-direction: column;
+ gap: 6px;
+ }
+ .nav-item {
+ display: flex;
+ align-items: center;
+ gap: 11px;
+ padding: 11px 12px;
+ border-radius: 10px;
+ cursor: pointer;
+ color: #cbd5e1;
+ font-size: 13px;
+ font-weight: 600;
+ transition: all 0.16s;
+ border: 1px solid transparent;
+ }
+ .nav-item:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+ .nav-item.active {
+ background: var(--accent-grad);
+ color: #fff;
+ box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+ }
+ .nav-icon {
+ width: 28px;
+ height: 28px;
+ border-radius: 8px;
+ background: rgba(255, 255, 255, 0.12);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-size: 13px;
+ flex-shrink: 0;
+ }
+
+ .sb-footer {
+ padding: 12px 14px;
+ border-top: 1px solid rgba(255, 255, 255, 0.1);
+ display: flex;
+ flex-direction: column;
+ gap: 8px;
+ }
+ .sb-btn {
+ width: 100%;
+ padding: 9px 12px;
+ border-radius: 9px;
+ border: 1px solid rgba(255, 255, 255, 0.16);
+ background: rgba(255, 255, 255, 0.08);
+ color: #fff;
+ font-size: 12px;
+ font-weight: 600;
+ cursor: pointer;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 8px;
+ }
+ .sb-btn:hover { background: rgba(255, 255, 255, 0.16); }
+ .signature {
+ text-align: center;
+ font-size: 11px;
+ color: #94a3b8;
+ padding-top: 2px;
+ }
+
+ /* MAIN WORKSPACE */
+ .main-area {
+ flex: 1;
+ display: flex;
+ flex-direction: column;
+ min-width: 0;
+ height: 100vh;
+ }
+ .topbar {
+ height: 58px;
+ background: var(--card-bg);
+ border-bottom: 1px solid var(--border);
+ padding: 0 18px;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ flex-shrink: 0;
+ }
+ .top-left { display: flex; align-items: center; gap: 12px; }
+ .toggle-btn {
+ width: 34px; height: 34px; border-radius: 8px;
+ border: 1px solid var(--border); background: #f8fafc;
+ cursor: pointer; font-size: 15px; font-weight: bold;
+ }
+ .active-tool-info h1 { font-size: 15px; font-weight: 700; color: var(--text-main); }
+ .active-tool-info p { font-size: 11px; color: var(--text-muted); }
+
+ .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+ .pill-btn {
+ padding: 7px 12px;
+ border-radius: 8px;
+ border: 1px solid var(--border);
+ background: #f8fafc;
+ color: var(--text-main);
+ font-size: 12px;
+ font-weight: 600;
+ cursor: pointer;
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ }
+ .pill-btn:hover { background: #e2e8f0; }
+ .pill-btn.primary { background: var(--accent-grad); color: #fff; border: none; }
+ .pill-btn.success { background: #16a34a; color: #fff; border: none; }
+ .pill-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+ /* SCROLLABLE MODULE CONTAINER */
+ .workspace-scroll {
+ flex: 1;
+ overflow-y: auto;
+ padding: 16px;
+ }
+ .module-view { display: none; max-width: 1480px; margin: 0 auto; }
+ .module-view.active { display: block; }
+
+ /* SHARED UI CARDS & TABLES */
+ .card {
+ background: var(--card-bg);
+ border-radius: 14px;
+ padding: 18px;
+ box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
+ margin-bottom: 16px;
+ border: 1px solid rgba(255,255,255,0.4);
+ }
+ .card h3 {
+ font-size: 15px;
+ margin-bottom: 6px;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ }
+ .badge {
+ font-size: 11px;
+ padding: 3px 9px;
+ border-radius: 999px;
+ background: #e0f2fe;
+ color: #0369a1;
+ font-weight: 700;
+ }
+ .badge.ok { background: #dcfce7; color: #15803d; }
+ .hint { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.4; }
+
+ .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+ .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 16px; }
+ .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+
+ .kpi-grad {
+ border-radius: 14px;
+ padding: 16px 18px;
+ color: #fff;
+ box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+ }
+ .kg-1 { background: linear-gradient(135deg, #2563eb, #06b6d4); }
+ .kg-2 { background: linear-gradient(135deg, #7c3aed, #ec4899); }
+ .kg-3 { background: linear-gradient(135deg, #059669, #10b981); }
+ .kg-4 { background: linear-gradient(135deg, #ea580c, #f59e0b); }
+ .kg-5 { background: linear-gradient(135deg, #dc2626, #f43f5e); }
+ .kpi-grad h4 { font-size: 11px; opacity: 0.92; text-transform: uppercase; letter-spacing: 0.5px; }
+ .kpi-grad .num { font-size: 25px; font-weight: 800; margin: 5px 0 2px; }
+ .kpi-grad p { font-size: 11px; opacity: 0.88; }
+
+ input[type="file"].file-box {
+ font-size: 12px;
+ padding: 8px;
+ border: 1.5px dashed #94a3b8;
+ border-radius: 9px;
+ width: 100%;
+ background: #f8fafc;
+ cursor: pointer;
+ }
+ .ctrl-input {
+ padding: 7px 10px;
+ border: 1px solid #cbd5e1;
+ border-radius: 8px;
+ font-size: 12px;
+ background: #fff;
+ color: #0f172a;
+ }
+ .toolbar {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+ align-items: center;
+ justify-content: space-between;
+ margin-bottom: 12px;
+ padding-bottom: 12px;
+ border-bottom: 1px solid var(--border);
+ }
+ .toolbar-left, .toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+ .sub-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+ .sub-tab {
+ padding: 9px 15px;
+ border-radius: 10px;
+ border: 1px solid rgba(255,255,255,0.22);
+ background: rgba(255,255,255,0.14);
+ color: #fff;
+ font-size: 12.5px;
+ font-weight: 700;
+ cursor: pointer;
+ }
+ .sub-tab.active {
+ background: #ffffff;
+ color: var(--accent);
+ box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+ }
+
+ .stats-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+ .stat-pill {
+ background: #f8fafc;
+ border: 1px solid var(--border);
+ padding: 6px 12px;
+ border-radius: 8px;
+ font-size: 12px;
+ font-weight: 600;
+ }
+
+ .table-wrap {
+ overflow: auto;
+ max-height: 500px;
+ border: 1px solid var(--border);
+ border-radius: 10px;
+ background: #fff;
+ }
+ table { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
+ th {
+ position: sticky; top: 0; background: #1e293b; color: #fff;
+ text-align: left; padding: 9px 10px; font-weight: 600; z-index: 2;
+ }
+ td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; }
+ tr:hover td { background: #f8fafc; }
+ td input, td select {
+ padding: 4px 6px; border: 1px solid #cbd5e1;
+ border-radius: 5px; font-size: 11.5px; width: 100%; min-width: 85px;
+ }
+ .unmatched { background: #fef2f2 !important; }
+ .row-not-updated { background: #fff1f2; }
+
+ .tag-upd { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 11px; }
+ .tag-not { background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 11px; }
+ .tag-acc { background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+ .tag-sig { background: #fecdd3; color: #881337; padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 11px; }
+
+ /* SATELLITE MODULE SPECIFIC */
+ .drop-zone-sat {
+ border: 2.5px dashed #10b981;
+ background: #f0fdf4;
+ border-radius: 12px;
+ padding: 28px 18px;
+ text-align: center;
+ cursor: pointer;
+ transition: 0.2s;
+ }
+ .drop-zone-sat:hover { background: #dcfce7; }
+ .log-box {
+ display: none;
+ margin-top: 14px;
+ background: #0f172a;
+ color: #e2e8f0;
+ padding: 16px;
+ border-radius: 10px;
+ font-family: Consolas, monospace;
+ font-size: 12.5px;
+ line-height: 1.55;
+ white-space: pre-wrap;
+ max-height: 300px;
+ overflow-y: auto;
+ }
+
+ /* MODALS */
+ .modal-backdrop {
+ position: fixed; inset: 0; background: rgba(15, 23, 42, 0.68);
+ display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px;
+ }
+ .modal-backdrop.open { display: flex; }
+ .modal-box {
+ background: #ffffff; border-radius: 16px; width: 100%; max-width: 780px;
+ max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;
+ box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+ }
+ .modal-header {
+ padding: 16px 20px; background: #0f172a; color: #fff;
+ display: flex; justify-content: space-between; align-items: center;
+ }
+ .modal-body { padding: 18px; overflow-y: auto; flex: 1; }
+ .grad-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 14px; }
+ .grad-swatch {
+ height: 38px; border-radius: 8px; cursor: pointer;
+ border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+ display: flex; align-items: center; justify-content: center;
+ color: #fff; font-size: 11px; font-weight: 700;
+ }
+ .chip {
+ display: inline-flex; align-items: center; gap: 6px;
+ padding: 4px 9px; border-radius: 7px; background: #fff;
+ border: 1px solid #cbd5e1; font-size: 11.5px; font-weight: 600;
+ }
+ .chip button { border: none; background: none; color: #dc2626; font-weight: 800; cursor: pointer; }
+
+ /* TOAST */
+ #toastBox {
+ position: fixed; bottom: 18px; right: 18px; z-index: 90;
+ display: flex; flex-direction: column; gap: 8px;
+ }
+ .toast {
+ background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px;
+ font-size: 12px; font-weight: 600; box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+ border-left: 4px solid #22c55e;
+ }
+
+    /* LOGIN GATE OVERLAY */
+    #loginOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(135deg, #090d16 0%, #172554 55%, #0f172a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    #loginOverlay.unlocked {
+      display: none !important;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 410px;
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 18px;
+      padding: 26px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    .login-avatar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .login-avatar-img {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #2563eb;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      flex-shrink: 0;
+    }
+    .login-field {
+      margin-bottom: 14px;
+    }
+    .login-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .login-field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 13px;
+      color: #0f172a;
+      background: #f8fafc;
+      outline: none;
+    }
+    .login-field input:focus {
+      border-color: #2563eb;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .login-submit-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    }
+    .login-submit-btn:hover {
+      filter: brightness(1.06);
+    }
+    .login-error {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #dc2626;
+      min-height: 18px;
+      text-align: center;
+    }
+
+    /* USER PROFILE PILL IN TOPBAR & SIDEBAR */
+    .user-profile-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .user-profile-chip img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #2563eb;
+    }
+    .sb-user-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      margin: 8px 10px 4px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .sb-user-card img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #38bdf8;
+      flex-shrink: 0;
+    }
+
+  
+body,.main-area{height:100dvh}
+.workspace-scroll{zoom:var(--ui-scale,1)}
+.set-row{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}.set-row>label,.set-lbl{font-size:12px;font-weight:700}.set-lbl{display:block;margin:8px 0 4px}
+.set-row input[type=color]{width:46px;height:32px;border:1px solid #cbd5e1;border-radius:6px;padding:0;background:none}
+#libBanner{position:fixed;top:0;left:0;right:0;z-index:9000;background:#dc2626;color:#fff;font-size:12px;font-weight:700;text-align:center;padding:6px}
+body.compact td{padding:3px 6px}body.compact th{padding:6px 8px}
+body.light .sub-tab{color:#334155;background:rgba(255,255,255,.75);border-color:#cbd5e1}body.light .sub-tab.active{background:#fff;color:var(--accent)}
+body.dark{--card-bg:rgba(15,23,42,.94);--text-main:#e2e8f0;--text-muted:#94a3b8;--border:#334155}
+body.dark .pill-btn,body.dark .toggle-btn,body.dark .stat-pill,body.dark .user-profile-chip{background:#1e293b;color:#e2e8f0;border-color:#334155}
+body.dark .pill-btn.primary{background:var(--accent-grad);color:#fff}body.dark .pill-btn.success{background:#16a34a;color:#fff}
+body.dark .ctrl-input,body.dark td input,body.dark td select,body.dark input[type=file].file-box{background:#0f172a;color:#e2e8f0;border-color:#334155}
+body.dark .table-wrap,body.dark .modal-box{background:#0f172a;color:#e2e8f0}
+body.dark td{border-color:#1e293b}body.dark tr:hover td{background:#1e293b}
+body.dark .unmatched{background:#451a1a!important}body.dark .row-not-updated{background:#3b1d24}
+body.dark .drop-zone-sat,body.dark #g5ChipsBox,body.dark [style*="background:#f8fafc"],body.dark [style*="background:#eff6ff"]{background:#111c33!important;color:#e2e8f0}
+body.dark .card h3,body.dark label,body.dark .chip{color:#e2e8f0}body.dark .chip{background:#1e293b;border-color:#334155}
+@media(max-width:860px){.topbar{height:auto;min-height:58px;padding:8px 12px}.active-tool-info p{display:none}.workspace-scroll{padding:10px}}
+</style>
+</head>
+<body>
+  <!-- LOGIN SCREEN OVERLAY -->
+  <div id="loginOverlay">
+    <form class="login-card" id="portalLoginForm" onsubmit="return handlePortalLogin(event)">
+      <div class="login-avatar-wrap">
+        <img data-avatar="1" alt="Furkan Ahmad" class="login-avatar-img" />
+        <div>
+          <div style="font-size:16px;font-weight:800;color:#0f172a;">FURKAN'S CONTROL ROOM</div>
+          <div style="font-size:12px;color:#475569;font-weight:600;">FURKAN AHMAD • IVMS COORDINATOR</div>
+        </div>
+      </div>
+
+      <div class="login-field">
+        <label for="loginUsername">Username</label>
+        <input type="text" id="loginUsername" autocomplete="username" placeholder="Enter username" required />
+      </div>
+
+      <div class="login-field">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Enter password" required />
+      </div>
+
+      <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:#475569;margin-bottom:12px;cursor:pointer;"><input type="checkbox" onchange="document.getElementById('loginPassword').type=this.checked?'text':'password'" /> Show password</label>
+<button type="submit" class="login-submit-btn" id="loginSubmitBtn">Login to Operations Hub</button>
+      <div class="login-error" id="loginErrorMsg"></div>
+    </form>
+  </div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},DEF={S:'S8c8e50b42c79de077025a35114fc031ce1ba1fea4b9c7259fcbf2f0bcc424113',F:'F1719766083'},USER='furkan_ah',AV="data:image/jpeg;base64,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",fails=0,it;
+async function H(s){s='AK3in1|'+s;try{if(window.crypto&&crypto.subtle){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return 'S'+Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}}catch(e){}var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'F'+h}
+function setAv(){var u=localStorage.getItem('ak_avatar_v1')||AV;document.querySelectorAll('img[data-avatar]').forEach(function(i){i.src=u})}
+window.akSetAvatar=setAv;setAv();document.addEventListener('DOMContentLoaded',setAv);
+function unlock(on){var o=$('loginOverlay');if(!o)return;o.classList.toggle('unlocked',on);o.style.display=on?'none':'flex'}
+window.handlePortalLogin=function(e){
+ if(e&&e.preventDefault)e.preventDefault();
+ var err=$('loginErrorMsg'),lu=+localStorage.getItem('ak_lock_until')||0;
+ if(Date.now()<lu){err.textContent='Too many attempts. Wait '+Math.ceil((lu-Date.now())/1000)+'s.';return false}
+ var u=$('loginUsername').value.trim().toLowerCase(),p=$('loginPassword').value;
+ H(p).then(function(h){
+  var want=localStorage.getItem('ak_auth_hash')||DEF[h[0]];
+  if(u===USER&&h===want){fails=0;err.textContent='';try{sessionStorage.setItem('ak_3in1_auth_ok','1')}catch(x){}unlock(true);arm();if(window.toast)toast('Welcome back, Furkan Ahmad!')}
+  else{fails++;if(fails>=5){fails=0;localStorage.setItem('ak_lock_until',Date.now()+30000);err.textContent='Too many attempts. Locked for 30s.'}else err.textContent='Invalid username or password ('+(5-fails)+' tries left).'}
+ });
+ return false};
+window.lockPortalNow=function(){try{sessionStorage.removeItem('ak_3in1_auth_ok')}catch(x){}$('loginUsername').value='';$('loginPassword').value='';$('loginErrorMsg').textContent='';clearTimeout(it);unlock(false)};
+function arm(){clearTimeout(it);var m=+(localStorage.getItem('ak_idle_min')||15);if(m>0&&sessionStorage.getItem('ak_3in1_auth_ok')==='1')it=setTimeout(window.lockPortalNow,m*60000)}
+window.akArm=arm;['mousemove','keydown','click','touchstart'].forEach(function(e){addEventListener(e,arm,{passive:true})});
+window.akChangePass=async function(){var p=$('secNewPass').value;if(p.length<6)return toast('Password must be at least 6 characters.');localStorage.setItem('ak_auth_hash',await H(p));$('secNewPass').value='';toast('Password changed.')};
+try{if(sessionStorage.getItem('ak_3in1_auth_ok')==='1'){unlock(true);arm()}}catch(x){}
+})();
+</script>
+
+
+ <div id="toastBox"></div>
+
+ <!-- LEFT SIDEBAR -->
+ <aside class="sidebar" id="sidebar">
+ <div class="sb-header">
+ <div class="tc-logo" id="tcLogoBox">TC</div>
+ <div class="sb-title hide-collapsed">
+ <h2>Al-Khaldi Logistics</h2>
+ <span>4-in-1 Operations Hub</span>
+ </div>
+ </div>
+
+     <div class="sb-user-card">
+      <img data-avatar="1" alt="Furkan Ahmad" />
+      <div class="hide-collapsed" style="min-width:0;">
+        <div style="font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Furkan Ahmad</div>
+        <div style="font-size:10.5px;color:#94a3b8;">furkan_ah</div>
+      </div>
+    </div>
+
+    <div class="sb-section-label hide-collapsed">Daily Operations Modules</div>
+ <div class="nav-list">
+ <div class="nav-item active" id="nav-mod1" onclick="switchModule('mod1')">
+ <div class="nav-icon"><i class="fa-solid fa-bell"></i></div>
+ <div class="hide-collapsed">
+ <div>1. Notification & Fuel Calling</div>
+ <div style="font-size:10px;opacity:0.8;font-weight:400;">Events + Diesel Bills + Master</div>
+ </div>
+ </div>
+
+ <div class="nav-item" id="nav-mod2" onclick="switchModule('mod2')">
+ <div class="nav-icon"><i class="fa-solid fa-satellite-dish"></i></div>
+ <div class="hide-collapsed">
+ <div>2. Satellite Signal Follow-Up</div>
+ <div style="font-size:10px;opacity:0.8;font-weight:400;">Day / Night / 24-Hr GSM Check</div>
+ </div>
+ </div>
+
+ <div class="nav-item" id="nav-mod3" onclick="switchModule('mod3')">
+ <div class="nav-icon"><i class="fa-solid fa-truck-fast"></i></div>
+ <div class="hide-collapsed">
+ <div>3. 5-Group Last Update</div>
+ <div style="font-size:10px;opacity:0.8;font-weight:400;">Fuel, SABIC, Sat, Car, SPP</div>
+ </div>
+ </div>
+
+ <div class="nav-item" id="nav-mod4" onclick="switchModule('mod4')">
+ <div class="nav-icon"><i class="fa-solid fa-file-export"></i></div>
+ <div class="hide-collapsed">
+ <div>4. JMP &rarr; Source File</div>
+ <div style="font-size:10px;opacity:0.8;font-weight:400;">JMP / ERP export + GPS Movement</div>
+ </div>
+ </div>
+ </div>
+
+ <div class="sb-footer">
+ <button class="sb-btn" onclick="openThemeModal()">
+ <i class="fa-solid fa-palette"></i>
+ <span class="hide-collapsed">Theme & Settings</span>
+ </button>
+ <div class="signature hide-collapsed">Design by Furkan Ahmad</div>
+ </div>
+ </aside>
+
+ <!-- MAIN AREA -->
+ <div class="main-area">
+ <header class="topbar">
+ <div class="top-left">
+ <button class="toggle-btn" onclick="document.getElementById('sidebar').classList.toggle('collapsed')" title="Toggle Sidebar">☰</button>
+ <div class="active-tool-info">
+ <h1 id="topModuleTitle">1. Daily Notification & Diesel Calling Generator</h1>
+ <p id="topModuleDesc">Master Vehicle Sync (Permanent) • Valid Notification Events • Diesel Fuel Calling (AM/PM & Day/Night Shift)</p>
+ </div>
+ </div>
+ <div class="top-right">
+ <span class="badge ok" id="topMasterStatus">Master: 0 Vehicles</span>
+         <div class="user-profile-chip" title="Logged in as furkan_ah">
+          <img data-avatar="1" alt="Furkan Ahmad" />
+          <span>furkan_ah</span>
+        </div>
+        <button type="button" class="pill-btn" onclick="lockPortalNow()" title="Lock screen"><i class="fa-solid fa-lock"></i> Lock</button>
+
+        <button class="pill-btn" onclick="openThemeModal()"><i class="fa-solid fa-palette"></i> Theme</button>
+ </div>
+ </header>
+
+ <div class="workspace-scroll">
+
+ <!-- =================================================================== -->
+ <!-- MODULE 1: NOTIFICATION & DIESEL CALLING GENERATOR -->
+ <!-- =================================================================== -->
+ <div class="module-view active" id="mod1">
+ <div class="grid-3" style="margin-bottom:14px;">
+ <!-- Master File -->
+ <div class="card" style="margin-bottom:0;">
+ <h3>1. Master Vehicle File <span class="badge" id="m1MasterBadge">0 Vehicles</span></h3>
+ <p class="hint">Upload <b>master.xlsx</b> (DOOR NO., PLATE, ID, NAME, PROJECT, CONTACT). Permanently saved in browser until replaced.</p>
+ <div id="m1MasterSavedInfo" style="font-size:11px;font-weight:700;margin-bottom:8px;color:#64748b;">Checking saved Master...</div>
+ <input type="file" class="file-box" id="m1MasterInput" accept=".xlsx,.xls,.csv" />
+ <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+ <button class="pill-btn" onclick="switchM1Tab('m1MasterTab')">Edit Master</button>
+ <button class="pill-btn success" onclick="exportM1MasterExcel()">Download Master .xlsx</button>
+ </div>
+ </div>
+
+ <!-- Notification Raw -->
+ <div class="card" style="margin-bottom:0;">
+ <h3>2. Notification Raw Events <span class="badge" id="m1NotifBadge">0 Events</span></h3>
+ <p class="hint">Upload <b>notification_Events_xxxx.xlsx</b>. Valid events filter, same-day dedup & Master lookup auto-apply.</p>
+ <input type="file" class="file-box" id="m1NotifInput" accept=".xlsx,.xls,.csv" />
+ <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+ <button class="pill-btn primary" onclick="switchM1Tab('m1NotifTab')">View Notification</button>
+ <button class="pill-btn success" onclick="exportM1NotifExcel()">Export Notification .xlsx</button>
+ </div>
+ </div>
+
+ <!-- Fuel Bills Raw -->
+ <div class="card" style="margin-bottom:0;">
+ <h3>3. Fuel Bills Raw Report <span class="badge" id="m1FuelBadge">0 Bills</span></h3>
+ <p class="hint">Upload <b>bills_download_bills_link_xxxx.xlsx</b>. Cash→FUELWAY, Balance→PETRO APP, Liter slabs & AM/PM Shift.</p>
+ <input type="file" class="file-box" id="m1BillsInput" accept=".xlsx,.xls,.csv" />
+ <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+ <button class="pill-btn primary" onclick="switchM1Tab('m1FuelTab')">View Calling</button>
+ <button class="pill-btn success" onclick="exportM1FuelExcel()">Export Calling .xlsx</button>
+ </div>
+ </div>
+ </div>
+
+ <div class="sub-tabs">
+ <button class="sub-tab active" id="btn-m1NotifTab" onclick="switchM1Tab('m1NotifTab')">File 1: Daily Notification Sheet</button>
+ <button class="sub-tab" id="btn-m1FuelTab" onclick="switchM1Tab('m1FuelTab')">File 2: Diesel Calling Sheet</button>
+ <button class="sub-tab" id="btn-m1MasterTab" onclick="switchM1Tab('m1MasterTab')">Master File Manager (Add / Edit / Update)</button>
+ </div>
+
+ <!-- M1 Panel: Notification -->
+ <div class="card m1-panel" id="m1NotifTab">
+ <div class="toolbar">
+ <div class="toolbar-left">
+ <label style="font-size:12px;font-weight:700;">Followed By:</label>
+ <input type="text" id="m1DefaultFollower" class="ctrl-input" value="FURKAN" />
+ <button class="pill-btn primary" onclick="applyM1FollowerAll()">Apply to All</button>
+ <input type="text" id="m1NotifSearch" class="ctrl-input" placeholder="Search Door, Plate, Project..." oninput="renderM1NotifTable()" />
+ </div>
+ <div class="toolbar-right">
+ <button class="pill-btn success" onclick="exportM1NotifExcel()"><i class="fa-solid fa-download"></i> Download Notification (.xlsx)</button>
+ </div>
+ </div>
+ <div class="stats-bar" id="m1NotifStats"></div>
+ <div class="table-wrap">
+ <table>
+ <thead>
+ <tr>
+ <th>#</th><th>DATE</th><th>DOOR NO</th><th>PLATE NO</th><th>DRIVER ID</th><th>DRIVER</th><th>PROJECT</th><th>MOBILE NO</th>
+ <th>NOTIFICATION TYPE</th><th>NOTIFICATION TIME & DATE</th><th>EVENT NAME</th><th>STATUS</th><th>REMARK</th><th>EXCEEDING SPEED</th><th>FOLLOWED BY</th><th>EVENT LOCATION</th>
+ </tr>
+ </thead>
+ <tbody id="m1NotifTbody"></tbody>
+ </table>
+ </div>
+ </div>
+
+ <!-- M1 Panel: Diesel Calling -->
+ <div class="card m1-panel" id="m1FuelTab" style="display:none;">
+ <div class="toolbar">
+ <div class="toolbar-left">
+ <label style="font-size:12px;font-weight:700;">Call Received By:</label>
+ <input type="text" id="m1DefaultReceiver" class="ctrl-input" value="FURKAN" />
+ <button class="pill-btn primary" onclick="applyM1ReceiverAll()">Apply to All</button>
+ <select id="m1FuelStationFilter" class="ctrl-input" onchange="renderM1FuelTable()">
+ <option value="ALL">All Stations (FUELWAY & PETRO APP)</option>
+ <option value="FUELWAY">FUELWAY Only</option>
+ <option value="PETRO APP">PETRO APP Only</option>
+ </select>
+ <input type="text" id="m1FuelSearch" class="ctrl-input" placeholder="Search Door, Plate, Driver..." oninput="renderM1FuelTable()" />
+ </div>
+ <div class="toolbar-right">
+ <button class="pill-btn success" onclick="exportM1FuelExcel()"><i class="fa-solid fa-download"></i> Download Calling (.xlsx)</button>
+ </div>
+ </div>
+ <div class="stats-bar" id="m1FuelStats"></div>
+ <div class="table-wrap">
+ <table>
+ <thead>
+ <tr>
+ <th>#</th><th>DATE</th><th>Door No</th><th>Plate No</th><th>Driver Name / Emp</th><th>Project</th><th>Shift</th><th>Station Name</th>
+ <th>Fuel Issue(LTR)</th><th>Raw Liters</th><th>Issue Resolve Time</th><th>Status</th><th>Call Received By</th><th>REMARK</th><th>Fuel Restriction By Limit</th>
+ </tr>
+ </thead>
+ <tbody id="m1FuelTbody"></tbody>
+ </table>
+ </div>
+ </div>
+
+ <!-- M1 Panel: Master Editor -->
+ <div class="card m1-panel" id="m1MasterTab" style="display:none;">
+ <div class="toolbar">
+ <div class="toolbar-left">
+ <button class="pill-btn primary" onclick="addM1MasterRow()">+ Add New Vehicle</button>
+ <input type="text" id="m1MasterSearch" class="ctrl-input" placeholder="Search Door, Plate, ID, Name, Project..." oninput="renderM1MasterTable()" />
+ </div>
+ <div class="toolbar-right">
+ <button class="pill-btn" onclick="saveM1MasterManual()">Save in Browser</button>
+ <button class="pill-btn success" onclick="exportM1MasterExcel()">Download Updated Master (.xlsx)</button>
+ </div>
+ </div>
+ <div class="table-wrap">
+ <table>
+ <thead>
+ <tr><th>#</th><th>DOOR NO.</th><th>PLATE</th><th>ID</th><th>NAME</th><th>PROJECT</th><th>CONTACT</th><th>Action</th></tr>
+ </thead>
+ <tbody id="m1MasterTbody"></tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+
+ <!-- =================================================================== -->
+ <!-- MODULE 2: SATELLITE SIGNAL FOLLOW-UP (24H / DAY / NIGHT) -->
+ <!-- =================================================================== -->
+ <div class="module-view" id="mod2">
+ <div class="card">
+ <div class="toolbar">
+ <div class="toolbar-left">
+ <span class="badge ok" id="satModeBadge">DAY SHIFT (08:00 - 18:00 / 24H)</span>
+ <button class="pill-btn primary sat-mode-btn" data-mode="DAY" onclick="applySatPreset('DAY')">Day (08:00 - 18:00)</button>
+ <button class="pill-btn sat-mode-btn" data-mode="NIGHT" onclick="applySatPreset('NIGHT')">Night (19:00 - 05:00)</button>
+ <button class="pill-btn sat-mode-btn" data-mode="24HR" onclick="applySatPreset('24HR')">All 24 Hour (00:00 - 23:00)</button>
+ </div>
+ <div class="toolbar-right">
+ <button class="pill-btn" onclick="document.getElementById('satFileInput').click()"><i class="fa-solid fa-upload"></i> Upload Excel</button>
+<label class="pill-btn" title="Upload once (UNIT, PLATE, LOCATION) - saved permanently"><i class="fa-solid fa-truck"></i> Fleet List (<span id="satFleetCnt">0</span>)<input type="file" id="satFleetInput" accept=".xlsx,.xls,.csv" style="display:none;" /></label><button class="pill-btn" onclick="resetSatFleet()">Reset Fleet</button>
+ <button class="pill-btn success" id="satDownloadBtn" disabled onclick="downloadSatReport()"><i class="fa-solid fa-download"></i> Download Report</button>
+ </div>
+ </div>
+
+ <div class="grid-5">
+ <div>
+ <label style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:4px;">START HOUR (24H: 0-23)</label>
+ <input type="number" id="satFirstSlotHour" class="ctrl-input" style="width:100%;" value="8" min="0" max="23" oninput="updateSatBadge()" />
+ </div>
+ <div>
+ <label style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:4px;">TOTAL SLOTS (HOURS)</label>
+ <input type="number" id="satNSlots" class="ctrl-input" style="width:100%;" value="11" min="1" max="24" oninput="updateSatBadge()" />
+ </div>
+ <div>
+ <label style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:4px;">STOPPED AFTER (HRS)</label>
+ <input type="number" id="satStoppedAfter" class="ctrl-input" style="width:100%;" value="3" min="0.5" max="24" step="0.5" />
+ </div>
+ <div>
+ <label style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:4px;">2-HR MIN GAP (MIN)</label>
+ <input type="number" id="satTwoHrGap" class="ctrl-input" style="width:100%;" value="90" min="10" max="600" />
+ </div>
+ <div>
+ <label style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:4px;">LONG GAP SLOTS (ORANGE)</label>
+ <input type="number" id="satLongGapSlots" class="ctrl-input" style="width:100%;" value="3" min="2" max="24" />
+ </div>
+ </div>
+
+ <div class="drop-zone-sat" id="satDropZone" onclick="document.getElementById('satFileInput').click()">
+ <h3 style="justify-content:center;color:#166534;font-size:16px;">Drop "notification_Multi_Sensors_Enhanced_xxxx.xlsx" here</h3>
+ <p class="hint" style="margin-bottom:0;">or click here to select Excel file (.xlsx / .xls) — Auto-generates color-coded ExcelJS report</p>
+ <input type="file" id="satFileInput" accept=".xlsx,.xls" style="display:none;" />
+ </div>
+
+ <div class="grid-4" id="satKpiRow" style="display:none;margin-top:16px;">
+ <div class="kpi-grad kg-1"><h4>Total Units</h4><div class="num" id="satKTotal">0</div></div>
+ <div class="kpi-grad kg-3"><h4>Updated GSM</h4><div class="num" id="satKHourly">0</div></div>
+ <div class="kpi-grad kg-4"><h4>Update in 2 Hr</h4><div class="num" id="satK2Hr">0</div></div>
+ <div class="kpi-grad kg-5"><h4>Not Update</h4><div class="num" id="satKStop">0</div></div>
+ </div>
+
+ <div class="log-box" id="satLogBox"></div>
+ </div>
+ </div>
+
+ <!-- =================================================================== -->
+ <!-- MODULE 3: 5-GROUP FLEET LAST UPDATE GENERATOR -->
+ <!-- =================================================================== -->
+ <div class="module-view" id="mod3">
+ <div class="card">
+ <div class="toolbar">
+ <div class="toolbar-left">
+ <label class="pill-btn success" style="cursor:pointer;">
+ <i class="fa-solid fa-folder-plus"></i> Sync All 5 Project Files
+ <input type="file" id="g5BulkFilesInput" accept=".xlsx,.xls,.csv" multiple style="display:none;" onchange="handleG5BulkFiles(event)" />
+ </label>
+ <button class="pill-btn" onclick="openG5Modal()">
+ <i class="fa-solid fa-pen-to-square"></i> Edit Vehicle Lists (<span id="g5TotalSavedBadge">0</span>)
+ </button>
+ </div>
+ <div class="toolbar-right">
+ <button class="pill-btn success" id="g5BtnAll5" disabled onclick="downloadG5All5()"><i class="fa-solid fa-file-arrow-down"></i> Download All 5 Files</button>
+ <button class="pill-btn primary" id="g5BtnCombined" disabled onclick="downloadG5Combined()"><i class="fa-solid fa-layer-group"></i> 5-in-1 Excel</button>
+ </div>
+ </div>
+
+ <div class="grid-3" style="align-items:center;">
+ <div style="grid-column: span 2;">
+ <div id="g5DropZone" onclick="document.getElementById('g5MasterInput').click()"
+ style="border:2px dashed #3b82f6;background:#eff6ff;border-radius:12px;padding:24px;text-align:center;cursor:pointer;">
+ <input type="file" id="g5MasterInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleG5MasterSelect(event)" />
+ <h3 style="justify-content:center;color:#1e3a8a;" id="g5UploadTitle">Click or Drop Master Last Update File</h3>
+ <p class="hint" style="margin-bottom:0;" id="g5UploadSub">Supports <b>al-khaldi_Last Update_YYYY-MM-DD.xlsx</b> (Auto-detects Creation Date & Sensors)</p>
+ <div id="g5MetaBadge" style="display:none;margin-top:8px;font-size:12px;font-weight:700;color:#15803d;"></div>
+ </div>
+ </div>
+
+ <div style="background:#f8fafc;padding:14px;border-radius:12px;border:1px solid #e2e8f0;">
+ <div style="font-size:12px;font-weight:700;margin-bottom:8px;">Report Rules</div>
+ <div style="display:flex;gap:8px;margin-bottom:8px;">
+ <div style="flex:1;">
+ <label style="font-size:11px;font-weight:600;">Cutoff (Hrs)</label>
+ <input type="number" id="g5ThresholdHrs" value="4" step="0.5" class="ctrl-input" style="width:100%;" onchange="reprocessG5()" />
+ </div>
+ <div style="flex:1;">
+ <label style="font-size:11px;font-weight:600;">Action Mode</label>
+ <select id="g5ActionMode" class="ctrl-input" style="width:100%;" onchange="reprocessG5()">
+ <option value="blank" selected>Keep Blank</option>
+ <option value="smart">Auto-Suggest</option>
+ </select>
+ </div>
+ </div>
+ <label style="font-size:11.5px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+ <input type="checkbox" id="g5SameDateCheck" checked onchange="reprocessG5()" /> Same-Date Check
+ </label>
+ </div>
+ </div>
+ </div>
+
+ <!-- 5 Group KPI Strip -->
+ <div class="grid-5" id="g5KpiStrip"></div>
+
+ <!-- Group Tabs & Preview Table -->
+ <div class="card">
+ <div class="toolbar">
+ <div class="toolbar-left" id="g5TabsBar"></div>
+ <div class="toolbar-right">
+ <button class="pill-btn" onclick="openG5Modal(g5ActiveKey)">Edit This List</button>
+ <button class="pill-btn success" id="g5BtnCurrent" disabled onclick="downloadG5Single(g5ActiveKey)">Download Current Excel</button>
+ </div>
+ </div>
+
+ <div class="toolbar" style="border-bottom:none;padding-bottom:0;">
+ <div class="toolbar-left">
+ <button class="pill-btn primary" id="g5FiltAll" onclick="setG5Filter('ALL')">All (<span id="g5CntAll">0</span>)</button>
+ <button class="pill-btn" id="g5FiltNot" onclick="setG5Filter('NOT_UPDATED')">Not Updated (<span id="g5CntNot">0</span>)</button>
+ <button class="pill-btn" id="g5FiltUpd" onclick="setG5Filter('UPDATED')">Updated (<span id="g5CntUpd">0</span>)</button>
+ </div>
+ <div class="toolbar-right">
+ <input type="text" id="g5SearchInput" class="ctrl-input" placeholder="Search Unit, Location, Reason..." oninput="renderG5Table()" />
+ </div>
+ </div>
+
+ <div class="table-wrap" style="margin-top:10px;">
+ <table>
+ <thead id="g5TableHead"></thead>
+ <tbody id="g5TableBody">
+ <tr><td colspan="9" style="text-align:center;padding:30px;color:#64748b;">Upload Master Last Update file above to view 5-Group reports.</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+
+  <!-- =================================================================== -->
+ <!-- MODULE 4: JMP / ERP SOURCE FILE GENERATOR -->
+ <!-- =================================================================== -->
+ <div class="module-view" id="mod4">
+ <div class="card">
+ <div class="toolbar">
+ <div class="toolbar-left"><span class="hint" style="margin:0">Auto-filters CCC + status, matches GPS Movement distance and exports the 33-column <b>data</b> sheet.</span></div>
+ <div class="toolbar-right"><button class="pill-btn success" id="jm_downloadBtn" type="button" disabled><i class="fa-solid fa-file-arrow-down"></i> Download Source File (.xlsx)</button></div>
+ </div>
+ <div class="grid-3">
+ <div><h3>1. JMP DETAILS or ERP Source Export</h3><input type="file" class="file-box" id="jm_jmpInput" accept=".xlsx,.xls" /><div class="hint" id="jm_formatNote" style="margin:5px 0 0;min-height:14px;font-weight:600"></div></div>
+ <div><h3>2. GPS Movement Report</h3><input type="file" class="file-box" id="jm_movInput" accept=".xlsx,.xls" /></div>
+ <div><h3>3. Arrived to Base Date</h3><select class="ctrl-input" id="jm_baseDateSelect" style="width:100%"><option value="">-- Upload file first --</option></select></div>
+ <div><h3>4. Distance Source Mode</h3><select class="ctrl-input" id="jm_distModeSelect" style="width:100%">
+ <option value="window" selected>Trip Window (Dispatch &rarr; Base)</option>
+ <option value="jmpfirst">JMP distance first, Movement if JMP = 0</option>
+ <option value="summary">Movement Summary Total</option></select></div>
+ <div><h3>5. Vehicle Scope</h3><select class="ctrl-input" id="jm_filterScopeSelect" style="width:100%">
+ <option value="all" selected>All Vehicles for Selected Date</option>
+ <option value="only_mov">Only Vehicles in Movement Report</option></select></div>
+ <div><h3>5b. Shipment Status</h3><select class="ctrl-input" id="jm_statusSelect" style="width:100%">
+ <option value="prn_rel" selected>PRN + REL</option><option value="prn">PRN only</option><option value="all">All statuses</option></select></div>
+ <div><h3>6. CCC / Start Serial / Company</h3><div style="display:flex;gap:6px">
+ <input type="text" class="ctrl-input" id="jm_cccInput" value="DH" title="Cargo Control Center" style="width:30%" />
+ <input type="number" class="ctrl-input" id="jm_startSerial" value="59001" title="Starting Serial No." style="width:42%" />
+ <input type="number" class="ctrl-input" id="jm_companyCode" value="710" title="Company Code" style="width:28%" /></div></div>
+ </div>
+ </div>
+ <div class="stats-bar" id="jm_statsBar" style="display:none">
+ <span class="stat-pill" id="jm_rowCountBadge">Rows: 0</span>
+ <span class="stat-pill" id="jm_shipCountBadge">Shipments: 0</span>
+ <span class="stat-pill" id="jm_movMatchBadge" style="background:#dcfce7;color:#14532d">Movement Matched: 0</span>
+ <span class="stat-pill" style="background:#dcfce7;color:#14532d">Green = GPS Movement matched</span>
+ <span class="stat-pill" style="background:#ffedd5;color:#7c2d12">Orange = Movement data incomplete for trip, check distance</span>
+ </div>
+ <div class="card" style="padding:0"><div class="table-wrap" style="max-height:58vh"><table id="jm_previewTable"><thead><tr id="jm_tableHead"></tr></thead>
+ <tbody id="jm_tableBody"><tr><td colspan="33" style="text-align:center;padding:40px;color:#64748b">Upload <b>JMP DETAILS</b> (or ERP Source export) and <b>Movement Report</b> to preview and generate the Source File.</td></tr></tbody></table></div></div>
+ </div>
+ </div>
+ </div>
+
+ <!-- MODAL: 5-GROUP VEHICLE LIST STUDIO -->
+ <div class="modal-backdrop" id="g5Modal">
+ <div class="modal-box">
+ <div class="modal-header">
+ <h3>5-Group Vehicle List Manager</h3>
+ <button class="pill-btn" onclick="closeModal('g5Modal')">✕</button>
+ </div>
+ <div class="modal-body">
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;" id="g5ModalTabs"></div>
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+ <strong id="g5ModalGroupTitle">Fuel & Water</strong>
+ <div style="display:flex;gap:6px;">
+ <label class="pill-btn primary" style="cursor:pointer;">
+ Upload Project Excel
+ <input type="file" accept=".xlsx,.xls,.csv,.txt" style="display:none;" onchange="importG5GroupFile(event)" />
+ </label>
+ <button class="pill-btn" onclick="clearG5SingleGroup()">Clear List</button>
+ </div>
+ </div>
+ <div style="display:flex;gap:8px;margin-bottom:10px;">
+ <textarea id="g5PasteArea" rows="2" class="ctrl-input" style="flex:1;font-family:monospace;" placeholder="Paste vehicle units (one per line or comma separated)..."></textarea>
+ <div style="display:flex;flex-direction:column;gap:4px;">
+ <button class="pill-btn success" onclick="applyG5Paste('add')">+ Add</button>
+ <button class="pill-btn" onclick="applyG5Paste('replace')">Replace</button>
+ </div>
+ </div>
+ <div id="g5ChipsBox" style="max-height:220px;overflow-y:auto;padding:10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;display:flex;flex-wrap:wrap;gap:6px;"></div>
+ </div>
+ </div>
+ </div>
+
+ <!-- MODAL: THEME & SETTINGS -->
+<div class="modal-backdrop" id="themeModal"><div class="modal-box" style="max-width:560px;">
+<div class="modal-header"><h3>Theme & Settings</h3><button class="pill-btn" onclick="closeModal('themeModal')">✕</button></div>
+<div class="modal-body">
+<div class="set-row"><label>Mode</label><select id="thMode" class="ctrl-input"><option value="classic">Classic (dark bg, white cards)</option><option value="dark">Full Dark</option><option value="light">Light</option></select></div>
+<label class="set-lbl">Presets</label><div class="grad-presets" id="thPresets"></div>
+<label class="set-lbl">Custom colors (bg 1 / bg 2 / accent 1 / accent 2)</label>
+<div class="set-row"><input type="color" id="thC0"><input type="color" id="thC1"><input type="color" id="thC2"><input type="color" id="thC3"></div>
+<div class="set-row"><label>Font</label><select id="thFont" class="ctrl-input"><option value="'Segoe UI', Tahoma, sans-serif">Segoe UI</option><option value="Arial, sans-serif">Arial</option><option value="Calibri, sans-serif">Calibri</option><option value="Tahoma, sans-serif">Tahoma</option><option value="Consolas, monospace">Consolas</option></select></div>
+<div class="set-row"><label>Text size</label><input type="range" id="thScale" min="0.85" max="1.3" step="0.05" style="flex:1"><label>Tables</label><select id="thDense" class="ctrl-input"><option value="0">Comfortable</option><option value="1">Compact</option></select></div>
+<div class="set-row"><label>Profile photo</label><input type="file" accept="image/*" onchange="akImg(event,'photo')"></div>
+<div class="set-row"><label>Logo</label><input type="file" accept="image/*" onchange="akImg(event,'logo')"></div>
+<label class="set-lbl">Security</label>
+<div class="set-row"><input type="password" id="secNewPass" class="ctrl-input" placeholder="New password (min 6)" style="flex:1"><button class="pill-btn primary" onclick="akChangePass()">Change</button></div>
+<div class="set-row"><label>Auto-lock</label><select id="secIdle" class="ctrl-input"><option value="0">Off</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></div>
+<label class="set-lbl">Data (Master, vehicle lists, fleet, settings)</label>
+<div class="set-row"><button class="pill-btn success" onclick="akBackup()">Backup (.json)</button><label class="pill-btn">Restore<input type="file" accept=".json" style="display:none" onchange="akRestore(event)"></label><button class="pill-btn" onclick="akResetTheme()">Reset Theme</button></div>
+<p class="hint">Shortcuts: Alt+1 / 2 / 3 / 4 modules, Alt+T settings, Alt+L lock.</p>
+</div></div></div>
+
+<script>
+ // =========================================================================
+ // GLOBAL NAVIGATION & THEME
+ // =========================================================================
+ const MODULE_INFO = {
+ mod1: { title: "1. Daily Notification & Diesel Calling Generator", desc: "Master Vehicle Sync (Permanent) • Valid Notification Events • Diesel Fuel Calling (AM/PM & Day/Night Shift)" },
+ mod2: { title: "2. Satellite Signal Follow-Up (24H / Day / Night)", desc: "Hourly GSM Signal Tracking • NOT UPDATE & 2-Hr Median Gap Detection • Color-Coded ExcelJS Export" },
+ mod3: { title: "3. 5-Group Fleet Last Update Generator", desc: "Fuel & Water, SABIC, Satellite Trucks, Small Car & SPP Project Automated Status & Sensor Reports" },
+ mod4: { title: "4. JMP / ERP Export → Source File Generator", desc: "JMP DETAILS or ERP Source layout • GPS Movement distance & rest matching • 33-column Source File (.xlsx)" }
+ };
+
+ function switchModule(modId) {
+ document.querySelectorAll('.module-view').forEach(el => el.classList.remove('active'));
+ document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+ document.getElementById(modId).classList.add('active');
+ document.getElementById('nav-' + modId).classList.add('active');
+ document.getElementById('topModuleTitle').textContent = MODULE_INFO[modId].title;
+ document.getElementById('topModuleDesc').textContent = MODULE_INFO[modId].desc;
+ }
+
+ function openThemeModal() { document.getElementById('themeModal').classList.add('open'); }
+ function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+ function applyThemePreset(bg, sb, ac) {
+ document.documentElement.style.setProperty('--bg-grad', bg);
+ document.documentElement.style.setProperty('--sidebar-grad', sb);
+ document.documentElement.style.setProperty('--accent-grad', ac);
+ savePortalTheme();
+ }
+
+ function savePortalTheme() {
+ const st = getComputedStyle(document.documentElement);
+ try {
+ localStorage.setItem('ak_unified_theme_v1', JSON.stringify({
+ bg: st.getPropertyValue('--bg-grad'),
+ sb: st.getPropertyValue('--sidebar-grad'),
+ ac: st.getPropertyValue('--accent-grad'),
+ font: st.getPropertyValue('--font-family')
+ }));
+ } catch(e) {}
+ }
+
+ function uploadCustomLogo(e) {
+ const f = e.target.files[0];
+ if (!f) return;
+ const r = new FileReader();
+ r.onload = ev => { document.getElementById('tcLogoBox').innerHTML = `<img src="${ev.target.result}" alt="Logo">`; };
+ r.readAsDataURL(f);
+ }
+
+ function toast(msg) {
+ const box = document.getElementById('toastBox');
+ const div = document.createElement('div');
+ div.className = 'toast';
+ div.textContent = msg;
+ box.appendChild(div);
+ setTimeout(() => div.remove(), 3400);
+ }
+
+ function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+ function todayStr() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
+ function pad2(n) { return String(n).padStart(2, '0'); }
+
+ // =========================================================================
+ // MODULE 1: NOTIFICATION & DIESEL CALLING + PERMANENT MASTER STORAGE
+ // =========================================================================
+ let m1Master = [];
+ let m1NotifRows = [];
+ let m1FuelRows = [];
+
+ const DB_NAME = 'AlKhaldiFleetMasterDB';
+ const STORE_NAME = 'masterStore';
+
+ function openMasterDB() {
+ return new Promise((resolve, reject) => {
+ if (!window.indexedDB) return reject('No IndexedDB');
+ const req = indexedDB.open(DB_NAME, 1);
+ req.onupgradeneeded = e => {
+ const db = e.target.result;
+ if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+ };
+ req.onsuccess = () => resolve(req.result);
+ req.onerror = () => reject(req.error);
+ });
+ }
+
+ async function persistM1Master(data, fileName = '') {
+ try { localStorage.setItem('ak_master_v1', JSON.stringify(data)); } catch(e) {}
+ try {
+ const db = await openMasterDB();
+ const tx = db.transaction(STORE_NAME, 'readwrite');
+ const store = tx.objectStore(STORE_NAME);
+ store.put(data, 'masterRecords');
+ store.put({ fileName, updatedAt: new Date().toLocaleString() }, 'masterMeta');
+ } catch(e) {}
+ }
+
+ async function loadM1Master() {
+ let loaded = null, meta = null;
+ try {
+ const db = await openMasterDB();
+ loaded = await new Promise(res => {
+ const r = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get('masterRecords');
+ r.onsuccess = () => res(r.result || null); r.onerror = () => res(null);
+ });
+ meta = await new Promise(res => {
+ const r = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).get('masterMeta');
+ r.onsuccess = () => res(r.result || null); r.onerror = () => res(null);
+ });
+ } catch(e) {}
+ if (!loaded) {
+ try { loaded = JSON.parse(localStorage.getItem('ak_master_v1') || 'null'); } catch(e) {}
+ }
+ if (Array.isArray(loaded) && loaded.length) {
+ m1Master = loaded;
+ updateM1MasterUI(meta);
+ renderM1MasterTable();
+ }
+ }
+
+ function updateM1MasterUI(meta = null) {
+ const count = m1Master.length;
+ document.getElementById('m1MasterBadge').textContent = `${count} Vehicles`;
+ document.getElementById('m1MasterBadge').className = count ? 'badge ok' : 'badge';
+ document.getElementById('topMasterStatus').textContent = `Master: ${count} Vehicles`;
+ const info = document.getElementById('m1MasterSavedInfo');
+ if (count) {
+ info.textContent = `Master permanently saved in browser${meta && meta.updatedAt ? ' (' + meta.updatedAt + ')' : ''}.`;
+ info.style.color = '#15803d';
+ } else {
+ info.textContent = 'No Master file saved yet.';
+ info.style.color = '#64748b';
+ }
+ }
+
+ function switchM1Tab(id) {
+ document.querySelectorAll('.m1-panel').forEach(p => p.style.display = 'none');
+ document.querySelectorAll('#mod1 .sub-tab').forEach(b => b.classList.remove('active'));
+ document.getElementById(id).style.display = 'block';
+ document.getElementById('btn-' + id).classList.add('active');
+ }
+
+ function normKey(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+ function findM1Master(door, plate) {
+ const dk = normKey(door), pk = normKey(plate);
+ if (dk) { const m = m1Master.find(x => normKey(x.door) === dk); if (m) return m; }
+ if (pk) { const m = m1Master.find(x => normKey(x.plate) === pk); if (m) return m; }
+ return null;
+ }
+
+ document.getElementById('m1MasterInput').addEventListener('change', e => {
+ const file = e.target.files[0];
+ if (!file) return;
+ const reader = new FileReader();
+ reader.onload = ev => {
+ const wb = XLSX.read(ev.target.result, { type: 'array' });
+ const sheetName = wb.SheetNames.includes('-$-') ? '-$-' : wb.SheetNames[0];
+ const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+ m1Master = rows.map(r => ({
+ door: String(r['DOOR NO.'] ?? r['DOOR NO'] ?? r['Door No'] ?? '').trim(),
+ plate: String(r['PLATE'] ?? r['PLATE NO'] ?? r['Plate No'] ?? '').trim(),
+ id: String(r['ID'] ?? r['DRIVER ID'] ?? '').trim(),
+ name: String(r['NAME'] ?? r['DRIVER'] ?? r['Driver Name'] ?? '').trim(),
+ project: String(r['PROJECT'] ?? r['Project'] ?? '').trim(),
+ contact: String(r['CONTACT'] ?? r['MOBILE NO'] ?? r['Mobile'] ?? '').trim()
+ })).filter(r => r.door || r.plate);
+
+ persistM1Master(m1Master, file.name);
+ updateM1MasterUI({ fileName: file.name, updatedAt: new Date().toLocaleString() });
+ renderM1MasterTable();
+ if (m1NotifRows.length) reMatchM1Notif();
+ if (m1FuelRows.length) reMatchM1Fuel();
+ toast(`Master updated with ${m1Master.length} vehicles!`);
+ };
+ reader.readAsArrayBuffer(file);
+ });
+
+ function renderM1MasterTable() {
+ const q = (document.getElementById('m1MasterSearch').value || '').toLowerCase();
+ const filtered = m1Master.map((r, idx) => ({ ...r, idx })).filter(r =>
+ !q || [r.door, r.plate, r.id, r.name, r.project, r.contact].some(v => String(v).toLowerCase().includes(q))
+ );
+ document.getElementById('m1MasterTbody').innerHTML = filtered.slice(0, 1500).map((r, i) => `
+ <tr>
+ <td>${i + 1}</td>
+ <td><input value="${esc(r.door)}" onchange="m1Master[${r.idx}].door=this.value;persistM1Master(m1Master)"></td>
+ <td><input value="${esc(r.plate)}" onchange="m1Master[${r.idx}].plate=this.value;persistM1Master(m1Master)"></td>
+ <td><input value="${esc(r.id)}" onchange="m1Master[${r.idx}].id=this.value;persistM1Master(m1Master)"></td>
+ <td><input value="${esc(r.name)}" style="min-width:190px" onchange="m1Master[${r.idx}].name=this.value;persistM1Master(m1Master)"></td>
+ <td><input value="${esc(r.project)}" style="min-width:170px" onchange="m1Master[${r.idx}].project=this.value;persistM1Master(m1Master)"></td>
+ <td><input value="${esc(r.contact)}" onchange="m1Master[${r.idx}].contact=this.value;persistM1Master(m1Master)"></td>
+ <td><button class="pill-btn" style="color:#dc2626;" onclick="if(!confirm('Delete this vehicle?'))return;m1Master.splice(${r.idx},1);persistM1Master(m1Master);updateM1MasterUI();renderM1MasterTable();">Delete</button></td>
+ </tr>
+ `).join('');
+ }
+
+ function addM1MasterRow() {
+ m1Master.unshift({ door: '', plate: '', id: '', name: '', project: '', contact: '' });
+ updateM1MasterUI();
+ renderM1MasterTable();
+ }
+
+ async function saveM1MasterManual() {
+ await persistM1Master(m1Master);
+ updateM1MasterUI({ updatedAt: new Date().toLocaleString() });
+ toast('Master data permanently saved in browser!');
+ }
+
+ function exportM1MasterExcel() {
+ if (!m1Master.length) return toast('No Master data to export.');
+ const out = m1Master.map(r => ({ 'DOOR NO.': r.door, 'PLATE': r.plate, 'ID': r.id, 'NAME': r.name, 'PROJECT': r.project, 'CONTACT': r.contact }));
+ const ws = XLSX.utils.json_to_sheet(out);
+ const wb = XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+ XLSX.writeFile(wb, `master_updated_${todayStr()}.xlsx`);
+ }
+
+ // Notification Logic (from NOTIF.HTML)
+ const VALID_NOTIF_EVENTS = [
+ 'TC Al-khaldi Zone Overspeeding Notificaitons',
+ 'Al-Khaldi Truck BATTERY UNPLUGGED',
+ 'TC Sabic Stolen Zone',
+ 'TC Safe Drive More Than 4:00 Hours',
+ 'TC Accident',
+ 'Possible Accident',
+ 'Panic For Galileo',
+ 'SABIC PROJECT BATTERY UNPLUGGED'
+ ];
+
+ function getNotifType(ev) {
+ const e = String(ev || '').trim();
+ if (e === 'TC Al-khaldi Zone Overspeeding Notificaitons') return 'Aramco Zone OverSpeeding';
+ if (e === 'Al-Khaldi Truck BATTERY UNPLUGGED' || e === 'SABIC PROJECT BATTERY UNPLUGGED') return 'BATTERY UNPLUGGED';
+ if (e === 'TC Sabic Stolen Zone') return 'STOLEN ZONE ENTRY';
+ if (e === 'TC Safe Drive More Than 4:00 Hours') return 'SAFE DRIVE';
+ if (e === 'TC Accident' || e === 'Possible Accident') return 'ACCIDENT';
+ if (e === 'Panic For Galileo' || e.toLowerCase().includes('panic')) return 'PANIC';
+ return 'Other';
+ }
+
+ function getNotifRemark(ntype) {
+ if (ntype === 'Aramco Zone OverSpeeding') return 'warned driver to follow speed limit at Aramco zone (70 km/h)';
+ if (ntype === 'BATTERY UNPLUGGED') return 'Parked';
+ if (ntype === 'PANIC') return 'PRESS BY MISTAKE WHILE CLEANING';
+ if (ntype === 'SAFE DRIVE') return "Warn to driver, don't exceed more than 04:30 hour and take rest minimum 45min";
+ if (ntype === 'ACCIDENT') return 'JUMPED ON SKID ROAD/FALSE';
+ if (ntype === 'STOLEN ZONE ENTRY') return 'MOVING';
+ return '';
+ }
+
+ document.getElementById('m1NotifInput').addEventListener('change', e => {
+ const file = e.target.files[0];
+ if (!file) return;
+ const reader = new FileReader();
+ reader.onload = ev => {
+ const wb = XLSX.read(ev.target.result, { type: 'array' });
+ const ws = wb.Sheets[wb.SheetNames[0]];
+ const rawData = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+ let headerIndex = rawData.findIndex(r => r.map(v => String(v).trim()).includes('Unit Name'));
+ if (headerIndex === -1) return toast("Error: 'Unit Name' column not found!");
+
+ const headers = rawData[headerIndex].map(h => String(h).trim());
+ const rowsObjects = [];
+ for (let i = headerIndex + 1; i < rawData.length; i++) {
+ const obj = {};
+ headers.forEach((h, idx) => { obj[h] = rawData[i][idx] !== undefined ? rawData[i][idx] : ''; });
+ if (String(obj['Unit Name'] || '').trim() && String(obj['Event'] || '').trim()) rowsObjects.push(obj);
+ }
+
+ const filtered = rowsObjects.filter(row => {
+ const evName = String(row['Event'] || '').trim();
+ return VALID_NOTIF_EVENTS.includes(evName) || evName.toLowerCase().includes('panic');
+ });
+
+ const uniqueMap = new Map();
+ filtered.forEach(row => {
+ const unit = String(row['Unit Name'] || '').trim();
+ const evClean = String(row['Event'] || '').trim();
+ const isPanic = evClean.toLowerCase().includes('panic');
+ const pd = parseSatTimestamp(row['Date']);
+ const shortDate = pd ? `${pd.getFullYear()}-${pad2(pd.getMonth()+1)}-${pad2(pd.getDate())}` : String(row['Date'] || '').split(' ')[0];
+ const key = `${unit}_${shortDate}_${isPanic ? evClean.toLowerCase() : getNotifType(evClean)}`;
+ if (!uniqueMap.has(key)) uniqueMap.set(key, { ...row, _shortDate: shortDate });
+ });
+
+ const follower = document.getElementById('m1DefaultFollower').value.trim() || 'FURKAN';
+ m1NotifRows = Array.from(uniqueMap.values()).map(row => {
+ const parts = String(row['Unit Name'] || '').trim().split('-');
+ const doorRaw = parts[0] ? parts[0].trim() : '';
+ const plateRaw = parts.length > 1 ? parts.slice(1).join('-').trim() : '';
+ const m = findM1Master(doorRaw, plateRaw);
+ let spd = String(row['Speed'] || '').trim().replace('K/H', '').trim();
+ spd = (!spd || spd === 'nan' || spd === 'None' || spd === 'N/A') ? '' : `${spd}K/H`;
+ const evName = String(row['Event'] || '').trim();
+ const ntype = getNotifType(evName);
+
+ return {
+ date: row._shortDate || todayStr(),
+ door: m ? m.door : doorRaw,
+ plate: m ? m.plate : plateRaw,
+ driverId: m ? m.id : '',
+ driverName: m ? m.name : '',
+ project: m ? m.project : '',
+ mobile: m ? m.contact : '',
+ notifType: ntype,
+ notifTimeDate: akFmt(row['Date']),
+ eventName: evName,
+ status: '',
+ remark: getNotifRemark(ntype),
+ speed: spd,
+ followedBy: follower,
+ location: String(row['Address'] || row['Location'] || '').trim(),
+ matched: !!m
+ };
+ });
+
+ document.getElementById('m1NotifBadge').textContent = `${m1NotifRows.length} Events`;
+ document.getElementById('m1NotifBadge').className = 'badge ok';
+ renderM1NotifTable();
+ switchM1Tab('m1NotifTab');
+ toast(`Processed ${m1NotifRows.length} filtered notification events!`);
+ };
+ reader.readAsArrayBuffer(file);
+ });
+
+ function reMatchM1Notif() {
+ m1NotifRows.forEach(r => {
+ const m = findM1Master(r.door, r.plate);
+ if (m) { r.door = m.door; r.plate = m.plate; r.driverId = m.id; r.driverName = m.name; r.project = m.project; r.mobile = m.contact; r.matched = true; }
+ });
+ renderM1NotifTable();
+ }
+
+ function applyM1FollowerAll() {
+ const v = document.getElementById('m1DefaultFollower').value.trim();
+ m1NotifRows.forEach(r => r.followedBy = v);
+ renderM1NotifTable();
+ }
+
+ function renderM1NotifTable() {
+ const q = (document.getElementById('m1NotifSearch').value || '').toLowerCase();
+ const filtered = m1NotifRows.map((r, idx) => ({ ...r, idx })).filter(r =>
+ !q || [r.door, r.plate, r.driverName, r.project, r.notifType, r.eventName].some(v => String(v).toLowerCase().includes(q))
+ );
+ const unmatched = m1NotifRows.filter(r => !r.matched).length;
+ document.getElementById('m1NotifStats').innerHTML = `
+ <div class="stat-pill">Filtered Events: ${m1NotifRows.length}</div>
+ <div class="stat-pill">Master Matched: ${m1NotifRows.length - unmatched}</div>
+ <div class="stat-pill" style="color:${unmatched ? '#dc2626' : '#16a34a'}">Unmatched: ${unmatched}</div>
+ `;
+ document.getElementById('m1NotifTbody').innerHTML = filtered.slice(0, 1500).map((r, i) => `
+ <tr class="${r.matched ? '' : 'unmatched'}">
+ <td>${i + 1}</td>
+ <td><input value="${esc(r.date)}" onchange="m1NotifRows[${r.idx}].date=this.value"></td>
+ <td><input value="${esc(r.door)}" onchange="m1NotifRows[${r.idx}].door=this.value"></td>
+ <td><input value="${esc(r.plate)}" onchange="m1NotifRows[${r.idx}].plate=this.value"></td>
+ <td><input value="${esc(r.driverId)}" onchange="m1NotifRows[${r.idx}].driverId=this.value"></td>
+ <td><input value="${esc(r.driverName)}" style="min-width:175px" onchange="m1NotifRows[${r.idx}].driverName=this.value"></td>
+ <td><input value="${esc(r.project)}" style="min-width:165px" onchange="m1NotifRows[${r.idx}].project=this.value"></td>
+ <td><input value="${esc(r.mobile)}" onchange="m1NotifRows[${r.idx}].mobile=this.value"></td>
+ <td><input value="${esc(r.notifType)}" style="min-width:145px" onchange="m1NotifRows[${r.idx}].notifType=this.value"></td>
+ <td><input value="${esc(r.notifTimeDate)}" style="min-width:135px" onchange="m1NotifRows[${r.idx}].notifTimeDate=this.value"></td>
+ <td><input value="${esc(r.eventName)}" style="min-width:180px" onchange="m1NotifRows[${r.idx}].eventName=this.value"></td>
+ <td><input value="${esc(r.status)}" onchange="m1NotifRows[${r.idx}].status=this.value"></td>
+ <td><input value="${esc(r.remark)}" style="min-width:195px" onchange="m1NotifRows[${r.idx}].remark=this.value"></td>
+ <td><input value="${esc(r.speed)}" style="min-width:65px" onchange="m1NotifRows[${r.idx}].speed=this.value"></td>
+ <td><input value="${esc(r.followedBy)}" onchange="m1NotifRows[${r.idx}].followedBy=this.value"></td>
+ <td><input value="${esc(r.location)}" style="min-width:180px" onchange="m1NotifRows[${r.idx}].location=this.value"></td>
+ </tr>
+ `).join('');
+ }
+
+ function exportM1NotifExcel() {
+ if (!m1NotifRows.length) return toast('Upload Notification Raw file first.');
+ const out = m1NotifRows.map(r => ({
+ 'DATE': r.date, 'DOOR NO': r.door, 'PLATE NO': r.plate, 'DRIVER ID': r.driverId, 'DRIVER': r.driverName,
+ 'PROJECT': r.project, 'MOBILE NO': r.mobile, 'NOTIFICATION TYPE': r.notifType,
+ 'NOTIFICATION TIME & DATE': r.notifTimeDate, 'EVENT NAME': r.eventName, 'STATUS': r.status,
+ 'REMARK': r.remark, 'EXCEEDING SPEED': r.speed, 'FOLLOWED BY': r.followedBy, 'EVENT LOCATION': r.location
+ }));
+ const ws = XLSX.utils.json_to_sheet(out);
+ const wb = XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+ XLSX.writeFile(wb, `DAILY_NOTIFICATION_SHEET_${todayStr()}.xlsx`);
+ }
+
+ // Diesel Calling Logic (Cash -> FUELWAY, Balance -> PETRO APP, AM/PM, 7AM-7PM Shift, Liter Slabs)
+ function mapLiterSlab(raw) {
+ const l = parseFloat(raw);
+ if (isNaN(l) || l <= 0) return 0;
+ if (l < 100) return 100;
+ if (l <= 150) return 150;
+ if (l <= 200) return 200;
+ if (l <= 250) return 250;
+ if (l <= 300) return 300;
+ return 400;
+ }
+
+ function formatTimeAMPM(dtStr) {
+ const s = String(dtStr || '').trim();
+ if (!s) return '';
+ const ampmMatch = s.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)/i);
+ if (ampmMatch) {
+ let hr = parseInt(ampmMatch[1], 10) % 12 || 12;
+ return `${pad2(hr)}:${ampmMatch[2]} ${ampmMatch[3].toUpperCase()}`;
+ }
+ const m = s.match(/(\d{1,2}):(\d{2})/);
+ if (!m) return '';
+ let hr = parseInt(m[1], 10);
+ const mer = hr >= 12 ? 'PM' : 'AM';
+ hr = hr % 12 || 12;
+ return `${pad2(hr)}:${m[2]} ${mer}`;
+ }
+
+ function detectShift7to7(timeStr) {
+ const s = String(timeStr || '').trim();
+ const ampm = s.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)/i);
+ if (ampm) {
+ let hr = parseInt(ampm[1], 10) % 12;
+ if (ampm[3].toUpperCase() === 'PM') hr += 12;
+ return (hr >= 7 && hr < 19) ? 'Day Shift' : 'Night Shift';
+ }
+ const m = s.match(/(\d{1,2}):(\d{2})/);
+ if (!m) return 'Night Shift';
+ const hr = parseInt(m[1], 10);
+ return (hr >= 7 && hr < 19) ? 'Day Shift' : 'Night Shift';
+ }
+
+ document.getElementById('m1BillsInput').addEventListener('change', e => {
+ const file = e.target.files[0];
+ if (!file) return;
+ const reader = new FileReader();
+ reader.onload = ev => {
+ const wb = XLSX.read(ev.target.result, { type: 'array' });
+ const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+ const receiver = document.getElementById('m1DefaultReceiver').value.trim() || 'FURKAN';
+
+ m1FuelRows = rows.filter(r => r['Invoice number'] || r['Vehicle'] || r['Internal number']).map(r => {
+ const doorRaw = String(r['Internal number'] ?? '').trim();
+ const plateRaw = String(r['Vehicle'] ?? '').replace(/\s+/g, '').trim();
+ const m = findM1Master(doorRaw, plateRaw);
+ const pmRaw = String(r['Payment method'] ?? '').trim();
+ let station = pmRaw;
+ if (pmRaw.toLowerCase() === 'cash') station = 'FUELWAY';
+ else if (pmRaw.toLowerCase().includes('balance')) station = 'PETRO APP';
+
+ const driverEmp = (m && (m.id || m.name)) ? `${m.id} - ${m.name}`.replace(/^\s*-\s*/, '') : String(r['delegate'] ?? '').trim();
+ const dtStr = (typeof r['Date'] === 'number' || r['Date'] instanceof Date) ? akFmt(r['Date']) : String(r['Date'] ?? '').trim();
+ const timeAMPM = formatTimeAMPM(dtStr);
+ const rawL = parseFloat(r['Number of liters']) || 0;
+
+ return {
+ date: dtStr.split(' ')[0] || todayStr(),
+ door: m ? m.door : doorRaw,
+ plate: m ? m.plate : plateRaw,
+ driverEmp,
+ project: m ? m.project : String(r['Branch'] ?? '').trim(),
+ shift: detectShift7to7(timeAMPM),
+ stationName: station,
+ fuelIssue: mapLiterSlab(rawL),
+ rawLiters: rawL.toFixed(2),
+ resolveTime: timeAMPM,
+ status: 'SOLVED',
+ receivedBy: receiver,
+ remark: '',
+ restriction: 'No',
+ matched: !!m
+ };
+ });
+
+ document.getElementById('m1FuelBadge').textContent = `${m1FuelRows.length} Bills`;
+ document.getElementById('m1FuelBadge').className = 'badge ok';
+ renderM1FuelTable();
+ switchM1Tab('m1FuelTab');
+ toast(`Processed ${m1FuelRows.length} fuel bills!`);
+ };
+ reader.readAsArrayBuffer(file);
+ });
+
+ function reMatchM1Fuel() {
+ m1FuelRows.forEach(r => {
+ const m = findM1Master(r.door, r.plate);
+ if (m) { r.door = m.door; r.plate = m.plate; r.driverEmp = `${m.id} - ${m.name}`.replace(/^\s*-\s*/, ''); r.project = m.project; r.matched = true; }
+ });
+ renderM1FuelTable();
+ }
+
+ function applyM1ReceiverAll() {
+ const v = document.getElementById('m1DefaultReceiver').value.trim();
+ m1FuelRows.forEach(r => r.receivedBy = v);
+ renderM1FuelTable();
+ }
+
+ function renderM1FuelTable() {
+ const q = (document.getElementById('m1FuelSearch').value || '').toLowerCase();
+ const stFilter = document.getElementById('m1FuelStationFilter').value;
+ const filtered = m1FuelRows.map((r, idx) => ({ ...r, idx })).filter(r =>
+ (stFilter === 'ALL' || r.stationName === stFilter) &&
+ (!q || [r.door, r.plate, r.driverEmp, r.project, r.stationName].some(v => String(v).toLowerCase().includes(q)))
+ );
+ const totalL = filtered.reduce((a, r) => a + (Number(r.fuelIssue) || 0), 0);
+ const fwCnt = filtered.filter(r => r.stationName === 'FUELWAY').length;
+ const paCnt = filtered.filter(r => r.stationName === 'PETRO APP').length;
+ document.getElementById('m1FuelStats').innerHTML = `
+ <div class="stat-pill">Total Records: ${filtered.length}</div>
+ <div class="stat-pill">FUELWAY: ${fwCnt}</div>
+ <div class="stat-pill">PETRO APP: ${paCnt}</div>
+ <div class="stat-pill">Total Issued Liters: ${totalL.toLocaleString()} L</div>
+ `;
+ document.getElementById('m1FuelTbody').innerHTML = filtered.slice(0, 1500).map((r, i) => `
+ <tr class="${r.matched ? '' : 'unmatched'}">
+ <td>${i + 1}</td>
+ <td><input value="${esc(r.date)}" onchange="m1FuelRows[${r.idx}].date=this.value"></td>
+ <td><input value="${esc(r.door)}" onchange="m1FuelRows[${r.idx}].door=this.value"></td>
+ <td><input value="${esc(r.plate)}" onchange="m1FuelRows[${r.idx}].plate=this.value"></td>
+ <td><input value="${esc(r.driverEmp)}" style="min-width:195px" onchange="m1FuelRows[${r.idx}].driverEmp=this.value"></td>
+ <td><input value="${esc(r.project)}" style="min-width:165px" onchange="m1FuelRows[${r.idx}].project=this.value"></td>
+ <td><select onchange="m1FuelRows[${r.idx}].shift=this.value"><option ${r.shift==='Day Shift'?'selected':''}>Day Shift</option><option ${r.shift==='Night Shift'?'selected':''}>Night Shift</option></select></td>
+ <td><input value="${esc(r.stationName)}" style="min-width:120px" onchange="m1FuelRows[${r.idx}].stationName=this.value"></td>
+ <td><input type="number" value="${r.fuelIssue}" style="min-width:70px" onchange="m1FuelRows[${r.idx}].fuelIssue=Number(this.value)"></td>
+ <td style="color:#64748b">${r.rawLiters}</td>
+ <td><input value="${esc(r.resolveTime)}" style="min-width:85px" onchange="m1FuelRows[${r.idx}].resolveTime=this.value"></td>
+ <td><input value="${esc(r.status)}" onchange="m1FuelRows[${r.idx}].status=this.value"></td>
+ <td><input value="${esc(r.receivedBy)}" onchange="m1FuelRows[${r.idx}].receivedBy=this.value"></td>
+ <td><input value="${esc(r.remark)}" onchange="m1FuelRows[${r.idx}].remark=this.value"></td>
+ <td><input value="${esc(r.restriction)}" style="min-width:70px" onchange="m1FuelRows[${r.idx}].restriction=this.value"></td>
+ </tr>
+ `).join('');
+ }
+
+ function exportM1FuelExcel() {
+ if (!m1FuelRows.length) return toast('Upload Fuel Bills Raw file first.');
+ const out = m1FuelRows.map(r => ({
+ 'DATE': r.date, 'Door No': r.door, 'Plate No': r.plate, 'Driver Name / Emp': r.driverEmp,
+ 'Project': r.project, 'Shift': r.shift, 'Station Name': r.stationName, 'Fuel Issue(LTR)': r.fuelIssue,
+ 'Issue Resolve Time': r.resolveTime, 'Status': r.status, 'Call Received By': r.receivedBy,
+ 'REMARK ': r.remark, 'Fuel Restriction By Limit': r.restriction
+ }));
+ const ws = XLSX.utils.json_to_sheet(out);
+ const wb = XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb, ws, 'Daily Fuel Call Receiving');
+ XLSX.writeFile(wb, `DAILY_DRIVER_CALLING_RECORD_${todayStr()}.xlsx`);
+ }
+
+ // =========================================================================
+ // MODULE 2: SATELLITE SIGNAL FOLLOW-UP (EXACT LOGIC FROM satttt.HTML)
+ // =========================================================================
+ const FLEET_B64 = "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";
+ function decodeSatFleet() {
+ const binStr = atob(FLEET_B64);
+ const bytes = new Uint8Array(binStr.length);
+ for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+ return JSON.parse(pako.inflate(bytes, { to: 'string' }));
+ }
+ function loadSatFleet() { try { const a = JSON.parse(localStorage.getItem('ak_sat_fleet_v1') || 'null'); if (Array.isArray(a) && a.length) return a; } catch(e) {} try { return decodeSatFleet(); } catch(e) { return []; } }
+ let SAT_FLEET = loadSatFleet();
+ const ST_HOURLY = "UPDATED GSM", ST_2HR = "UPDATE IN 2 HR", ST_STOP = "NOT UPDATE";
+ let satCurrentMode = "DAY";
+ let satLastBlob = null;
+ let satLastFilename = "";
+
+ function updateSatBadge() {
+ const sH = parseInt(document.getElementById('satFirstSlotHour').value, 10) || 0;
+ const slots = parseInt(document.getElementById('satNSlots').value, 10) || 1;
+ const eH = (sH + slots - 1) % 24;
+ document.getElementById('satModeBadge').textContent = `${satLabel(sH, slots)} (${pad2(sH)}:00 - ${pad2(eH)}:59 / 24H)`;
+ }
+
+ function applySatPreset(mode) {
+ satCurrentMode = mode;
+ document.querySelectorAll('.sat-mode-btn').forEach(b => {
+ b.classList.toggle('primary', b.dataset.mode === mode);
+ });
+ if (mode === 'DAY') { document.getElementById('satFirstSlotHour').value = 8; document.getElementById('satNSlots').value = 11; }
+ else if (mode === 'NIGHT') { document.getElementById('satFirstSlotHour').value = 19; document.getElementById('satNSlots').value = 11; }
+ else if (mode === '24HR') { document.getElementById('satFirstSlotHour').value = 0; document.getElementById('satNSlots').value = 24; }
+ updateSatBadge();
+ }
+
+ const satDrop = document.getElementById('satDropZone');
+ satDrop.addEventListener('dragover', e => { e.preventDefault(); satDrop.style.background = '#dcfce7'; });
+ satDrop.addEventListener('dragleave', () => { satDrop.style.background = '#f0fdf4'; });
+ satDrop.addEventListener('drop', e => {
+ e.preventDefault(); satDrop.style.background = '#f0fdf4';
+ if (e.dataTransfer.files.length) handleSatFile(e.dataTransfer.files[0]);
+ });
+ document.getElementById('satFileInput').addEventListener('change', e => {
+ if (e.target.files.length) handleSatFile(e.target.files[0]);
+ e.target.value = '';
+ });
+
+ function downloadSatReport() {
+ if (!satLastBlob) return;
+ const url = URL.createObjectURL(satLastBlob);
+ const a = document.createElement('a'); a.href = url; a.download = satLastFilename;
+ document.body.appendChild(a); a.click(); document.body.removeChild(a);
+ setTimeout(() => URL.revokeObjectURL(url), 1000);
+ }
+
+ function parseSatTimestamp(val) {
+ if (val === null || val === undefined || val === "") return null;
+ if (val instanceof Date && !isNaN(val)) return val;
+ if (typeof val === "number") {
+ const utcDays = Math.floor(val - 25569);
+ const dateInfo = new Date(utcDays * 86400 * 1000);
+ const fractionalDay = val - Math.floor(val) + 0.0000001;
+ let totalSeconds = Math.floor(86400 * fractionalDay);
+ const seconds = totalSeconds % 60; totalSeconds -= seconds;
+ const hours = Math.floor(totalSeconds / 3600);
+ const minutes = Math.floor(totalSeconds / 60) % 60;
+ return new Date(dateInfo.getUTCFullYear(), dateInfo.getUTCMonth(), dateInfo.getUTCDate(), hours, minutes, seconds);
+ }
+ const s = String(val).trim();
+ let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+ if (m) return new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5], +(m[6]||0));
+ m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+ if (m) return new Date(+m[3], +m[2]-1, +m[1], +m[4], +m[5], +(m[6]||0));
+    m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/); if (m) return new Date(+m[1], +m[2]-1, +m[3]);
+    const d = new Date(s);
+ return isNaN(d) ? null : d;
+ }
+
+ function satMedian(arr) {
+ if (!arr.length) return 0;
+ const s = [...arr].sort((a, b) => a - b);
+ const mid = Math.floor(s.length / 2);
+ return s.length % 2 !== 0 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+ }
+
+ async function handleSatFile(file) {
+ const FIRST_SLOT_HOUR = Math.min(23, Math.max(0, parseInt(document.getElementById('satFirstSlotHour').value, 10) || 0));
+ const N_SLOTS = Math.min(24, Math.max(1, parseInt(document.getElementById('satNSlots').value, 10) || 1));
+ const STOPPED_AFTER_HRS = (parseFloat(document.getElementById('satStoppedAfter').value) || 3);
+ const TWO_HR_MIN_GAP = (parseFloat(document.getElementById('satTwoHrGap').value) || 90);
+ const LONG_GAP_SLOTS = (parseInt(document.getElementById('satLongGapSlots').value, 10) || 3);
+ updateSatBadge();
+
+ const buf = await file.arrayBuffer();
+ const wbRaw = XLSX.read(buf, { type: 'array', cellDates: false });
+ const rawRows = XLSX.utils.sheet_to_json(wbRaw.Sheets[wbRaw.SheetNames[0]], { header: 1, defval: null });
+
+ let hIdx = rawRows.findIndex(r => r[0] !== null && String(r[0]).trim().toLowerCase() === 'unit name');
+ if (hIdx === -1) return toast('Error: Could not find "Unit Name" column header.');
+
+ const records = [], allUnitsInReport = new Set();
+ let reportEnd = null;
+ for (let i = hIdx + 1; i < rawRows.length; i++) {
+ const uRaw = rawRows[i][0], tRaw = rawRows[i][1];
+ if (uRaw === null || tRaw === null) continue;
+ const unit = String(uRaw).trim();
+ if (!unit || unit.toLowerCase().startsWith('summary')) continue;
+ const t = parseSatTimestamp(tRaw);
+ if (!t) continue;
+ records.push({ unit, t });
+ allUnitsInReport.add(unit);
+ if (!reportEnd || t > reportEnd) reportEnd = t;
+ }
+ if (!records.length) return toast('No valid timestamp records found.');
+
+ records.sort((a, b) => a.unit.localeCompare(b.unit) || a.t - b.t);
+ const candToday = new Date(reportEnd.getFullYear(), reportEnd.getMonth(), reportEnd.getDate(), FIRST_SLOT_HOUR, 0, 0);
+ const candPrev = new Date(candToday.getTime() - 24 * 3600 * 1000);
+ const wStart = reportEnd < candToday ? candPrev : candToday;
+ const startDate = new Date(wStart.getFullYear(), wStart.getMonth(), wStart.getDate());
+ const wEnd = new Date(wStart.getTime() + N_SLOTS * 3600 * 1000);
+ const dataEnd = reportEnd < wEnd ? reportEnd : wEnd;
+
+ const byUnit = new Map();
+ for (const rec of records) {
+ if (rec.t >= wStart && rec.t < wEnd) {
+ const slot = Math.floor((rec.t - wStart) / 3600000);
+ if (!byUnit.has(rec.unit)) byUnit.set(rec.unit, []);
+ byUnit.get(rec.unit).push({ t: rec.t, slot });
+ }
+ }
+
+ const stopCutoff = new Date(dataEnd.getTime() - STOPPED_AFTER_HRS * 3600 * 1000);
+ const elapsed = Math.min(N_SLOTS, Math.max(0, Math.floor((dataEnd - wStart) / 3600000) + 1));
+ const known = new Set(SAT_FLEET.map(x => x[0]));
+ const extra = [...allUnitsInReport].filter(u => !known.has(u)).sort();
+ const rows = [...SAT_FLEET.map(x => [x[0], x[1], x[2]]), ...extra.map(u => [u, u.split('-').pop(), ''])];
+
+ const wb = new ExcelJS.Workbook();
+ const ws = wb.addWorksheet('Sheet1');
+ const thinBorder = { top:{style:'thin'}, left:{style:'thin'}, bottom:{style:'thin'}, right:{style:'thin'} };
+ const fillGreen = { type:'pattern', pattern:'solid', fgColor:{argb:'FF92D050'} };
+ const fillRed = { type:'pattern', pattern:'solid', fgColor:{argb:'FFFF0000'} };
+ const fillOrange = { type:'pattern', pattern:'solid', fgColor:{argb:'FFFFC000'} };
+ const centerAlign = { horizontal:'center', vertical:'center' };
+ const baseFont = { name:'Calibri', size:11 }, boldFont = { name:'Calibri', size:11, bold:true };
+
+ const heads = ['DATE', 'UNIT', 'PLATE ', 'LOCATION', 'STATUS', 'REMARK'];
+ const headerRow = ws.getRow(1);
+ heads.forEach((h, idx) => { headerRow.getCell(idx + 1).value = h; });
+ for (let s = 0; s < N_SLOTS; s++) {
+ const slotTime = new Date(wStart.getTime() + s * 3600000);
+ const c = headerRow.getCell(7 + s);
+ c.value = (slotTime.getHours() * 3600 + slotTime.getMinutes() * 60) / 86400;
+ c.numFmt = 'h:mm AM/PM';
+ }
+ for (let c = 1; c < 7 + N_SLOTS; c++) {
+ const cell = headerRow.getCell(c); cell.fill = fillGreen; cell.font = boldFont; cell.alignment = centerAlign; cell.border = thinBorder;
+ }
+
+ const counts = { [ST_HOURLY]: 0, [ST_2HR]: 0, [ST_STOP]: 0 };
+ const noData = [], longGaps = [];
+ const excelDateSerial = Date.UTC(startDate.getFullYear(), startDate.getMonth(), startDate.getDate()) / 86400000 + 25569;
+
+ rows.forEach(([unit, plate, loc], idx) => {
+ const r = idx + 2;
+ const rowObj = ws.getRow(r);
+ const g = byUnit.get(unit);
+ let lastSlot = -1, status = ST_STOP;
+ const firstBySlot = new Map();
+
+ if (!g || g.length === 0) {
+ status = ST_STOP; noData.push(unit);
+ } else {
+ for (const item of g) {
+ if (!firstBySlot.has(item.slot) || item.t < firstBySlot.get(item.slot)) firstBySlot.set(item.slot, item.t);
+ if (item.slot > lastSlot) lastSlot = item.slot;
+ }
+ const gapsMin = [];
+ for (let i = 1; i < g.length; i++) gapsMin.push((g[i].t - g[i-1].t) / 60000);
+ const med = satMedian(gapsMin);
+ const maxT = g[g.length - 1].t;
+ if (maxT < stopCutoff) status = ST_STOP;
+ else if (med >= TWO_HR_MIN_GAP) status = ST_2HR;
+ else status = ST_HOURLY;
+ }
+ counts[status] += 1;
+
+ [excelDateSerial, unit, plate, loc, status, null].forEach((v, cIdx) => { rowObj.getCell(cIdx + 1).value = v; });
+ rowObj.getCell(1).numFmt = 'mm-dd-yy';
+
+ for (let s = 0; s < N_SLOTS; s++) {
+ const cell = rowObj.getCell(7 + s);
+ if (firstBySlot.has(s)) {
+ const dtVal = firstBySlot.get(s);
+ cell.value = (dtVal.getHours() * 3600 + dtVal.getMinutes() * 60 + dtVal.getSeconds()) / 86400;
+ }
+ cell.numFmt = 'h:mm:ss';
+ if (status === ST_STOP && s > lastSlot) cell.fill = fillRed;
+ }
+
+ if (lastSlot >= 0) {
+ const limit = status === ST_STOP ? lastSlot + 1 : elapsed;
+ let run = [];
+ for (let s = 0; s <= limit; s++) {
+ if (s < limit && !firstBySlot.has(s)) { run.push(s); continue; }
+ if (run.length >= LONG_GAP_SLOTS) {
+ for (const q of run) rowObj.getCell(7 + q).fill = fillOrange;
+ const a = new Date(wStart.getTime() + run[0] * 3600000);
+ const b = new Date(wStart.getTime() + run[run.length - 1] * 3600000);
+ longGaps.push(`${unit} (${pad2(a.getHours())}:${pad2(a.getMinutes())}-${pad2(b.getHours())}:${pad2(b.getMinutes())}, ${run.length} slots)`);
+ }
+ run = [];
+ }
+ }
+
+ for (let c = 1; c < 7 + N_SLOTS; c++) {
+ const cell = rowObj.getCell(c); cell.font = baseFont; cell.border = thinBorder;
+ if (c !== 6) cell.alignment = centerAlign;
+ }
+ });
+
+ [11, 20, 10, 17, 16, 28].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+ for (let c = 7; c < 7 + N_SLOTS; c++) ws.getColumn(c).width = 10;
+ ws.views = [{ state: 'frozen', xSplit: 6, ySplit: 1 }];
+
+ const outName = `SATELLITE_SIGNAL_FOLLOW-UP_${satCurrentMode}_${startDate.getFullYear()}-${pad2(startDate.getMonth()+1)}-${pad2(startDate.getDate())}.xlsx`;
+ const buffer = await wb.xlsx.writeBuffer();
+ satLastBlob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+ satLastFilename = outName;
+ document.getElementById('satDownloadBtn').disabled = false;
+ downloadSatReport();
+
+ document.getElementById('satKpiRow').style.display = 'grid';
+ document.getElementById('satKTotal').textContent = rows.length;
+ document.getElementById('satKHourly').textContent = counts[ST_HOURLY];
+ document.getElementById('satK2Hr').textContent = counts[ST_2HR];
+ document.getElementById('satKStop').textContent = counts[ST_STOP];
+
+ const logBox = document.getElementById('satLogBox');
+ logBox.style.display = 'block';
+ logBox.textContent = `Mode : ${satCurrentMode} (Start ${pad2(FIRST_SLOT_HOUR)}:00, ${N_SLOTS} slots)\nUnits : ${rows.length} | GSM: ${counts[ST_HOURLY]} | 2-Hr: ${counts[ST_2HR]} | Not Update: ${counts[ST_STOP]}\nNo data (${noData.length}): ${noData.join(', ')}\nOrange 3+ slots (${longGaps.length}): ${longGaps.join(', ')}\nSaved: ${outName}`;
+ toast(`Generated ${outName}`);
+ }
+
+ // =========================================================================
+ // MODULE 3: 5-GROUP LAST UPDATE GENERATOR (EXACT LOGIC FROM daily-task)
+ // =========================================================================
+ const G5_CONFIG = {
+ Fuel_Water: { key: 'Fuel_Water', label: 'Fuel & Water', fileName: 'Fuel Water Update.xlsx', sheetName: 'Worksheet', headers: ['Unit Name', 'Last Update', 'Update Status', 'Remark', 'Reason For Not Update', 'Action', 'Acc Status', 'Vehicle Battery'] },
+ SABIC: { key: 'SABIC', label: 'SABIC', fileName: 'SABIC FOLLOWUP.xlsx', sheetName: 'SABIC FOLLOW-UP', headers: ['UNIT', 'LAST UPDATE', 'Update Status', 'Remark', 'Reason For Not Update', 'Action', 'Acc Status', 'Vehicle Battery'] },
+ Satellite: { key: 'Satellite', label: 'Satellite Trucks', fileName: 'SATTELLITE TRUCKS FOLLOW UP.xlsx', sheetName: 'Sheet1', headers: ['UNIT', 'LAST UPDATE', 'UPDATE STATUS', 'Remark', 'Reason For Not Update', 'Action', 'Acc Status', 'Vehicle Battery'] },
+ Small_Car: { key: 'Small_Car', label: 'Small Car', fileName: 'SMALL CAR UPDATE.xlsx', sheetName: 'Report Data', headers: ['DATE', 'UNIT', 'Last Update', 'Location', 'Reason', 'Acc Status', 'Vehicle Battery'] },
+ SPP: { key: 'SPP', label: 'SPP Project', fileName: 'SPP PROJECT UPDATE.xlsx', sheetName: 'Worksheet', headers: ['Unit Name', 'Last Update', 'Update Status', 'Remark', 'Reason For Not Update', 'Action', 'Acc Status', 'Vehicle Battery'] }
+ };
+ const G5_KEYS = ['Fuel_Water', 'SABIC', 'Satellite', 'Small_Car', 'SPP'];
+ const G5_STORAGE = 'alkhaldi_fleet_5groups_v2';
+
+ let g5Lists = { Fuel_Water: [], SABIC: [], Satellite: [], Small_Car: [], SPP: [] };
+ let g5MasterRows = [], g5MasterMap = new Map(), g5MasterNumMap = new Map(), g5WialonGroups = new Map();
+ let g5RefTs = null, g5RefDateStr = '', g5Reports = {};
+ let g5ActiveKey = 'Fuel_Water', g5Filter = 'ALL', g5ModalKey = 'Fuel_Water';
+
+ function loadG5Lists() {
+ try {
+ const s = localStorage.getItem(G5_STORAGE);
+ if (s) g5Lists = { ...g5Lists, ...JSON.parse(s) };
+ } catch(e) {}
+ updateG5SavedBadge();
+ renderG5Kpis();
+ renderG5Tabs();
+ }
+
+ function saveG5Lists() {
+ try { localStorage.setItem(G5_STORAGE, JSON.stringify(g5Lists)); } catch(e) {}
+ updateG5SavedBadge();
+ }
+
+ function updateG5SavedBadge() {
+ const tot = G5_KEYS.reduce((a, k) => a + (g5Lists[k] || []).length, 0);
+ document.getElementById('g5TotalSavedBadge').textContent = tot;
+ }
+
+ function normG5(s) { return String(s || '').trim().replace(/\s+/g, ' ').toUpperCase(); }
+ function numG5(s) { const m = String(s || '').match(/\d{3,6}/); return m ? m[0] : ''; }
+
+ function findG5Record(unitLabel) {
+ const nk = normG5(unitLabel);
+ if (g5MasterMap.has(nk)) return g5MasterMap.get(nk);
+ const ck = nk.replace(/[^A-Z0-9]/g, '');
+ if (ck && g5MasterMap.has(ck)) return g5MasterMap.get(ck);
+ const nt = numG5(nk);
+ if (nt && g5MasterNumMap.has(nt) && g5MasterNumMap.get(nt).length === 1) return g5MasterNumMap.get(nt)[0];
+ return null;
+ }
+
+ function extractG5Sensors(sensorsText, fAcc = '', fBat = '') {
+ const t = String(sensorsText || '');
+ let accStatus = '', vehicleBattery = '';
+ const am = t.match(/\bAcc(?:\s*Status)?\s*:\s*([^,\n\r;|]+)/i);
+ if (am) accStatus = `Acc : ${am[1].trim()}`;
+ else if (fAcc) accStatus = /^acc\s*:/i.test(fAcc.trim()) ? fAcc.trim() : `Acc : ${fAcc.trim()}`;
+
+ const bm = t.match(/\b(?:Vehicle\s*)?Battery(?:\s*Voltage)?\s*:\s*([^,\n\r;|]+)/i);
+ if (bm) vehicleBattery = `Vehicle Battery : ${bm[1].trim()}`;
+ else if (fBat) vehicleBattery = /battery\s*:/i.test(fBat.trim()) ? fBat.trim() : `Vehicle Battery : ${fBat.trim()}`;
+ return { accStatus, vehicleBattery };
+ }
+
+ function handleG5MasterSelect(e) {
+ const file = e.target.files[0];
+ if (!file) return;
+ const reader = new FileReader();
+ reader.onload = ev => {
+ const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array', cellDates: true });
+ const aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+ let detectedRef = null;
+ for (let r = 0; r < Math.min(8, aoa.length); r++) {
+ for (let c = 0; c < Math.min(8, (aoa[r]||[]).length); c++) {
+ const cm = String(aoa[r][c] || '').match(/Creation Date\s*:\s*(.+)/i);
+ if (cm) { detectedRef = parseSatTimestamp(cm[1].trim()); break; }
+ }
+ if (detectedRef) break;
+ }
+ let hIdx = aoa.findIndex(r => (r||[]).map(v => String(v||'').trim().toLowerCase()).includes('unit name'));
+ if (hIdx === -1) return toast("Could not find 'Unit Name' header in Master Last Update file.");
+
+ const hdrs = aoa[hIdx].map(v => String(v||'').trim().toLowerCase());
+ const ci = {
+ unit: hdrs.findIndex(h => h === 'unit name' || h === 'unit'),
+ last: hdrs.findIndex(h => h === 'last update' || h === 'last message'),
+ loc: hdrs.findIndex(h => h === 'location' || h === 'address'),
+ st: hdrs.findIndex(h => h === 'status'),
+ sen: hdrs.findIndex(h => h.includes('sensor')),
+ acc: hdrs.findIndex(h => h === 'acc status' || h === 'acc' || h === 'ignition'),
+ bat: hdrs.findIndex(h => h === 'vehicle battery' || h === 'battery' || h === 'power'),
+ grp: hdrs.findIndex(h => h.includes('vehicle group') || h === 'group')
+ };
+
+ g5MasterRows = []; g5MasterMap.clear(); g5MasterNumMap.clear(); g5WialonGroups.clear();
+ let maxDt = null;
+ for (let r = hIdx + 1; r < aoa.length; r++) {
+ const row = aoa[r] || [];
+ const rawU = row[ci.unit];
+ if (!rawU || String(rawU).trim() === '') continue;
+ const uClean = String(rawU).trim();
+ const nk = normG5(uClean);
+ const pDt = ci.last >= 0 ? parseSatTimestamp(row[ci.last]) : null;
+ if (pDt && (!maxDt || pDt > maxDt)) maxDt = pDt;
+ const fmtDt = pDt ? `${pDt.getFullYear()}-${pad2(pDt.getMonth()+1)}-${pad2(pDt.getDate())} ${pad2(pDt.getHours())}:${pad2(pDt.getMinutes())}:${pad2(pDt.getSeconds())}` : String(row[ci.last]||'').trim();
+ const { accStatus, vehicleBattery } = extractG5Sensors(ci.sen >= 0 ? row[ci.sen] : '', ci.acc >= 0 ? row[ci.acc] : '', ci.bat >= 0 ? row[ci.bat] : '');
+ const grp = ci.grp >= 0 ? String(row[ci.grp]||'').trim() : '';
+ if (grp) {
+ if (!g5WialonGroups.has(grp)) g5WialonGroups.set(grp, []);
+ g5WialonGroups.get(grp).push(uClean);
+ }
+ const rec = {
+ unitName: uClean, lastUpdateDate: pDt, lastUpdateStr: fmtDt,
+ location: ci.loc >= 0 ? String(row[ci.loc]||'').trim() : '',
+ masterStatus: ci.st >= 0 ? String(row[ci.st]||'').trim() : '',
+ accStatus, vehicleBattery
+ };
+ g5MasterRows.push(rec);
+ g5MasterMap.set(nk, rec);
+ const ck = nk.replace(/[^A-Z0-9]/g, '');
+ if (ck && !g5MasterMap.has(ck)) g5MasterMap.set(ck, rec);
+ const nt = numG5(nk);
+ if (nt) { if (!g5MasterNumMap.has(nt)) g5MasterNumMap.set(nt, []); g5MasterNumMap.get(nt).push(rec); }
+ }
+
+ g5RefTs = detectedRef || maxDt || new Date();
+ g5RefDateStr = `${g5RefTs.getFullYear()}-${pad2(g5RefTs.getMonth()+1)}-${pad2(g5RefTs.getDate())}`;
+
+ document.getElementById('g5UploadTitle').textContent = file.name;
+ document.getElementById('g5UploadSub').textContent = `Parsed ${g5MasterRows.length} vehicles`;
+ const mb = document.getElementById('g5MetaBadge');
+ mb.style.display = 'block';
+ mb.textContent = `Reference Time: ${g5RefDateStr} ${pad2(g5RefTs.getHours())}:${pad2(g5RefTs.getMinutes())} | Total Fleet Rows: ${g5MasterRows.length}`;
+
+ document.getElementById('g5BtnAll5').disabled = false;
+ document.getElementById('g5BtnCombined').disabled = false;
+ document.getElementById('g5BtnCurrent').disabled = false;
+
+ if (G5_KEYS.reduce((a, k) => a + g5Lists[k].length, 0) === 0 && g5WialonGroups.size > 0) {
+ g5WialonGroups.forEach((units, gName) => {
+ const gl = gName.toLowerCase();
+ let target = gl.includes('fuel') || gl.includes('water') ? 'Fuel_Water' : gl.includes('sabic') ? 'SABIC' : gl.includes('sat') ? 'Satellite' : gl.includes('small') || gl.includes('car') ? 'Small_Car' : gl.includes('spp') ? 'SPP' : null;
+ if (target) g5Lists[target] = [...new Set([...g5Lists[target], ...units])];
+ });
+ saveG5Lists();
+ }
+ reprocessG5();
+ toast(`Processed ${g5MasterRows.length} vehicles for 5-Group reports!`);
+ };
+ reader.readAsArrayBuffer(file);
+ }
+
+ function reprocessG5() {
+ if (!g5MasterRows.length) return;
+ const cutoffHrs = parseFloat(document.getElementById('g5ThresholdHrs').value) || 4;
+ const cutoffMs = cutoffHrs * 3600000;
+ const sameDateReq = document.getElementById('g5SameDateCheck').checked;
+ const actionMode = document.getElementById('g5ActionMode').value;
+ g5Reports = {};
+
+ G5_KEYS.forEach(k => {
+ const list = g5Lists[k] || [];
+ let upd = 0, notUpd = 0;
+ const rows = list.map(uLabel => {
+ const rec = findG5Record(uLabel);
+ if (!rec) {
+ notUpd++;
+ return { dateStr: g5RefDateStr, unit: uLabel, lastUpdate: 'NOT FOUND IN MASTER', updateStatus: 'NOT UPDATED', remark: 'Missing from Master file', reason: 'NO SIGNAL', action: actionMode === 'smart' ? 'Verify Unit' : '', accStatus: '', vehicleBattery: '', isUpdated: false, sortTime: 0 };
+ }
+ const ldt = rec.lastUpdateDate;
+ const lDateStr = ldt ? `${ldt.getFullYear()}-${pad2(ldt.getMonth()+1)}-${pad2(ldt.getDate())}` : '';
+ const within = ldt && (g5RefTs.getTime() - ldt.getTime() <= cutoffMs);
+ const isUpd = sameDateReq ? (lDateStr === g5RefDateStr && within) : within;
+ if (isUpd) upd++; else notUpd++;
+
+ const isAccOff = /\boff\b/i.test(rec.accStatus || '');
+ let reason = '', action = '';
+ if (k === 'Small_Car') {
+ reason = isUpd ? (rec.masterStatus || 'Operational') : (rec.masterStatus && rec.masterStatus.toLowerCase() !== 'operational' ? rec.masterStatus : (isAccOff ? 'Acc off' : 'No Signal'));
+ } else if (!isUpd) {
+ reason = isAccOff ? 'ACC OFF' : 'NO SIGNAL';
+ if (actionMode === 'smart') action = isAccOff ? 'Vehicle Parked / Ignition OFF' : 'Follow up with Driver / Check GPS';
+ }
+ const cleanUpd = k !== 'Small_Car' && isUpd;
+ return {
+ dateStr: g5RefDateStr, unit: rec.unitName || uLabel, lastUpdate: rec.lastUpdateStr,
+ updateStatus: isUpd ? 'UPDATED' : 'NOT UPDATED',
+ remark: cleanUpd ? '' : rec.location,
+ reason: cleanUpd ? '' : reason,
+ action: cleanUpd ? '' : action,
+ accStatus: cleanUpd ? '' : rec.accStatus,
+ vehicleBattery: cleanUpd ? '' : rec.vehicleBattery,
+ isUpdated: isUpd, sortTime: ldt ? ldt.getTime() : 0
+ };
+ });
+ rows.sort((a, b) => (a.isUpdated !== b.isUpdated) ? (a.isUpdated ? 1 : -1) : (a.sortTime - b.sortTime));
+ g5Reports[k] = { rows, stats: { total: list.length, updated: upd, notUpdated: notUpd } };
+ });
+
+ renderG5Kpis();
+ renderG5Tabs();
+ renderG5Table();
+ }
+
+ function renderG5Kpis() {
+ const strip = document.getElementById('g5KpiStrip');
+ const grads = ['kg-1', 'kg-2', 'kg-3', 'kg-4', 'kg-5'];
+ strip.innerHTML = G5_KEYS.map((k, idx) => {
+ const rep = g5Reports[k];
+ const tot = rep ? rep.stats.total : (g5Lists[k] || []).length;
+ const notU = rep ? rep.stats.notUpdated : '-';
+ const upd = rep ? rep.stats.updated : '-';
+ return `
+ <div class="kpi-grad ${grads[idx]}" style="cursor:pointer;outline:${g5ActiveKey===k?'3px solid #fff':'none'}" onclick="g5ActiveKey='${k}';renderG5Kpis();renderG5Tabs();renderG5Table();">
+ <h4>${G5_CONFIG[k].label} (${tot})</h4>
+ <div class="num">${notU} <span style="font-size:12px;font-weight:600;">Not Upd</span></div>
+ <p>Updated: ${upd}</p>
+ </div>
+ `;
+ }).join('');
+ }
+
+ function renderG5Tabs() {
+ document.getElementById('g5TabsBar').innerHTML = G5_KEYS.map(k => `
+ <button class="pill-btn ${g5ActiveKey===k?'primary':''}" onclick="g5ActiveKey='${k}';renderG5Kpis();renderG5Tabs();renderG5Table();">
+ ${G5_CONFIG[k].label} (${(g5Lists[k]||[]).length})
+ </button>
+ `).join('');
+ document.getElementById('g5BtnCurrent').textContent = `Download ${G5_CONFIG[g5ActiveKey].fileName}`;
+ }
+
+ function setG5Filter(f) {
+ g5Filter = f;
+ document.getElementById('g5FiltAll').className = f === 'ALL' ? 'pill-btn primary' : 'pill-btn';
+ document.getElementById('g5FiltNot').className = f === 'NOT_UPDATED' ? 'pill-btn primary' : 'pill-btn';
+ document.getElementById('g5FiltUpd').className = f === 'UPDATED' ? 'pill-btn primary' : 'pill-btn';
+ renderG5Table();
+ }
+
+ function renderG5Table() {
+ const rep = g5Reports[g5ActiveKey];
+ const headers = G5_CONFIG[g5ActiveKey].headers;
+ document.getElementById('g5TableHead').innerHTML = `<tr><th>#</th>${headers.map(h => `<th>${h}</th>`).join('')}</tr>`;
+ if (!rep) return;
+
+ document.getElementById('g5CntAll').textContent = rep.stats.total;
+ document.getElementById('g5CntNot').textContent = rep.stats.notUpdated;
+ document.getElementById('g5CntUpd').textContent = rep.stats.updated;
+
+ const q = (document.getElementById('g5SearchInput').value || '').toLowerCase();
+ const rows = rep.rows.filter(r => {
+ if (g5Filter === 'NOT_UPDATED' && r.isUpdated) return false;
+ if (g5Filter === 'UPDATED' && !r.isUpdated) return false;
+ if (q && !`${r.unit} ${r.remark} ${r.reason} ${r.accStatus}`.toLowerCase().includes(q)) return false;
+ return true;
+ });
+
+ document.getElementById('g5TableBody').innerHTML = rows.map((r, i) => {
+ if (g5ActiveKey === 'Small_Car') {
+ return `<tr class="${r.isUpdated?'':'row-not-updated'}"><td>${i+1}</td><td>${r.dateStr}</td><td><b>${esc(r.unit)}</b></td><td>${esc(r.lastUpdate)}</td><td>${esc(r.remark)}</td><td>${esc(r.reason)}</td><td>${esc(r.accStatus)}</td><td>${esc(r.vehicleBattery)}</td></tr>`;
+ }
+ const stTag = r.isUpdated ? '<span class="tag-upd">UPDATED</span>' : '<span class="tag-not">NOT UPDATED</span>';
+ const rsTag = r.reason ? `<span class="${r.reason==='ACC OFF'?'tag-acc':'tag-sig'}">${esc(r.reason)}</span>` : '';
+ return `<tr class="${r.isUpdated?'':'row-not-updated'}"><td>${i+1}</td><td><b>${esc(r.unit)}</b></td><td>${esc(r.lastUpdate)}</td><td>${stTag}</td><td>${esc(r.remark)}</td><td>${rsTag}</td><td>${esc(r.action)}</td><td>${esc(r.accStatus)}</td><td>${esc(r.vehicleBattery)}</td></tr>`;
+ }).join('');
+ }
+
+ function buildG5AOA(k) {
+ const rep = g5Reports[k];
+ const headers = G5_CONFIG[k].headers;
+ const aoa = [headers];
+ if (!rep) return { sheetName: G5_CONFIG[k].sheetName, aoa };
+ rep.rows.forEach(r => {
+ if (k === 'Small_Car') aoa.push([r.dateStr, r.unit, r.lastUpdate, r.remark, r.reason, r.accStatus, r.vehicleBattery]);
+ else aoa.push([r.unit, r.lastUpdate, r.updateStatus, r.remark, r.reason, r.action, r.accStatus, r.vehicleBattery]);
+ });
+ return { sheetName: G5_CONFIG[k].sheetName, aoa };
+ }
+
+ function downloadG5Single(k) {
+ if (!g5MasterRows.length) return toast('Upload Master Last Update file first.');
+ const { sheetName, aoa } = buildG5AOA(k);
+ const wb = XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), sheetName.slice(0, 31));
+ XLSX.writeFile(wb, G5_CONFIG[k].fileName);
+ }
+
+ function downloadG5All5() {
+ if (!g5MasterRows.length) return toast('Upload Master Last Update file first.');
+ G5_KEYS.forEach((k, idx) => setTimeout(() => downloadG5Single(k), idx * 350));
+ }
+
+ function downloadG5Combined() {
+ if (!g5MasterRows.length) return toast('Upload Master Last Update file first.');
+ const wb = XLSX.utils.book_new();
+ G5_KEYS.forEach(k => {
+ const { sheetName, aoa } = buildG5AOA(k);
+ XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), sheetName.slice(0, 31));
+ });
+ XLSX.writeFile(wb, `Al-Khaldi_All_5_Groups_${g5RefDateStr || todayStr()}.xlsx`);
+ }
+
+ // 5-Group Vehicle List Modal & Bulk Sync
+ function openG5Modal(k = null) {
+ g5ModalKey = k || g5ActiveKey;
+ renderG5Modal();
+ document.getElementById('g5Modal').classList.add('open');
+ }
+
+ function renderG5Modal() {
+ document.getElementById('g5ModalTabs').innerHTML = G5_KEYS.map(k => `
+ <button class="pill-btn ${g5ModalKey===k?'primary':''}" onclick="g5ModalKey='${k}';renderG5Modal();">
+ ${G5_CONFIG[k].label} (${(g5Lists[k]||[]).length})
+ </button>
+ `).join('');
+ document.getElementById('g5ModalGroupTitle').textContent = `${G5_CONFIG[g5ModalKey].label} (${(g5Lists[g5ModalKey]||[]).length} vehicles)`;
+ document.getElementById('g5ChipsBox').innerHTML = (g5Lists[g5ModalKey] || []).map((u, idx) => `
+ <span class="chip">${esc(u)} <button onclick="g5Lists['${g5ModalKey}'].splice(${idx},1);saveG5Lists();renderG5Modal();reprocessG5();">×</button></span>
+ `).join('') || '<span style="font-size:12px;color:#64748b;">No vehicles in this group yet.</span>';
+ }
+
+ function applyG5Paste(mode) {
+ const tokens = document.getElementById('g5PasteArea').value.split(/[\r\n\t,]+/).map(s => s.trim()).filter(Boolean);
+ if (!tokens.length) return;
+ if (mode === 'replace') g5Lists[g5ModalKey] = [...new Set(tokens)];
+ else g5Lists[g5ModalKey] = [...new Set([...g5Lists[g5ModalKey], ...tokens])];
+ document.getElementById('g5PasteArea').value = '';
+ saveG5Lists(); renderG5Modal(); reprocessG5();
+ }
+
+ function clearG5SingleGroup() {
+ g5Lists[g5ModalKey] = [];
+ saveG5Lists(); renderG5Modal(); reprocessG5();
+ }
+
+ async function importG5GroupFile(e) {
+ const f = e.target.files[0]; if (!f) return;
+ const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+ const aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+ const units = extractUnitsFromG5AOA(aoa);
+ if (units.length) {
+ g5Lists[g5ModalKey] = units;
+ saveG5Lists(); renderG5Modal(); reprocessG5();
+ toast(`Loaded ${units.length} vehicles into ${G5_CONFIG[g5ModalKey].label}`);
+ }
+ e.target.value = '';
+ }
+
+ function extractUnitsFromG5AOA(aoa) {
+ let uIdx = -1, startR = 0;
+ for (let r = 0; r < Math.min(10, aoa.length); r++) {
+ const low = (aoa[r]||[]).map(v => String(v||'').trim().toLowerCase());
+ const fi = low.findIndex(h => h === 'unit' || h === 'unit name' || h === 'plate' || h === 'vehicle');
+ if (fi !== -1) { uIdx = fi; startR = r + 1; break; }
+ }
+ const seen = new Set(), out = [];
+ for (let r = startR; r < aoa.length; r++) {
+ const row = aoa[r] || [];
+ let cand = uIdx !== -1 ? String(row[uIdx]||'').trim() : String(row[0]||row[1]||'').trim();
+ if (cand && !['unit','unit name','date','sl','sr','no'].includes(cand.toLowerCase()) && !/^\d{1,3}$/.test(cand)) {
+ const nk = normG5(cand);
+ if (!seen.has(nk)) { seen.add(nk); out.push(cand); }
+ }
+ }
+ return out;
+ }
+
+ async function handleG5BulkFiles(e) {
+ const files = Array.from(e.target.files || []);
+ let synced = 0;
+ for (const f of files) {
+ const nl = f.name.toLowerCase();
+ const target = nl.includes('fuel') || nl.includes('water') ? 'Fuel_Water' : nl.includes('sabic') ? 'SABIC' : nl.includes('sat') ? 'Satellite' : nl.includes('small') || nl.includes('car') ? 'Small_Car' : nl.includes('spp') ? 'SPP' : null;
+ if (!target) continue;
+ const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+ const aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+ const units = extractUnitsFromG5AOA(aoa);
+ if (units.length) { g5Lists[target] = units; synced++; }
+ }
+ if (synced) { saveG5Lists(); renderG5Kpis(); renderG5Tabs(); reprocessG5(); toast(`Synced ${synced} project lists!`); }
+ e.target.value = '';
+ }
+
+ // =========================================================================
+ // STARTUP INIT
+ // =========================================================================
+ window.addEventListener('DOMContentLoaded', () => {
+ try {
+ const st = JSON.parse(localStorage.getItem('ak_unified_theme_v1') || 'null');
+ if (st) {
+ if (st.bg) document.documentElement.style.setProperty('--bg-grad', st.bg);
+ if (st.sb) document.documentElement.style.setProperty('--sidebar-grad', st.sb);
+ if (st.ac) document.documentElement.style.setProperty('--accent-grad', st.ac);
+ if (st.font) document.documentElement.style.setProperty('--font-family', st.font);
+ }
+ } catch(e) {}
+ loadM1Master();
+ updateSatBadge();
+ loadG5Lists();
+ });
+</script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function dl(b,n){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1500)}
+window.akFmt=function(v){if(typeof v==='string')return v;var d=parseSatTimestamp(v);return d?d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds()):''};
+window.satLabel=function(h,n){var p={DAY:[8,11],NIGHT:[19,11],'24HR':[0,24]}[satCurrentMode];return p&&p[0]===h&&p[1]===n?satCurrentMode:'CUSTOM'};
+/* ---- theme ---- */
+var P={Midnight:['#0f172a','#1e1b4b','#2563eb','#06b6d4'],Ocean:['#0c4a6e','#1e3a8a','#0284c7','#22d3ee'],Emerald:['#134e4a','#0f172a','#059669','#34d399'],Royal:['#311042','#1e1b4b','#7c3aed','#ec4899'],Sunset:['#7c2d12','#1f1147','#ea580c','#fbbf24'],Rose:['#4c0519','#1e1b4b','#e11d48','#fb7185'],Slate:['#1e293b','#334155','#475569','#94a3b8'],Carbon:['#18181b','#27272a','#52525b','#a1a1aa']};
+var T={mode:'classic',c:P.Midnight.slice(),font:"'Segoe UI', Tahoma, sans-serif",scale:1,dense:0};
+try{Object.assign(T,JSON.parse(localStorage.getItem('ak_theme_v2')||'null')||{})}catch(e){}
+function sync(){$('thMode').value=T.mode;[0,1,2,3].forEach(function(i){$('thC'+i).value=T.c[i]});$('thFont').value=T.font;$('thScale').value=T.scale;$('thDense').value=T.dense?1:0;$('secIdle').value=localStorage.getItem('ak_idle_min')||'15'}
+function applyT(){var r=document.documentElement.style,c=T.c;r.setProperty('--bg-grad',T.mode==='light'?'linear-gradient(135deg,#f1f5f9,#e0e7ff)':'linear-gradient(135deg,'+c[0]+','+c[1]+')');r.setProperty('--sidebar-grad','linear-gradient(180deg,'+c[0]+','+c[1]+')');r.setProperty('--accent-grad','linear-gradient(135deg,'+c[2]+','+c[3]+')');r.setProperty('--accent',c[2]);r.setProperty('--font-family',T.font);r.setProperty('--ui-scale',T.scale);
+ document.body.classList.toggle('dark',T.mode==='dark');document.body.classList.toggle('light',T.mode==='light');document.body.classList.toggle('compact',!!+T.dense);try{localStorage.setItem('ak_theme_v2',JSON.stringify(T))}catch(e){}}
+window.akPreset=function(n){T.c=P[n].slice();applyT();sync()};
+window.akResetTheme=function(){T={mode:'classic',c:P.Midnight.slice(),font:"'Segoe UI', Tahoma, sans-serif",scale:1,dense:0};applyT();sync()};
+window.openThemeModal=function(){sync();$('themeModal').classList.add('open')};
+window.akImg=function(e,kind){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var i=new Image();i.onload=function(){var s=kind==='logo'?96:160,c=document.createElement('canvas');c.width=c.height=s;var m=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,s,s);var u=c.toDataURL('image/jpeg',.85);try{localStorage.setItem(kind==='logo'?'ak_logo_v1':'ak_avatar_v1',u)}catch(x){}kind==='logo'?logo():akSetAvatar()};i.src=r.result};r.readAsDataURL(f)};
+function logo(){var u=localStorage.getItem('ak_logo_v1');if(u)$('tcLogoBox').innerHTML='<img src="'+u+'" alt="Logo">'}
+/* ---- remember non-daily settings ---- */
+var SK='ak_settings_v2',IDS=['m1DefaultFollower','m1DefaultReceiver','m1FuelStationFilter','satFirstSlotHour','satNSlots','satStoppedAfter','satTwoHrGap','satLongGapSlots','g5ThresholdHrs','g5ActionMode','g5SameDateCheck'],curMod='mod1';
+function saveS(){var s={};IDS.forEach(function(i){var e=$(i);if(e)s[i]=e.type==='checkbox'?e.checked:e.value});s._sat=satCurrentMode;s._mod=curMod;try{localStorage.setItem(SK,JSON.stringify(s))}catch(e){}}
+function loadS(){var s;try{s=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}if(!s)return;IDS.forEach(function(i){var e=$(i);if(e&&s[i]!==undefined){if(e.type==='checkbox')e.checked=s[i];else e.value=s[i]}});
+ if(s._sat){satCurrentMode=s._sat;document.querySelectorAll('.sat-mode-btn').forEach(function(b){b.classList.toggle('primary',b.dataset.mode===satCurrentMode)})}updateSatBadge();if(s._mod&&$(s._mod))switchModule(s._mod)}
+var _sw=switchModule;switchModule=function(m){_sw(m);curMod=m;saveS()};
+document.addEventListener('change',function(e){if(IDS.indexOf(e.target.id)>-1)saveS()});document.addEventListener('input',function(e){if(IDS.indexOf(e.target.id)>-1)saveS()});
+var _ap=applySatPreset;applySatPreset=function(m){_ap(m);saveS()};
+/* allow re-uploading the same file name */
+['m1MasterInput','m1NotifInput','m1BillsInput'].forEach(function(i){$(i).addEventListener('change',function(e){setTimeout(function(){e.target.value=''},50)})});
+/* ---- satellite fleet list (upload once, saved) ---- */
+function fleetCnt(){$('satFleetCnt').textContent=SAT_FLEET.length}
+$('satFleetInput').addEventListener('change',async function(e){var f=e.target.files[0];if(!f)return;if(!window.XLSX)return toast('Excel library not loaded.');var wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}),h=a.findIndex(function(r){return r.some(function(v){return /^unit/i.test(String(v).trim())})});if(h<0)return toast('UNIT column not found.');var H=a[h].map(function(v){return String(v).trim().toLowerCase()}),iu=H.findIndex(function(v){return v.indexOf('unit')===0}),ip=H.findIndex(function(v){return v.indexOf('plate')===0}),il=H.findIndex(function(v){return v.indexOf('loc')===0}),o=[];for(var i=h+1;i<a.length;i++){var u=String(a[i][iu]||'').trim();if(u)o.push([u,ip>-1?String(a[i][ip]||'').trim():u.split('-').pop(),il>-1?String(a[i][il]||'').trim():''])}if(!o.length)return toast('No units found.');SAT_FLEET=o;localStorage.setItem('ak_sat_fleet_v1',JSON.stringify(o));fleetCnt();toast('Fleet list saved: '+o.length+' units.');e.target.value=''});
+window.resetSatFleet=function(){if(!confirm('Reset to built-in fleet list?'))return;localStorage.removeItem('ak_sat_fleet_v1');SAT_FLEET=loadSatFleet();fleetCnt();toast('Fleet list reset.')};
+/* ---- ZIP of all 5 group files ---- */
+function crc(u){var t=crc.t||(crc.t=Array.from({length:256},function(_,n){for(var k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0})),r=-1;for(var i=0;i<u.length;i++)r=t[(r^u[i])&255]^(r>>>8);return(r^-1)>>>0}
+function zip(fs){var en=new TextEncoder(),p=[],cd=[],off=0;fs.forEach(function(f){var n=en.encode(f.name),c=crc(f.data),s=f.data.length,h=new DataView(new ArrayBuffer(30)),d=new DataView(new ArrayBuffer(46));h.setUint32(0,0x04034b50,1);h.setUint16(4,20,1);h.setUint16(6,0x800,1);h.setUint32(14,c,1);h.setUint32(18,s,1);h.setUint32(22,s,1);h.setUint16(26,n.length,1);p.push(new Uint8Array(h.buffer),n,f.data);d.setUint32(0,0x02014b50,1);d.setUint16(4,20,1);d.setUint16(6,20,1);d.setUint16(8,0x800,1);d.setUint32(16,c,1);d.setUint32(20,s,1);d.setUint32(24,s,1);d.setUint16(28,n.length,1);d.setUint32(42,off,1);cd.push(new Uint8Array(d.buffer),n);off+=30+n.length+s});var sz=cd.reduce(function(a,x){return a+x.length},0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,1);e.setUint16(8,fs.length,1);e.setUint16(10,fs.length,1);e.setUint32(12,sz,1);e.setUint32(16,off,1);return new Blob(p.concat(cd,[new Uint8Array(e.buffer)]),{type:'application/zip'})}
+window.downloadG5All5=function(){if(!g5MasterRows.length)return toast('Upload Master Last Update file first.');var fs=G5_KEYS.map(function(k){var x=buildG5AOA(k),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(x.aoa),x.sheetName.slice(0,31));return{name:G5_CONFIG[k].fileName,data:new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'}))}});dl(zip(fs),'Al-Khaldi_5_Groups_'+(g5RefDateStr||todayStr())+'.zip')};
+/* ---- backup / restore ---- */
+var BK=['alkhaldi_fleet_5groups_v2',SK,'ak_theme_v2','ak_sat_fleet_v1','ak_avatar_v1','ak_logo_v1'];
+window.akBackup=function(){var o={_app:'AK3in1',_at:new Date().toISOString()};BK.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)o[k]=v});o.ak_master_v1=JSON.stringify(m1Master);dl(new Blob([JSON.stringify(o)],{type:'application/json'}),'AlKhaldi_Backup_'+todayStr()+'.json')};
+window.akRestore=function(e){var f=e.target.files[0];if(!f)return;f.text().then(function(s){var o=JSON.parse(s);if(o._app!=='AK3in1')return toast('Not a valid backup file.');BK.forEach(function(k){if(o[k]!==undefined)localStorage.setItem(k,o[k])});var m=o.ak_master_v1&&JSON.parse(o.ak_master_v1);if(m&&m.length)persistM1Master(m,'backup');toast('Restored. Reloading...');setTimeout(function(){location.reload()},900)}).catch(function(){toast('Invalid backup file.')})};
+/* ---- init ---- */
+$('thMode').onchange=function(){T.mode=this.value;applyT()};[0,1,2,3].forEach(function(i){$('thC'+i).oninput=function(){T.c[i]=this.value;applyT()}});
+$('thFont').onchange=function(){T.font=this.value;applyT()};$('thScale').oninput=function(){T.scale=+this.value;applyT()};$('thDense').onchange=function(){T.dense=+this.value;applyT()};
+$('secIdle').onchange=function(){localStorage.setItem('ak_idle_min',this.value);akArm()};
+$('thPresets').innerHTML=Object.keys(P).map(function(n){return'<div class="grad-swatch" style="background:linear-gradient(135deg,'+P[n][0]+','+P[n][2]+')" onclick="akPreset(\''+n+'\')">'+n+'</div>'}).join('');
+addEventListener('keydown',function(e){if(!e.altKey)return;var k=e.key.toLowerCase();if(k==='1'||k==='2'||k==='3'||k==='4'){switchModule('mod'+k);e.preventDefault()}else if(k==='t'){openThemeModal();e.preventDefault()}else if(k==='l'){lockPortalNow();e.preventDefault()}});
+document.addEventListener('DOMContentLoaded',function(){applyT();logo();loadS();fleetCnt();if(innerWidth<860)$('sidebar').classList.add('collapsed');
+ var miss=['XLSX','ExcelJS','pako'].filter(function(n){return!window[n]});if(miss.length){var b=document.createElement('div');b.id='libBanner';b.textContent='Internet needed once: '+miss.join(', ')+' failed to load. Connect and reload (Excel upload/download disabled).';document.body.appendChild(b)}});
+})();
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+// ---------- Data ----------
+let jmpRows=[],movEvents=[],movSummaryMap={},generatedRows=[];
+
+const SRC_HEADERS=['Import Status','Import Code','Import Message','Company','Serial No.','Nominated Person ID','Vehicle ID','Vehicle Type','Project Branch',
+ 'Driver Name1','Driver 1 Badge No.','Driver Name2','Driver 2 Badge No.','Priority','Shipment No.','Total waybills','Dispatch Location',
+ 'Dispatch Date','Dispatch Time','Loading Point','LP Arrival Date','LP Arrival Time','Delivery Point','DP Arrival Date','DP Arrival Time',
+ 'Base Arrival Date','Base Arrival time','CompleteTrip Distance','Trip Duration','Rest duration','Complete Trip Duration','Comment','Supervisor/ Coordiator Acknowledge'];
+
+// JMP column aliases (first match wins)
+const SHIP_COLS=['Shipmnt no','Shipment number','Shipment No.','Shipment No'];
+const REQ_COLS=['Truck Req#','Truck Request No.','Truck Req No'];
+const DISP_TIME_COLS=['Dispatch Time','Shipment Created Time','Dispatch time'];
+const LOAD_PT_COLS=['Pickup Point Code','Loading Point','Loading Point Code','Pickup Point'];
+const DELIV_PT_COLS=['Delivery Point Code','Delivery Point'];
+
+SRC_HEADERS.forEach(h=>{const th=document.createElement('th');th.textContent=h;$('jm_tableHead').appendChild(th);});
+
+function readWorkbook(file,cb){
+  const r=new FileReader();
+  r.onload=e=>cb(XLSX.read(new Uint8Array(e.target.result),{type:'array',cellDates:true}));
+  r.readAsArrayBuffer(file);
+}
+$('jm_jmpInput').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  readWorkbook(f,wb=>{
+    const sn=wb.SheetNames.find(n=>/^data$/i.test(n))||wb.SheetNames[0];
+    let rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:''});
+    if(isSourceLayout(rows)){rows=rows.filter(r=>String(r['Vehicle ID']||'').trim()).map(sourceToJmpRow);
+      $('jm_formatNote').textContent='Detected: Source-file layout ('+rows.length+' rows) - distance & durations will be recalculated from GPS Movement.';}
+    else $('jm_formatNote').textContent='Detected: JMP DETAILS layout ('+rows.length+' rows).';
+    jmpRows=rows;populateBaseDates();processData();});
+});
+$('jm_movInput').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  readWorkbook(f,wb=>{parseMovementWorkbook(wb);processData();});
+});
+
+// Source-file layout (ERP export, same 33 columns as the output) -> JMP-style row, so the rest of the pipeline is unchanged
+function isSourceLayout(rows){
+  if(!rows.length)return false;
+  const k=Object.keys(rows[0]).map(x=>x.trim().toLowerCase());
+  return k.includes('vehicle id')&&k.includes('base arrival date')&&k.includes('shipment no.')&&!k.includes('assigned tractor');
+}
+function sourceToJmpRow(r){
+  const g=n=>{const k=Object.keys(r).find(k=>k.trim().toLowerCase()===n.toLowerCase());return k===undefined?'':r[k];};
+  return{
+    'Cargo Control Center':g('Project Branch')||g('Dispatch Location'),
+    'Shipment Status':'PRN',
+    'Shipmnt no':g('Shipment No.'),
+    'Truck Req#':g('Serial No.'),
+    '_serial':g('Serial No.'),
+    'Shipment Created On':g('Dispatch Date'),'Dispatch Time':g('Dispatch Time'),
+    'Pickup Point Code':g('Loading Point'),'Delivery Point Code':g('Delivery Point'),
+    'Completed Loading Date':g('LP Arrival Date'),'Completed Loading Time':g('LP Arrival Time'),
+    'Completed Unloading Date':g('DP Arrival Date'),'Completed Unloading Time':g('DP Arrival Time'),
+    'Arrived to Base Date':g('Base Arrival Date'),'Arrived to Base Time':g('Base Arrival time'),
+    'Assigned tractor':g('Vehicle ID'),'Assigned trailer':g('Vehicle Type'),
+    'Driver Name 1':g('Driver Name1'),'Driver 1 Badge No.':g('Driver 1 Badge No.'),
+    'Driver Name 2':g('Driver Name2'),'Driver 2 Badge No.':g('Driver 2 Badge No.'),
+    'Priority Descrption':g('Priority'),'Total waybills':g('Total waybills'),
+    'Total distance':g('CompleteTrip Distance')
+  };
+}
+
+function parseMovementWorkbook(wb){
+  movEvents=[];movSummaryMap={};
+  const name=wb.SheetNames.find(n=>/report\s*data/i.test(n))||wb.SheetNames[0];
+  const aoa=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''});
+  let hi=aoa.findIndex(r=>r.some(c=>/unit\s*name/i.test(String(c)))&&r.some(c=>/route\s*length/i.test(String(c))));
+  if(hi===-1)hi=1;
+  const H=aoa[hi].map(h=>String(h).trim());
+  const iU=H.findIndex(h=>/unit\s*name/i.test(h)),iT=H.findIndex(h=>/^type$/i.test(h)),iD=H.findIndex(h=>/duration/i.test(h)),
+    iL=H.findIndex(h=>/route\s*length/i.test(h)),iS=H.findIndex(h=>/start\s*time/i.test(h)),iE=H.findIndex(h=>/end\s*time/i.test(h));
+  for(let i=hi+1;i<aoa.length;i++){
+    const r=aoa[i];if(!r||!r[iU])continue;
+    const raw=String(r[iU]).trim();if(/^(summary|total|unit\s*name)/i.test(raw))continue;
+    const vehId=raw.split('-')[0].trim().toUpperCase(),s=parseAnyDateTime(r[iS]),e=parseAnyDateTime(r[iE]);
+    if(vehId&&s)movEvents.push({vehId,type:iT>=0?String(r[iT]).trim():'',durSec:iD>=0?parseHMSDuration(r[iD]):0,routeLen:toNum(r[iL]),startDT:s,endDT:e||s});
+  }
+  const sn=wb.SheetNames.find(n=>/summary/i.test(n));
+  if(sn){
+    const sa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''});
+    const sh=sa.findIndex(r=>r.some(c=>/unit\s*name/i.test(String(c))));
+    if(sh!==-1){
+      const SH=sa[sh].map(h=>String(h).trim()),su=SH.findIndex(h=>/unit\s*name/i.test(h)),sl=SH.findIndex(h=>/route\s*length/i.test(h));
+      for(let i=sh+1;i<sa.length;i++){
+        const r=sa[i];if(!r||!r[su])continue;const u=String(r[su]).trim();if(/^total/i.test(u))continue;
+        movSummaryMap[u.split('-')[0].trim().toUpperCase()]=toNum(r[sl]);
+      }
+    }
+  }
+}
+
+// ---------- Helpers ----------
+function pick(r,names){
+  for(const n of names)if(r[n]!==undefined&&r[n]!=='')return r[n];
+  const keys=Object.keys(r);
+  for(const n of names){const k=keys.find(k=>k.trim().toLowerCase()===n.toLowerCase());if(k!==undefined&&r[k]!=='')return r[k];}
+  return '';
+}
+function toNum(v){return parseFloat(String(v).replace(/,/g,''))||0;}
+
+function parseAnyDateTime(val){
+  if(!val)return null;
+  if(val instanceof Date&&!isNaN(val))return val;
+  const s=String(val).trim();
+  let m=s.match(/^(\d{4})-(\d{2})-(\d{2})[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if(m)return new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));
+  const d=new Date(s);return isNaN(d)?null:d;
+}
+function parseHMSDuration(val){
+  if(!val)return 0;
+  if(val instanceof Date&&!isNaN(val))return val.getHours()*3600+val.getMinutes()*60+val.getSeconds();
+  const p=String(val).trim().split(':').map(Number);
+  return(p.length===3&&!p.some(isNaN))?p[0]*3600+p[1]*60+p[2]:0;
+}
+function formatISODate(val){
+  if(!val&&val!==0)return '';
+  if(val instanceof Date&&!isNaN(val))return `${val.getFullYear()}-${String(val.getMonth()+1).padStart(2,'0')}-${String(val.getDate()).padStart(2,'0')}`;
+  const s=String(val).trim();
+  let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return `${m[1]}-${m[2]}-${m[3]}`;
+  m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return `${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`;
+  return s;
+}
+function formatMMDDYY(val){
+  const iso=formatISODate(val);if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return iso;
+  const [y,m,d]=iso.split('-');return `${m}/${d}/${y}`;
+}
+function parseTimeParts(val){
+  if(!val&&val!==0)return{h:0,m:0,s:0};
+  if(val instanceof Date&&!isNaN(val))return{h:val.getHours(),m:val.getMinutes(),s:val.getSeconds()};
+  const mt=String(val).trim().match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?/i);
+  if(!mt)return{h:0,m:0,s:0};
+  let h=parseInt(mt[1],10);const ap=mt[4]?mt[4].toUpperCase():null;
+  if(ap==='PM'&&h<12)h+=12;if(ap==='AM'&&h===12)h=0;
+  return{h,m:parseInt(mt[2],10),s:mt[3]?parseInt(mt[3],10):0};
+}
+function formatTime12(val,sec=false){
+  if(!val&&val!==0)return '';
+  const{h,m,s}=parseTimeParts(val),ap=h>=12?'PM':'AM',h12=h%12===0?12:h%12,mm=String(m).padStart(2,'0');
+  return sec?`${h12}:${mm}:${String(s).padStart(2,'0')} ${ap}`:`${h12}:${mm} ${ap}`;
+}
+function combineDateTime(dv,tv){
+  const iso=formatISODate(dv);if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return null;
+  const[y,mo,d]=iso.split('-').map(Number),{h,m,s}=parseTimeParts(tv);
+  return new Date(y,mo-1,d,h,m,s);
+}
+function formatCompleteDuration(ms){ // CEIL
+  if(!ms||ms<0)return '0days 0hrs 0mins';
+  const t=Math.ceil(ms/60000-1e-9);
+  return `${Math.floor(t/1440)}days ${Math.floor((t%1440)/60)}hrs ${t%60}mins`;
+}
+function formatHoursMins(ms){ // FLOOR
+  if(!ms||ms<0)return '0hrs 0mins';
+  const t=Math.floor(ms/60000+1e-9),h=Math.floor(t/60),m=t%60;
+  if(h===0)return `${m}mins`;if(m===0)return `${h}hrs`;return `${h}hrs ${m}mins`;
+}
+function cleanTextId(v){return(v===null||v===undefined||v==='')?'':String(v).replace(/\.0$/,'').trim();}
+
+function getVehicleMovementMetrics(vehId,dispDT,baseDT,jmpDist,mode){
+  const vKey=vehId.toUpperCase(),vEvents=movEvents.filter(e=>e.vehId===vKey);
+  const hasEvents=vEvents.length>0,hasSummary=Object.prototype.hasOwnProperty.call(movSummaryMap,vKey),matched=hasEvents||hasSummary;
+
+  if(mode==='jmpfirst'&&jmpDist>0)return{matched,dist:Math.round(jmpDist),events:vEvents,partial:false};
+  if(!matched)return{matched:false,dist:jmpDist,events:[],partial:false};
+
+  let partial=false;
+  if(hasEvents&&dispDT&&baseDT){
+    const first=Math.min(...vEvents.map(e=>e.startDT.getTime())),last=Math.max(...vEvents.map(e=>e.endDT.getTime())),TOL=3600*1000;
+    partial=first>dispDT.getTime()+TOL||last<baseDT.getTime()-TOL;
+  }
+  let dist=jmpDist;
+  if(mode==='summary'&&hasSummary)dist=Math.round(movSummaryMap[vKey]);
+  else if(hasEvents&&dispDT&&baseDT)dist=Math.round(vEvents.filter(e=>e.endDT>=dispDT&&e.startDT<=baseDT).reduce((a,c)=>a+c.routeLen,0));
+  else if(hasSummary)dist=Math.round(movSummaryMap[vKey]);
+  return{matched,dist,events:vEvents,partial};
+}
+
+function statusOk(r){
+  const v=$('jm_statusSelect').value,st=String(r['Shipment Status']||'').trim().toUpperCase();
+  return v==='all'?true:v==='prn_rel'?(st==='PRN'||st==='REL'):st==='PRN';
+}
+function populateBaseDates(){
+  const dates=new Set();
+  jmpRows.forEach(r=>{if(statusOk(r)){const d=formatISODate(r['Arrived to Base Date']);if(d)dates.add(d);}});
+  const sorted=Array.from(dates).sort().reverse(),sel=$('jm_baseDateSelect');
+  const prev=sel.value;sel.innerHTML='';
+  if(!sorted.length){sel.innerHTML='<option value="">No PRN Arrived Dates found</option>';return;}
+  sorted.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;sel.appendChild(o);});
+  if(sorted.includes(prev))sel.value=prev;
+}
+
+function processData(){
+  const targetDate=$('jm_baseDateSelect').value,targetCCC=$('jm_cccInput').value.trim().toUpperCase(),distMode=$('jm_distModeSelect').value,scope=$('jm_filterScopeSelect').value;
+  let serial=parseInt($('jm_startSerial').value,10)||59001;
+  const company=parseInt($('jm_companyCode').value,10)||710;
+  if(!jmpRows.length||!targetDate)return;
+
+  const shipOf=r=>cleanTextId(pick(r,SHIP_COLS));
+  const filtered=jmpRows.filter(r=>
+    String(r['Cargo Control Center']||'').trim().toUpperCase()===targetCCC&&
+    statusOk(r)&&
+    formatISODate(r['Arrived to Base Date'])===targetDate);
+
+  filtered.sort((a,b)=>{
+    const sA=Number(shipOf(a))||0,sB=Number(shipOf(b))||0;if(sA!==sB)return sA-sB;
+    const dA=combineDateTime(a['Completed Loading Date'],a['Completed Loading Time']),dB=combineDateTime(b['Completed Loading Date'],b['Completed Loading Time']);
+    if(dA&&dB&&dA.getTime()!==dB.getTime())return dA-dB;
+    return(Number(cleanTextId(pick(a,REQ_COLS)))||0)-(Number(cleanTextId(pick(b,REQ_COLS)))||0);
+  });
+
+  const groups={};
+  filtered.forEach(r=>{const s=shipOf(r);(groups[s]=groups[s]||[]).push(r);});
+
+  generatedRows=[];const matchedSet=new Set();let shipCount=0;
+
+  Object.keys(groups).sort((a,b)=>Number(a)-Number(b)).forEach(ship=>{
+    const legs=groups[ship],created=legs[0]['Shipment Created On'];
+    const dispTimeRaw=pick(legs[0],DISP_TIME_COLS)||(created instanceof Date?created:'');
+    const dispDT=combineDateTime(created,dispTimeRaw);
+    const baseDT=combineDateTime(legs[0]['Arrived to Base Date'],legs[0]['Arrived to Base Time']);
+    let included=false;
+
+    legs.forEach((r,idx)=>{
+      const vehId=String(r['Assigned tractor']||'').trim();
+      const mm=getVehicleMovementMetrics(vehId,dispDT,baseDT,toNum(r['Total distance']),distMode);
+      if(scope==='only_mov'&&!mm.matched)return;
+      included=true;if(mm.matched)matchedSet.add(vehId.toUpperCase());
+
+      const dpDT=combineDateTime(r['Completed Unloading Date'],r['Completed Unloading Time']);
+      const completeMs=(dispDT&&baseDT)?(baseDT-dispDT):0;
+      const legStart=idx===0?dispDT:combineDateTime(legs[idx-1]['Completed Unloading Date'],legs[idx-1]['Completed Unloading Time']);
+      const legEnd=(idx===legs.length-1)?baseDT:dpDT;
+      const tripMs=(legStart&&legEnd&&legEnd>legStart)?(legEnd-legStart):0;
+
+      let restMs=Math.round(tripMs*0.65);
+      if(mm.matched&&legStart&&legEnd&&mm.events.length){
+        const sec=mm.events.filter(ev=>(ev.type==='Stop'||ev.type==='Idle')&&ev.endDT>=legStart&&ev.startDT<=legEnd).reduce((a,c)=>a+c.durSec,0);
+        if(sec>0)restMs=Math.min(tripMs,sec*1000);
+      }
+
+      generatedRows.push({
+        _matched:mm.matched,_partial:mm.partial,
+        'Import Status':'','Import Code':'','Import Message':'',
+        'Company':company,'Serial No.':(cleanTextId(r['_serial'])?(serial++,cleanTextId(r['_serial'])):String(serial++)),'Nominated Person ID':'DH-001',
+        'Vehicle ID':vehId,'Vehicle Type':String(r['Assigned trailer']||'').trim(),
+        'Project Branch':String(r['Cargo Control Center']||'').trim(),
+        'Driver Name1':String(r['Driver Name 1']||'').trim(),'Driver 1 Badge No.':cleanTextId(r['Driver 1 Badge No.']),
+        'Driver Name2':String(r['Driver Name 2']||'').trim(),'Driver 2 Badge No.':cleanTextId(r['Driver 2 Badge No.']),
+        'Priority':String(r['Priority Descrption']||'').trim(),
+        'Shipment No.':cleanTextId(ship),'Total waybills':cleanTextId(r['Total waybills']),
+        'Dispatch Location':String(r['Cargo Control Center']||'').trim(),
+        'Dispatch Date':formatMMDDYY(created),
+        'Dispatch Time':dispTimeRaw?formatTime12(dispTimeRaw,true):'',
+        'Loading Point':String(pick(r,LOAD_PT_COLS)||'').trim().slice(0,25),
+        'LP Arrival Date':formatMMDDYY(r['Completed Loading Date']),'LP Arrival Time':formatTime12(r['Completed Loading Time'],false),
+        'Delivery Point':String(pick(r,DELIV_PT_COLS)||'').trim(),
+        'DP Arrival Date':formatMMDDYY(r['Completed Unloading Date']),'DP Arrival Time':formatTime12(r['Completed Unloading Time'],false),
+        'Base Arrival Date':formatMMDDYY(r['Arrived to Base Date']),'Base Arrival time':formatTime12(r['Arrived to Base Time'],false),
+        'CompleteTrip Distance':mm.dist,
+        'Trip Duration':formatHoursMins(tripMs),'Rest duration':formatHoursMins(restMs),'Complete Trip Duration':formatCompleteDuration(completeMs),
+        'Comment':'Trip was done as planned and vehicle back to base safely.','Supervisor/ Coordiator Acknowledge':'DH-DIV01'
+      });
+    });
+    if(included)shipCount++;
+  });
+  renderTable(shipCount,matchedSet.size);
+}
+
+function renderTable(shipCount,matchedCount){
+  const tbody=$('jm_tableBody'),bar=$('jm_statsBar'),dl=$('jm_downloadBtn');
+  if(!generatedRows.length){
+    tbody.innerHTML='<tr><td colspan="33" style="text-align:center;padding:40px;color:#64748b">No matching rows found for selected filters.</td></tr>';
+    bar.style.display='none';dl.disabled=true;return;
+  }
+  bar.style.display='flex';
+  $('jm_rowCountBadge').textContent=`Rows: ${generatedRows.length}`;
+  $('jm_shipCountBadge').textContent=`Shipments: ${shipCount}`;
+  $('jm_movMatchBadge').textContent=`Movement Matched: ${matchedCount}`;
+  dl.disabled=false;
+
+  const editable=new Set(['CompleteTrip Distance','Trip Duration','Rest duration','Complete Trip Duration']);
+  tbody.innerHTML='';
+  generatedRows.forEach((row,ri)=>{
+    const tr=document.createElement('tr');
+    if(row._matched)tr.className='mov-row';
+    if(row._partial){tr.classList.add('partial-row');tr.title='Movement data poori trip cover nahi karta - distance check karo';}
+    SRC_HEADERS.forEach(col=>{
+      const td=document.createElement('td');
+      if(editable.has(col)){
+        const inp=document.createElement('input');
+        inp.type=col==='CompleteTrip Distance'?'number':'text';inp.value=row[col];
+        inp.addEventListener('change',e=>{generatedRows[ri][col]=col==='CompleteTrip Distance'?Number(e.target.value):e.target.value;});
+        td.appendChild(inp);
+      }else td.textContent=row[col];
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function downloadExcel(){
+  if(!generatedRows.length)return;
+  const textFields=new Set(['Serial No.','Driver 1 Badge No.','Driver 2 Badge No.','Shipment No.','Total waybills']);
+  const out=generatedRows.map(r=>{const c={};SRC_HEADERS.forEach(h=>{c[h]=textFields.has(h)?String(r[h]??''):r[h];});return c;});
+  const ws=XLSX.utils.json_to_sheet(out,{header:SRC_HEADERS}),wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'data');
+  XLSX.writeFile(wb,`Source File ${$('jm_baseDateSelect').value||'Export'}.xlsx`);
+}
+
+['jm_baseDateSelect','jm_distModeSelect','jm_filterScopeSelect','jm_cccInput','jm_startSerial','jm_companyCode'].forEach(id=>$(id).addEventListener('change',processData));
+$('jm_statusSelect').addEventListener('change',()=>{populateBaseDates();processData();});
+$('jm_downloadBtn').addEventListener('click',downloadExcel);
+})();
+</script>
+</body>
+</html>
