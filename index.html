@@ -865,6 +865,7 @@ try{if(sessionStorage.getItem('ak_3in1_auth_ok')==='1'){unlock(true);arm()}}catc
  <input type="number" id="satLongGapSlots" class="ctrl-input" style="width:100%;" value="3" min="2" max="24" />
  </div>
  </div>
+ <label style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700;margin-top:10px;cursor:pointer;"><input type="checkbox" id="satHourlyGsm" checked /> Hourly (UPDATED GSM) units: slot mein time ki jagah "GSM" likho (2-Hr / Not Update ka time waise hi rahega)</label>
 
  <div class="drop-zone-sat" id="satDropZone" onclick="document.getElementById('satFileInput').click()">
  <h3 style="justify-content:center;color:#166534;font-size:16px;">Drop "notification_Multi_Sensors_Enhanced_xxxx.xlsx" here</h3>
@@ -1769,6 +1770,7 @@ try{if(sessionStorage.getItem('ak_3in1_auth_ok')==='1'){unlock(true);arm()}}catc
  }
 
  const counts = { [ST_HOURLY]: 0, [ST_2HR]: 0, [ST_STOP]: 0 };
+ const hourlyGsm = !!(document.getElementById('satHourlyGsm') && document.getElementById('satHourlyGsm').checked);
  const noData = [], longGaps = [];
  const excelDateSerial = Date.UTC(startDate.getFullYear(), startDate.getMonth(), startDate.getDate()) / 86400000 + 25569;
 
@@ -1803,7 +1805,7 @@ try{if(sessionStorage.getItem('ak_3in1_auth_ok')==='1'){unlock(true);arm()}}catc
  const cell = rowObj.getCell(7 + s);
  if (firstBySlot.has(s)) {
  const dtVal = firstBySlot.get(s);
- cell.value = (dtVal.getHours() * 3600 + dtVal.getMinutes() * 60 + dtVal.getSeconds()) / 86400;
+ cell.value = (hourlyGsm && status === ST_HOURLY) ? 'GSM' : (dtVal.getHours() * 3600 + dtVal.getMinutes() * 60 + dtVal.getSeconds()) / 86400;
  }
  cell.numFmt = 'h:mm:ss';
  if (status === ST_STOP && s > lastSlot) cell.fill = fillRed;
@@ -2289,7 +2291,7 @@ window.resetSatFleet=function(){if(!confirm('Reset to built-in fleet list?'))ret
 /* ---- ZIP of all 5 group files ---- */
 function crc(u){var t=crc.t||(crc.t=Array.from({length:256},function(_,n){for(var k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0})),r=-1;for(var i=0;i<u.length;i++)r=t[(r^u[i])&255]^(r>>>8);return(r^-1)>>>0}
 function zip(fs){var en=new TextEncoder(),p=[],cd=[],off=0;fs.forEach(function(f){var n=en.encode(f.name),c=crc(f.data),s=f.data.length,h=new DataView(new ArrayBuffer(30)),d=new DataView(new ArrayBuffer(46));h.setUint32(0,0x04034b50,1);h.setUint16(4,20,1);h.setUint16(6,0x800,1);h.setUint32(14,c,1);h.setUint32(18,s,1);h.setUint32(22,s,1);h.setUint16(26,n.length,1);p.push(new Uint8Array(h.buffer),n,f.data);d.setUint32(0,0x02014b50,1);d.setUint16(4,20,1);d.setUint16(6,20,1);d.setUint16(8,0x800,1);d.setUint32(16,c,1);d.setUint32(20,s,1);d.setUint32(24,s,1);d.setUint16(28,n.length,1);d.setUint32(42,off,1);cd.push(new Uint8Array(d.buffer),n);off+=30+n.length+s});var sz=cd.reduce(function(a,x){return a+x.length},0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,1);e.setUint16(8,fs.length,1);e.setUint16(10,fs.length,1);e.setUint32(12,sz,1);e.setUint32(16,off,1);return new Blob(p.concat(cd,[new Uint8Array(e.buffer)]),{type:'application/zip'})}
-window.downloadG5All5=function(){if(!g5MasterRows.length)return toast('Upload Master Last Update file first.');var fs=G5_KEYS.map(function(k){var x=buildG5AOA(k),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(x.aoa),x.sheetName.slice(0,31));return{name:G5_CONFIG[k].fileName,data:new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'}))}});dl(zip(fs),'Al-Khaldi_5_Groups_'+(g5RefDateStr||todayStr())+'.zip')};
+window.downloadG5All5=async function(){if(!g5MasterRows.length)return toast('Upload Master Last Update file first.');var fs=[];for(var i=0;i<G5_KEYS.length;i++){var k=G5_KEYS[i],d;if(window.ExcelJS){d=new Uint8Array(await akG5Buf([k]))}else{var x=buildG5AOA(k),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(x.aoa),x.sheetName.slice(0,31));d=new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'}))}fs.push({name:G5_CONFIG[k].fileName,data:d})}dl(zip(fs),'Al-Khaldi_5_Groups_'+(g5RefDateStr||todayStr())+'.zip')};
 /* ---- backup / restore ---- */
 var BK=['alkhaldi_fleet_5groups_v2',SK,'ak_theme_v2','ak_sat_fleet_v1','ak_avatar_v1','ak_logo_v1'];
 window.akBackup=function(){var o={_app:'AK3in1',_at:new Date().toISOString()};BK.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)o[k]=v});o.ak_master_v1=JSON.stringify(m1Master);dl(new Blob([JSON.stringify(o)],{type:'application/json'}),'AlKhaldi_Backup_'+todayStr()+'.json')};
@@ -2622,5 +2624,306 @@ $('jm_statusSelect').addEventListener('change',()=>{populateBaseDates();processD
 $('jm_downloadBtn').addEventListener('click',downloadExcel);
 })();
 </script>
+<script>
+/* 5-Group Excel: blue header (white bold text) + borders on all cells */
+window.akG5Buf=async function(keys){
+ var wb=new ExcelJS.Workbook(),thin={style:'thin',color:{argb:'FF000000'}},bd={top:thin,left:thin,bottom:thin,right:thin};
+ keys.forEach(function(k){
+  var x=buildG5AOA(k),ws=wb.addWorksheet(x.sheetName.slice(0,31)),nc=x.aoa[0].length,w=[];
+  x.aoa.forEach(function(r){ws.addRow(r)});
+  x.aoa.forEach(function(r,ri){for(var c=0;c<nc;c++){var cell=ws.getCell(ri+1,c+1),len=String(r[c]==null?'':r[c]).length;w[c]=Math.max(w[c]||10,Math.min(len+3,45));
+   cell.border=bd;cell.alignment={vertical:'middle'};
+   if(ri===0){cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1A237E'}};cell.font={name:'Calibri',size:11,bold:true,color:{argb:'FFFFFFFF'}}}}});
+  w.forEach(function(v,i){ws.getColumn(i+1).width=v});
+ });
+ return wb.xlsx.writeBuffer()};
+(function(){
+ function save(buf,name){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1500)}
+ var oS=window.downloadG5Single,oC=window.downloadG5Combined;
+ window.downloadG5Single=async function(k){if(!window.ExcelJS)return oS(k);if(!g5MasterRows.length)return toast('Upload Master Last Update file first.');save(await akG5Buf([k]),G5_CONFIG[k].fileName)};
+ window.downloadG5Combined=async function(){if(!window.ExcelJS)return oC();if(!g5MasterRows.length)return toast('Upload Master Last Update file first.');save(await akG5Buf(G5_KEYS),'Al-Khaldi_All_5_Groups_'+(g5RefDateStr||todayStr())+'.xlsx')};
+})();
+</script>
+<!-- ===== AK HYBRID MULTILINGUAL CHATBOT (offline search + Gemini) ===== -->
+<style>
+#akcFab{position:fixed;bottom:18px;right:18px;z-index:85;width:54px;height:54px;border-radius:50%;background:var(--accent-grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .15s}
+#akcFab:hover{transform:scale(1.07)}
+#toastBox{right:84px!important}
+#akcPanel{position:fixed;right:18px;bottom:84px;z-index:86;width:min(390px,calc(100vw - 24px));height:min(580px,calc(100vh - 110px));display:none;flex-direction:column;background:var(--card-bg);color:var(--text-main);border:1px solid var(--border);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.4);overflow:hidden;font-family:var(--font-family)}
+#akcPanel.open{display:flex}
+.akc-head{display:flex;align-items:center;gap:6px;padding:10px 12px;background:var(--accent-grad);color:#fff;font-size:14px}
+.akc-head button{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:8px;padding:4px 8px;cursor:pointer;font-size:13px}
+.akc-sp{flex:1}
+.akc-cfg{display:none;flex-direction:column;gap:6px;padding:10px 12px;border-bottom:1px solid var(--border);font-size:11.5px;color:var(--text-muted)}
+.akc-cfg.open{display:flex}
+.akc-cfg input{padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text-main);font-size:12px}
+.akc-cfg button{align-self:flex-start;border:0;border-radius:8px;padding:6px 12px;background:var(--accent-grad);color:#fff;font-weight:700;cursor:pointer}
+.akc-msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.akc-m{max-width:88%;padding:8px 11px;border-radius:12px;font-size:13px;line-height:1.55;word-break:break-word}
+.akc-bot{background:rgba(148,163,184,.22);align-self:flex-start;border-bottom-left-radius:3px}
+.akc-user{background:var(--accent-grad);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
+.akc-m small{display:block;font-size:11.5px;opacity:.9}
+.akc-chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
+.akc-chips button{border:1px solid var(--border);background:transparent;color:var(--text-main);border-radius:999px;padding:4px 10px;font-size:11.5px;cursor:pointer}
+.akc-in{display:flex;gap:6px;padding:10px;border-top:1px solid var(--border);align-items:center}
+.akc-in input{flex:1;min-width:0;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:transparent;color:var(--text-main);font-size:13px}
+.akc-in select{max-width:78px;font-size:11px;padding:6px 2px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text-main)}
+.akc-in select option{color:#0f172a}
+.akc-in button{border:0;border-radius:50%;width:34px;height:34px;background:var(--accent-grad);color:#fff;cursor:pointer;font-size:14px;flex:none}
+#akcMic.on{background:#dc2626;animation:akcp 1s infinite}
+@keyframes akcp{50%{box-shadow:0 0 0 7px rgba(220,38,38,.25)}}
+@media(max-width:520px){#akcPanel{right:12px;bottom:80px}}
+</style>
+
+<div id="akcFab" title="Assistant (Alt+C)"><i class="fa-solid fa-comments"></i></div>
+<div id="akcPanel" aria-hidden="true">
+ <div class="akc-head"><b>🤖 Ops Assistant</b><span class="akc-sp"></span>
+  <button id="akcTts" title="Voice reply">🔊</button><button id="akcCfg" title="Gemini API">⚙️</button><button id="akcClr" title="Clear">🗑️</button><button id="akcX" title="Close">✕</button></div>
+ <div class="akc-cfg" id="akcCfgBox">
+  <b>Gemini API (optional)</b>
+  <input type="password" id="akcKey" placeholder="Gemini API key" autocomplete="off">
+  <input type="text" id="akcModel" placeholder="Model (default: gemini-2.5-flash)">
+  <button id="akcSave">Save</button>
+  <span>Key sirf is browser ke localStorage mein rehti hai. Gemini tabhi use hota hai jab offline command/search se jawab na mile — tab sirf data summary + matched rows bheje jaate hain.</span>
+ </div>
+ <div class="akc-msgs" id="akcMsgs"></div>
+ <div class="akc-chips" id="akcChips"></div>
+ <div class="akc-in">
+  <select id="akcVl" title="Voice language"><option value="en-IN">EN / Hinglish</option><option value="hi-IN">हिन्दी</option><option value="ar-SA">العربية</option></select>
+  <button id="akcMic" title="Voice command">🎤</button>
+  <input id="akcInp" dir="auto" autocomplete="off">
+  <button id="akcSend" title="Send">➤</button>
+ </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var lang='hl',CH=[],ttsOn=localStorage.getItem('ak_chat_tts')!=='0',greeted=false,lastHits='';
+var IX={en:0,hl:1,hi:2,ar:3},LN={en:'English',hl:'Hinglish (Hindi in Roman script)',hi:'Hindi (Devanagari)',ar:'Arabic'};
+var S={
+hi:["Hi! I am your Ops Assistant. Try: “dark mode”, “open satellite module”, “show not updated”, “export notification”, or search a door/plate number. Mic 🎤 works too.","Assalamu Alaikum! Main aapka Ops Assistant hoon. Try karo: “dark mode”, “satellite module kholo”, “not updated dikhao”, “am here to help!","नमस्ते! मैं आपका ऑप्स असिस्टेंट हूँ। कोशिश करें: “डार्क मोड”, “सैटेलाइट मॉड्यूल खोलो”, “नॉट अपडेटेड दिखाओ”, “नोटिफिकेशन एक्सपोर्ट करो”, या कोई डोर/प्लेट नंबर खोजें। 🎤 भी चलता है।","مرحباً! أنا مساعد العمليات. جرّب: «الوضع الداكن»، «افتح وحدة القمر الصناعي»، «أظهر غير المحدّث»، «صدّر الإشعارات»، أو ابحث برقم الباب/اللوحة. الميكروفون 🎤 متاح أيضاً."],
+ok:["Done ✅","Ho gaya ✅","हो गया ✅","تم ✅"],
+mod:["Opened: {0}","Khol diya: {0}","खोला गया: {0}","تم فتح: {0}"],
+theme:["Theme changed: {0}","Theme badal di: {0}","थीम बदली: {0}","تم تغيير المظهر: {0}"],
+flt:["Filter applied: {0}","Filter laga diya: {0}","फ़िल्टर लगाया: {0}","تم تطبيق الفلتر: {0}"],
+exp:["Exporting: {0}…","Export ho raha hai: {0}…","एक्सपोर्ट हो रहा है: {0}…","جارٍ التصدير: {0}…"],
+nodata:["No data loaded yet for {0}. Please upload the file first.","{0} ka data abhi load nahi hai. Pehle file upload karo.","{0} के लिए अभी डेटा लोड नहीं है। पहले फ़ाइल अपलोड करें।","لا توجد بيانات محمّلة لـ {0}. ارفع الملف أولاً."],
+found:["Found {0} result(s) for “{1}”:","“{1}” ke {0} result mile:","“{1}” के लिए {0} नतीजे मिले:","تم العثور على {0} نتيجة لـ «{1}»:"],
+none:["Nothing found offline for “{0}”.","“{0}” offline data mein nahi mila.","“{0}” के लिए ऑफ़लाइन डेटा में कुछ नहीं मिला।","لم يتم العثور على «{0}» في البيانات."],
+unk:["I did not understand that. Try “dark mode” or “export fuel calling”, or add a Gemini API key in ⚙️.","Samajh nahi aaya. “dark mode” ya “fuel calling export karo” jaisa command do, ya ⚙️ mein Gemini API key daalo.","मैं समझ नहीं पाया। “डार्क मोड” या “फ्यूल कॉलिंग एक्सपोर्ट” जैसा कमांड दें, या ⚙️ में Gemini API key जोड़ें।","لم أفهم. جرّب «الوضع الداكن» أو «صدّر الوقود»، أو أضف مفتاح Gemini من ⚙️."],
+listen:["Listening…","Sun raha hoon…","सुन रहा हूँ…","أستمع…"],
+nomic:["Voice input is not supported in this browser (use Chrome/Edge).","Is browser mein voice support nahi hai (Chrome/Edge use karo).","इस ब्राउज़र में वॉइस सपोर्ट नहीं है (Chrome/Edge इस्तेमाल करें)।","الإدخال الصوتي غير مدعوم في هذا المتصفح (استخدم Chrome/Edge)."],
+think:["Thinking…","Soch raha hoon…","सोच रहा हूँ…","أفكّر…"],
+gerr:["Gemini error: ","Gemini error: ","Gemini त्रुटि: ","خطأ Gemini: "],
+sum:["Master: {0} vehicles • Notifications: {1} • Fuel bills: {2} ({3} L)","Master: {0} vehicles • Notification: {1} • Fuel bills: {2} ({3} L)","मास्टर: {0} वाहन • नोटिफिकेशन: {1} • फ्यूल बिल: {2} ({3} लीटर)","الرئيسي: {0} مركبة • الإشعارات: {1} • فواتير الوقود: {2} ({3} لتر)"],
+g5l:["{0}: {1} total • {2} updated • {3} not updated","{0}: {1} total • {2} updated • {3} not updated","{0}: कुल {1} • {2} अपडेटेड • {3} नॉट अपडेटेड","{0}: الإجمالي {1} • محدّث {2} • غير محدّث {3}"],
+nog5:["5-Group data not loaded yet.","5-Group data abhi load nahi hai.","5-ग्रुप डेटा अभी लोड नहीं है।","بيانات المجموعات الخمس غير محمّلة بعد."],
+clr:["Filters cleared","Filters hata diye","फ़िल्टर हटा दिए","تمت إزالة الفلاتر"],
+ph:["Type or tap 🎤…","Likho ya 🎤 dabao…","लिखें या 🎤 दबाएँ…","اكتب أو اضغط 🎤…"]};
+var CHIPS={en:['Dark mode','Show not updated','Export current','Summary'],hl:['Dark mode','Not updated dikhao','Export karo','Summary'],hi:['डार्क मोड','नॉट अपडेटेड दिखाओ','एक्सपोर्ट करो','सारांश'],ar:['الوضع الداكن','أظهر غير المحدث','تصدير','ملخص']};
+function L(k,a){var s=S[k][IX[lang]];(a||[]).forEach(function(v,i){s=s.split('{'+i+'}').join(v)});return s}
+function h(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+/* ---- normalisation (Latin / Devanagari / Arabic) ---- */
+function nz(s){return String(s||'').normalize('NFD').toLowerCase().replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[०-९]/g,function(d){return d.charCodeAt(0)-2406}).replace(/[\u064B-\u065F\u0640\u093C]/g,'').replace(/\u0901/g,'\u0902').replace(/ة/g,'ه').replace(/ى/g,'ي')}
+function nk(s){return String(s==null?'':s).normalize('NFC').toUpperCase().replace(/[^\p{L}\p{N}]/gu,'')}
+function R(s){return new RegExp(nz(s))}
+function detect(t){if(/[\u0600-\u06FF]/.test(t))return'ar';if(/[\u0900-\u097F]/.test(t))return'hi';
+ if(/\b(kya|kaun|kitne|kitni|hai|hain|nahi|nahin|kar|karo|kardo|karna|kholo|khol|dikhao|dikha|batao|bata|mujhe|mera|meri|mere|aap|gaadi|gadi|wala|wali|mein|abhi|sab|saari|dhundo|dhoondo|chalu|band|badlo|badal|nikalo|nikal|kahan|raat|haan|bhai)\b/i.test(t))return'hl';return'en'}
+/* ---- keyword table ---- */
+var K={
+help:R('\\bhelp\\b|madad|मदद|مساعده|what can you'),
+hi:R('^(hi|hello|hey|namaste|namaskar|salam|नमस्ते|नमस्कार|مرحبا|السلام|سلام)'),
+sum:R('summary|overview|status|how many|\\bcount\\b|\\btotal\\b|kitne|kitni|कितन|सारांश|कुल|ملخص|(^|\\s)كم(\\s|$)|عدد|اجمالي'),
+exp:R('export|download|save as|nikal|निकाल|डाउनलोड|एक्सपोर्ट|सेव|تصدير|صدر|نزل|تحميل|حمل'),
+comb:R('combined|5.?in.?1|ek file|एक फाइल|ملف واحد'),
+all5:R('all ?5|all files|all five|सभी ?5|सारी|كل الملفات'),
+dark:R('\\bdark|डार्क|अंधेर|andhera|داكن|ليلي|مظلم|ظلام'),
+light:R('\\blight\\b|लाइट|उजाल|ujala|فاتح|نهاري|مضيء|सफेद'),
+classic:R('classic|क्लासिक|كلاسيك'),
+themeW:R('theme|\\bmode\\b|थीम|मोड|रंग|\\brang\\b|colou?r|مظهر|ثيم|وضع|لون'),
+settings:R('setting|सेटिंग|اعدادات|اعداد'),
+preset:R('midnight|ocean|emerald|royal|sunset|rose|slate|carbon'),
+big:R('bigger|larger|zoom in|increase|\\bbada\\b|बड़|बढ़|बढ|اكبر|كبر|زياده'),
+small:R('smaller|zoom out|decrease|\\bchota\\b|छोट|घटा|اصغر|صغر|قلل'),
+fontW:R('font|\\btext\\b|\\bsize\\b|फॉन्ट|अक्षर|साइज|خط|حجم'),
+dense:R('compact|कॉम्पैक्ट|مضغوط'),comfy:R('comfortable|आरामदायक|مريح'),
+clear:R('\\bclear|\\breset|hata|हटा|साफ|saaf|مسح|ازال|الغ'),
+filterW:R('filter|फिल्टर|فلتر|تصفي'),
+searchW:R('search|find|\\blook|dhund|dhoond|khoj|खोज|ढूंढ|ابحث|بحث|\\bwhere\\b|kahan|कहां|कहाँ|اين|\\bwho\\b|kaun|कौन'),
+openW:R('open|\\bgo\\b|show|switch|take me|kholo|khol|dikhao|dikha|jao|chalo|खोल|दिखा|जाओ|चलो|افتح|اذهب|اعرض|اظهر|وريني'),
+tJ:R('jmp|source file|\\berp\\b|जेएमपी|سورس|مصدر'),
+tG:R('5.?group|group|ग्रुप|مجموع|sabic|सबिक|سابك|\\bspp\\b|small.?car|स्मॉल|fuel.?water|फ्यूल ?वाटर|last.?update|लास्ट ?अपडेट|اخر تحديث'),
+tS:R('satellite|signal|\\bgsm\\b|सैटेलाइट|सिग्नल|قمر|اشار|ساتل'),
+tN:R('notif|नोटिफ|اشعار|اخطار'),
+tM:R('master|मास्टर|ماستر|رئيسي'),
+tF:R('fuel|diesel|calling|\\bbills?\\b|फ्यूल|डीजल|ديزل|وقود|فاتور'),
+fNot:R('not.?updat|non.?updat|update nahi|अपडेट नहीं|नॉट अपडेट|غير محدث|لم يتم|لم تحدث'),
+fUpd:R('updated|अपडेटेड|محدث'),
+fAll:R('\\ball\\b|सभी|सब |الكل|كل'),
+fuelway:R('fuelway|فيول ?واي'),petro:R('petro|بترو'),allSt:R('all stations|सभी स्टेशन|كل المحطات'),
+satD:R('\\bday\\b|\\bdin\\b|दिन|نهار|يوم'),satN:R('night|raat|रात|नाइट|ليل'),sat24:R('24 ?(h|hr|hour)|24 ?घंट|24 ?ساع|full day|كامل اليوم'),
+thr:R('(?:threshold|limit|seema|सीमा|عتبه)\\D{0,14}(\\d+(?:\\.\\d+)?)'),
+mn:R('(?:module|mod|मॉड्यूल|मोड्यूल|وحده|ماجول)\\s*([1-4])')};
+var GK=[['Fuel_Water',R('fuel.?water|फ्यूल ?वाटर|فيول ?ووتر')],['SABIC',R('sabic|सबिक|سابك')],['Satellite',R('(satellite|sat\\b|सैटेलाइट|ساتل|قمر).{0,12}(truck|ट्रक|شاحن)')],['Small_Car',R('small.?car|स्मॉल ?कार|سياره صغيره|سيارات صغيره')],['SPP',R('\\bspp\\b|एसपीपी')]];
+var PN={};'Midnight Ocean Emerald Royal Sunset Rose Slate Carbon'.split(' ').forEach(function(n){PN[n.toLowerCase()]=n});
+var STOP={};('search find show please where who what which the for of in is are me my a an to and dhundo dhoondo batao bata dikhao dikha kaun kahan kya hai hain ka ki ke mein se ko wala wali vehicle truck trucks door plate number no info details data khoj खोजो खोज ढूंढो ढूंढ बताओ दिखाओ का की के में है क्या कौन कहां नंबर गाड़ी ابحث بحث عن في ما هو اين من رقم شاحنه مركبه معلومات').split(' ').forEach(function(w){STOP[nz(w)]=1});
+function toks(t){return t.split(/[^\p{L}\p{N}\p{M}_-]+/u).filter(function(w){return w&&!STOP[w]&&(/\d/.test(w)||w.length>2||(/[^\x00-\x7f]/.test(w)&&w.length>1))})}
+function tgt(t){return K.tJ.test(t)?'j':K.tG.test(t)?'g':K.tS.test(t)?'s':K.tN.test(t)?'n':K.tM.test(t)?'m':K.tF.test(t)?'f':null}
+function vis(i){var e=$(i);return!!(e&&e.offsetParent!==null)}
+function curMod(){var m=document.querySelector('.module-view.active');return m?m.id:'mod1'}
+function dflt(c){return c==='mod2'?'sat':c==='mod3'?'g5one':c==='mod4'?'jmp':vis('m1FuelTab')?'fuel':vis('m1MasterTab')?'master':'notif'}
+/* ---- command parser -> action list (null = not a command) ---- */
+function parse(raw){
+ var t=nz(raw),A=[],cur=curMod(),w=t.split(/\s+/).length,T=function(k){return K[k].test(t)},tg=tgt(t);
+ if(T('help')||(T('hi')&&w<4))return[{t:'help'}];
+ if(T('comb')||T('all5'))tg='g';
+ if(T('exp')&&!T('filterW')){var v=tg==='j'?'jmp':tg==='g'?(T('comb')?'g5combined':T('all5')?'g5all':'g5one'):tg==='s'?'sat':tg==='n'?'notif':tg==='f'?'fuel':tg==='m'?'master':dflt(cur);return[{t:'export',v:v}]}
+ if(T('clear')&&T('filterW'))return[{t:'clear'}];
+ var pm=t.match(K.preset);
+ if(pm&&(T('themeW')||w<4))A.push({t:'preset',v:pm[0]});
+ else if(T('dark')&&(T('themeW')||w<5))A.push({t:'theme',v:'dark'});
+ else if(T('light')&&(T('themeW')||w<5))A.push({t:'theme',v:'light'});
+ else if(T('classic'))A.push({t:'theme',v:'classic'});
+ else if(T('settings')&&T('themeW'))A.push({t:'tmodal'});
+ else if(T('fontW')&&T('big'))A.push({t:'font',v:1});
+ else if(T('fontW')&&T('small'))A.push({t:'font',v:-1});
+ else if(T('dense'))A.push({t:'dense',v:1});
+ else if(T('comfy'))A.push({t:'dense',v:0});
+ if(A.length)return A;
+ var gk=null;GK.forEach(function(g){if(!gk&&g[1].test(t))gk=g[0]});
+ if(gk)A.push({t:'g5grp',v:gk});
+ var inG=tg==='g'||cur==='mod3'||gk;
+ if(T('fNot'))A.push({t:'g5flt',v:'NOT_UPDATED'});
+ else if(T('fUpd')&&(inG||T('filterW')))A.push({t:'g5flt',v:'UPDATED'});
+ else if(T('fAll')&&inG&&(T('filterW')||T('openW')))A.push({t:'g5flt',v:'ALL'});
+ var st=T('fuelway')?'FUELWAY':T('petro')?'PETRO APP':T('allSt')?'ALL':null;if(st)A.push({t:'station',v:st});
+ if((tg==='s'||cur==='mod2')&&!gk){var sm=T('sat24')?'24HR':T('satN')?'NIGHT':T('satD')?'DAY':null;if(sm)A.push({t:'sat',v:sm})}
+ var th=t.match(K.thr);if(th)A.push({t:'thr',v:th[1]});
+ if(!A.length&&T('filterW')){var vv=toks(t).filter(function(x){return!K.filterW.test(x)&&!K.openW.test(x)&&!tgt(x)});if(vv.length)A.push({t:'tfilter',v:vv.join(' ')})}
+ var mn=t.match(K.mn),navOK=!A.some(function(a){return/g5grp|g5flt|station|sat|tfilter/.test(a.t)});
+ if(navOK&&!T('searchW')){
+  if(mn)A.push({t:'mod',v:'mod'+mn[1]});
+  else if(tg&&(T('openW')||w<4))A.push(tg==='j'?{t:'mod',v:'mod4'}:tg==='s'?{t:'mod',v:'mod2'}:tg==='g'?{t:'mod',v:'mod3'}:{t:'m1tab',v:tg==='n'?'notif':tg==='f'?'fuel':'master'})}
+ if(T('sum'))A.push({t:'sum'});
+ if(A.length)return A;
+ var tk=toks(t),dg=tk.some(function(x){return/\d/.test(x)});
+ if(tk.length&&(T('searchW')||dg||tk.length<4))return[{t:'search',v:tk.join(' '),soft:!(T('searchW')||dg)}];
+ return null}
+/* ---- offline data search ---- */
+function find(tk){
+ var q=tk.map(nk).filter(Boolean);if(!q.length)return null;
+ var o=[],tot=0,ok=function(s){s=nk(s);return q.every(function(x){return s.indexOf(x)>-1})};
+ function sec(n,rows,tx,fm){var r=rows.filter(function(x){return ok(tx(x))});if(r.length){tot+=r.length;o.push({n:n,c:r.length,l:r.slice(0,4).map(fm)})}}
+ var j=function(a){return a.filter(Boolean).join(' • ')};
+ sec('Master',m1Master,function(r){return[r.door,r.plate,r.id,r.name,r.project,r.contact].join(' ')},function(r){return j([r.door,r.plate,r.name,r.project,r.contact])});
+ sec('Notification',m1NotifRows,function(r){return[r.door,r.plate,r.driverName,r.project,r.eventName,r.location].join(' ')},function(r){return j([r.door,r.plate,r.driverName,r.eventName,r.notifTimeDate,r.location])});
+ sec('Fuel Calling',m1FuelRows,function(r){return[r.door,r.plate,r.driverEmp,r.project,r.stationName].join(' ')},function(r){return j([r.door,r.plate,r.driverEmp,r.stationName,r.rawLiters+' L',r.shift])});
+ G5_KEYS.forEach(function(k){var rp=g5Reports[k];if(rp)sec(G5_CONFIG[k].label,rp.rows,function(r){return[r.unit,r.remark,r.reason].join(' ')},function(r){return j([r.unit,r.lastUpdate,r.isUpdated?'UPDATED':'NOT UPDATED',r.reason])})});
+ sec('Source File',[].slice.call(document.querySelectorAll('#jm_tableBody tr')),function(r){return r.textContent},function(r){return r.textContent.replace(/\s+/g,' ').trim().slice(0,160)});
+ return{tot:tot,o:o}}
+function sumLines(){
+ var lt=m1FuelRows.reduce(function(a,r){return a+(parseFloat(r.rawLiters)||0)},0).toFixed(0),o=[L('sum',[m1Master.length,m1NotifRows.length,m1FuelRows.length,lt])];
+ if(Object.keys(g5Reports).length)G5_KEYS.forEach(function(k){var r=g5Reports[k];if(r)o.push(L('g5l',[G5_CONFIG[k].label,r.stats.total,r.stats.updated,r.stats.notUpdated]))});else o.push(L('nog5'));
+ return o}
+/* ---- executor ---- */
+var EXN={notif:'Notification',fuel:'Fuel Calling',master:'Master',sat:'Satellite Report',g5one:'5-Group (current)',g5all:'All 5 Files',g5combined:'5-in-1 Excel',jmp:'Source File'};
+function fire(id,ev){var e=$(id);if(e)e.dispatchEvent(new Event(ev,{bubbles:true}))}
+function run(a){
+ var v=a.v;
+ try{switch(a.t){
+ case'help':return{m:h(L('hi'))};
+ case'theme':if(!/^(dark|light|classic)$/.test(v))break;$('thMode').value=v;fire('thMode','change');return{m:h(L('theme',[v]))};
+ case'preset':var pn=PN[String(v).toLowerCase()];if(!pn)break;akPreset(pn);return{m:h(L('theme',[pn]))};
+ case'font':var sc=$('thScale'),n=Math.max(.85,Math.min(1.3,(+sc.value||1)+(v>0?.1:-.1)));sc.value=n.toFixed(2);fire('thScale','input');return{m:h(L('theme',['font ×'+n.toFixed(2)]))};
+ case'dense':$('thDense').value=v?1:0;fire('thDense','change');return{m:h(L('theme',[v?'compact':'comfortable']))};
+ case'tmodal':openThemeModal();return{m:h(L('ok'))};
+ case'mod':if(!MODULE_INFO[v])break;switchModule(v);return{m:h(L('mod',[MODULE_INFO[v].title]))};
+ case'm1tab':var tb={notif:'m1NotifTab',fuel:'m1FuelTab',master:'m1MasterTab'}[v];if(!tb)break;switchModule('mod1');switchM1Tab(tb);return{m:h(L('mod',[EXN[v]]))};
+ case'g5grp':if(G5_KEYS.indexOf(v)<0)break;switchModule('mod3');g5ActiveKey=v;renderG5Kpis();renderG5Tabs();renderG5Table();return{m:h(L('mod',[G5_CONFIG[v].label]))};
+ case'g5flt':if(!/^(ALL|NOT_UPDATED|UPDATED)$/.test(v))break;switchModule('mod3');setG5Filter(v);return{m:h(L('flt',[v.replace('_',' ')]))};
+ case'station':if(!/^(ALL|FUELWAY|PETRO APP)$/.test(v))break;switchModule('mod1');switchM1Tab('m1FuelTab');$('m1FuelStationFilter').value=v;renderM1FuelTable();return{m:h(L('flt',[v]))};
+ case'sat':if(!/^(DAY|NIGHT|24HR)$/.test(v))break;switchModule('mod2');applySatPreset(v);return{m:h(L('flt',[v]))};
+ case'thr':if(!g5MasterRows.length)return{m:h(L('nodata',['5-Group']))};switchModule('mod3');$('g5ThresholdHrs').value=v;reprocessG5();return{m:h(L('flt',['threshold '+v+' h']))};
+ case'tfilter':var cm=curMod(),id=cm==='mod3'?'g5SearchInput':cm==='mod1'?(vis('m1FuelTab')?'m1FuelSearch':vis('m1MasterTab')?'m1MasterSearch':'m1NotifSearch'):null;if(!id)break;$(id).value=String(v).slice(0,60);fire(id,'input');return{m:h(L('flt',[v]))};
+ case'clear':['m1NotifSearch','m1FuelSearch','m1MasterSearch','g5SearchInput'].forEach(function(i){if($(i)){$(i).value='';fire(i,'input')}});$('m1FuelStationFilter').value='ALL';renderM1FuelTable();setG5Filter('ALL');return{m:h(L('clr'))};
+ case'export':if(!EXN[v])break;var ok=false;
+  if(v==='notif'){ok=m1NotifRows.length;if(ok)exportM1NotifExcel()}
+  else if(v==='fuel'){ok=m1FuelRows.length;if(ok)exportM1FuelExcel()}
+  else if(v==='master'){ok=m1Master.length;if(ok)exportM1MasterExcel()}
+  else if(v==='sat'){ok=satLastBlob;if(ok)downloadSatReport()}
+  else if(v==='jmp'){var b=$('jm_downloadBtn');ok=b&&!b.disabled;if(ok)b.click()}
+  else{ok=g5MasterRows.length;if(ok){if(v==='g5one')downloadG5Single(g5ActiveKey);else if(v==='g5all')downloadG5All5();else downloadG5Combined()}}
+  return{m:h(ok?L('exp',[EXN[v]]):L('nodata',[EXN[v]]))};
+ case'sum':return{m:sumLines().map(h).join('<br>')};
+ case'search':var f=find(toks(nz(v)).length?toks(nz(v)):[nz(v)]);
+  if(!f||!f.tot){lastHits='';return{none:true,soft:a.soft,m:h(L('none',[v]))}}
+  lastHits=f.o.map(function(s){return s.n+'('+s.c+'): '+s.l.join(' | ')}).join('\n').slice(0,1800);
+  return{m:h(L('found',[f.tot,v]))+f.o.map(function(s){return'<small><b>'+h(s.n)+'</b> ('+s.c+')<br>'+s.l.map(h).join('<br>')+(s.c>4?'<br>… +'+(s.c-4):'')+'</small>'}).join('')};
+ }}catch(e){return{m:h('⚠️ '+e.message)}}
+ return null}
+/* ---- Gemini (fallback NLU + Q&A) ---- */
+async function gem(text){
+ var key=localStorage.getItem('ak_chat_gkey');if(!key)return null;
+ var model=localStorage.getItem('ak_chat_gmodel')||'gemini-2.5-flash';
+ var sys='You are the assistant inside the Al-Khaldi Logistics Operations Suite dashboard (fleet notifications, fuel calling, satellite signal follow-up, 5-group last update, JMP source file). Reply in the language of the latest user message: '+LN[lang]+'. Keep replies short. Answer ONLY from the data below; never invent numbers. Respond with JSON only: {"reply":string,"actions":[]}. Add actions ONLY if the user asks to control the dashboard. Allowed actions: {"t":"theme","v":"dark|light|classic"}, {"t":"preset","v":"Midnight|Ocean|Emerald|Royal|Sunset|Rose|Slate|Carbon"}, {"t":"mod","v":"mod1|mod2|mod3|mod4"}, {"t":"m1tab","v":"notif|fuel|master"}, {"t":"g5grp","v":"Fuel_Water|SABIC|Satellite|Small_Car|SPP"}, {"t":"g5flt","v":"ALL|NOT_UPDATED|UPDATED"}, {"t":"station","v":"ALL|FUELWAY|PETRO APP"}, {"t":"sat","v":"DAY|NIGHT|24HR"}, {"t":"tfilter","v":"search text"}, {"t":"export","v":"notif|fuel|master|sat|g5one|g5all|g5combined|jmp"}.\nDashboard data:\n'+sumLines().join('\n')+(lastHits?'\nMatched rows:\n'+lastHits:'');
+ var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:CH.slice(-8).concat([{role:'user',parts:[{text:text}]}]),generationConfig:{responseMimeType:'application/json',temperature:.3}})});
+ var j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);
+ var tx=((j.candidates||[{}])[0].content||{parts:[{text:''}]}).parts.map(function(p){return p.text||''}).join('').replace(/```json|```/g,'').trim(),o;
+ try{o=JSON.parse(tx)}catch(e){o={reply:tx,actions:[]}}
+ return o}
+/* ---- UI ---- */
+function add(role,html,ln){var m=document.createElement('div');m.className='akc-m akc-'+role;m.dir=role==='bot'&&ln==='ar'?'rtl':role==='user'?'auto':'ltr';m.innerHTML=html;$('akcMsgs').appendChild(m);$('akcMsgs').scrollTop=1e9;return m}
+function speak(t){try{if(!ttsOn||!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t.slice(0,400));u.lang={en:'en-IN',hl:'en-IN',hi:'hi-IN',ar:'ar-SA'}[lang];speechSynthesis.speak(u)}catch(e){}}
+function reply(html,voice){var m=add('bot',html,lang);if(voice)speak(m.textContent);return m}
+function setUi(){$('akcInp').placeholder=L('ph');$('akcPanel').dir=lang==='ar'?'rtl':'ltr';
+ $('akcChips').innerHTML=CHIPS[lang].map(function(c){return'<button>'+h(c)+'</button>'}).join('');
+ [].forEach.call($('akcChips').children,function(b){b.onclick=function(){send(b.textContent)}})}
+async function send(raw,voice){
+ raw=(raw||'').trim();if(!raw)return;
+ lang=detect(raw);setUi();add('user',h(raw));$('akcInp').value='';
+ try{speechSynthesis.cancel()}catch(e){}
+ lastHits='';var P=parse(raw),R2=P?P.map(run).filter(Boolean):[];
+ var local=R2.length&&!R2.every(function(x){return x.none});
+ if(local){reply(R2.map(function(x){return x.m}).join('<br>'),voice);return}
+ var key=localStorage.getItem('ak_chat_gkey');
+ if(!key){reply(R2.length&&!R2[0].soft?R2[0].m:h(L('unk')),voice);return}
+ var tp=reply(h(L('think')));
+ try{var g=await gem(raw);CH.push({role:'user',parts:[{text:raw}]},{role:'model',parts:[{text:g.reply||''}]});
+  var extra=(g.actions||[]).slice(0,4).map(run).filter(Boolean).map(function(x){return x.m});
+  tp.remove();reply(h(g.reply||L('ok'))+(extra.length?'<small>'+extra.join('<br>')+'</small>':''),voice)}
+ catch(e){tp.remove();reply(h(L('gerr')+e.message),voice)}}
+function open(on){var p=$('akcPanel');p.classList.toggle('open',on);p.setAttribute('aria-hidden',!on);
+ if(on){if(!greeted){greeted=true;setUi();reply(h(L('hi')))}$('akcInp').focus()}}
+/* ---- voice ---- */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false;
+function mic(){
+ if(!SR){reply(h(L('nomic')));return}
+ if(listening){rec.stop();return}
+ rec=new SR();rec.lang=$('akcVl').value;rec.interimResults=true;rec.maxAlternatives=1;
+ rec.onstart=function(){listening=true;$('akcMic').classList.add('on');$('akcInp').placeholder=L('listen')};
+ rec.onresult=function(e){var s='';for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;$('akcInp').value=s};
+ rec.onerror=function(e){reply(h('🎤 '+e.error))};
+ rec.onend=function(){listening=false;$('akcMic').classList.remove('on');setUi();var v=$('akcInp').value.trim();if(v)send(v,true)};
+ rec.start()}
+/* ---- wiring ---- */
+$('akcFab').onclick=function(){open(!$('akcPanel').classList.contains('open'))};
+$('akcX').onclick=function(){open(false)};
+$('akcSend').onclick=function(){send($('akcInp').value)};
+$('akcInp').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();send(this.value)}});
+$('akcMic').onclick=mic;
+$('akcClr').onclick=function(){$('akcMsgs').innerHTML='';CH=[];greeted=false;open(true)};
+$('akcTts').onclick=function(){ttsOn=!ttsOn;localStorage.setItem('ak_chat_tts',ttsOn?'1':'0');this.style.opacity=ttsOn?1:.45;if(!ttsOn)try{speechSynthesis.cancel()}catch(e){}};
+$('akcTts').style.opacity=ttsOn?1:.45;
+$('akcCfg').onclick=function(){$('akcCfgBox').classList.toggle('open')};
+$('akcKey').value=localStorage.getItem('ak_chat_gkey')||'';$('akcModel').value=localStorage.getItem('ak_chat_gmodel')||'';
+$('akcSave').onclick=function(){var k=$('akcKey').value.trim(),m=$('akcModel').value.trim();k?localStorage.setItem('ak_chat_gkey',k):localStorage.removeItem('ak_chat_gkey');m?localStorage.setItem('ak_chat_gmodel',m):localStorage.removeItem('ak_chat_gmodel');$('akcCfgBox').classList.remove('open');toast(k?'Gemini key saved.':'Gemini key removed.')};
+$('akcVl').value=localStorage.getItem('ak_chat_vl')||'en-IN';$('akcVl').onchange=function(){localStorage.setItem('ak_chat_vl',this.value)};
+addEventListener('keydown',function(e){if(e.altKey&&e.key.toLowerCase()==='c'){e.preventDefault();open(!$('akcPanel').classList.contains('open'))}else if(e.key==='Escape')open(false)});
+setUi();
+})();
+</script>
+
 </body>
 </html>
