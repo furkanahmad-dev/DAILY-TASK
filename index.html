@@ -616,7 +616,7 @@ try{if(sessionStorage.getItem('ak_3in1_auth_ok')==='1'){unlock(true);arm()}}catc
  <div class="tc-logo" id="tcLogoBox">TC</div>
  <div class="sb-title hide-collapsed">
  <h2>Al-Khaldi Logistics</h2>
- <span>4-in-1 Operations Hub</span>
+ <span>All task at once</span>
  </div>
  </div>
 
@@ -704,7 +704,6 @@ try{if(sessionStorage.getItem('ak_3in1_auth_ok')==='1'){unlock(true);arm()}}catc
  <!-- Master File -->
  <div class="card" style="margin-bottom:0;">
  <h3>1. Master Vehicle File <span class="badge" id="m1MasterBadge">0 Vehicles</span></h3>
- <p class="hint">Upload <b>master.xlsx</b> (DOOR NO., PLATE, ID, NAME, PROJECT, CONTACT). Permanently saved in browser until replaced.</p>
  <div id="m1MasterSavedInfo" style="font-size:11px;font-weight:700;margin-bottom:8px;color:#64748b;">Checking saved Master...</div>
  <input type="file" class="file-box" id="m1MasterInput" accept=".xlsx,.xls,.csv" />
  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
@@ -716,7 +715,6 @@ try{if(sessionStorage.getItem('ak_3in1_auth_ok')==='1'){unlock(true);arm()}}catc
  <!-- Notification Raw -->
  <div class="card" style="margin-bottom:0;">
  <h3>2. Notification Raw Events <span class="badge" id="m1NotifBadge">0 Events</span></h3>
- <p class="hint">Upload <b>notification_Events_xxxx.xlsx</b>. Valid events filter, same-day dedup & Master lookup auto-apply.</p>
  <input type="file" class="file-box" id="m1NotifInput" accept=".xlsx,.xls,.csv" />
  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
  <button class="pill-btn primary" onclick="switchM1Tab('m1NotifTab')">View Notification</button>
@@ -727,7 +725,6 @@ try{if(sessionStorage.getItem('ak_3in1_auth_ok')==='1'){unlock(true);arm()}}catc
  <!-- Fuel Bills Raw -->
  <div class="card" style="margin-bottom:0;">
  <h3>3. Fuel Bills Raw Report <span class="badge" id="m1FuelBadge">0 Bills</span></h3>
- <p class="hint">Upload <b>bills_download_bills_link_xxxx.xlsx</b>. Cash→FUELWAY, Balance→PETRO APP, Liter slabs & AM/PM Shift.</p>
  <input type="file" class="file-box" id="m1BillsInput" accept=".xlsx,.xls,.csv" />
  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
  <button class="pill-btn primary" onclick="switchM1Tab('m1FuelTab')">View Calling</button>
