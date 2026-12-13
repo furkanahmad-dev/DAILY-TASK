@@ -1189,7 +1189,7 @@ try{if(sessionStorage.getItem('ak_3in1_auth_ok')==='1'){unlock(true);arm()}}catc
  document.getElementById('topMasterStatus').textContent = `Master: ${count} Vehicles`;
  const info = document.getElementById('m1MasterSavedInfo');
  if (count) {
- info.textContent = `Master permanently saved in browser${meta && meta.updatedAt ? ' (' + meta.updatedAt + ')' : ''}.`;
+ info.textContent = `UPDATE${meta && meta.updatedAt ? ' (' + meta.updatedAt + ')' : ''}.`;
  info.style.color = '#15803d';
  } else {
  info.textContent = 'No Master file saved yet.';
