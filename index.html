@@ -661,6 +661,14 @@ try{if(sessionStorage.getItem('ak_3in1_auth_ok')==='1'){unlock(true);arm()}}catc
  <div style="font-size:10px;opacity:0.8;font-weight:400;">JMP / ERP export + GPS Movement</div>
  </div>
  </div>
+
+ <div class="nav-item" id="nav-mod5" onclick="switchModule('mod5')">
+ <div class="nav-icon"><i class="fa-solid fa-microchip"></i></div>
+ <div class="hide-collapsed">
+ <div>5. Sensor Table Builder</div>
+ <div style="font-size:10px;opacity:0.8;font-weight:400;">Door • Plate • Location + all sensors</div>
+ </div>
+ </div>
  </div>
 
  <div class="sb-footer">
@@ -699,6 +707,34 @@ try{if(sessionStorage.getItem('ak_3in1_auth_ok')==='1'){unlock(true);arm()}}catc
  <!-- =================================================================== -->
  <!-- MODULE 1: NOTIFICATION & DIESEL CALLING GENERATOR -->
  <!-- =================================================================== -->
+ <div class="module-view" id="mod5">
+ <div class="card">
+  <div class="toolbar">
+   <div class="toolbar-left"><span class="hint" style="margin:0">Master Last Update file (<b>Unit Name • Location • Sensors</b>) upload karo — har gaadi ke <b>saare sensors</b> alag-alag columns mein aa jaayenge.</span></div>
+   <div class="toolbar-right"><button class="pill-btn success" id="sn_dl" type="button" disabled><i class="fa-solid fa-file-arrow-down"></i> Download Sensor Table (.xlsx)</button></div>
+  </div>
+  <input type="file" class="file-box" id="sn_file" accept=".xlsx,.xls,.csv" />
+  <div class="hint" id="sn_info" style="margin:6px 0 0;min-height:14px"></div>
+  <div id="sn_ctl" style="display:none">
+   <h3 style="margin:14px 0 6px">Columns chuno</h3>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <button class="pill-btn" id="sn_all" type="button">All</button>
+    <button class="pill-btn" id="sn_none" type="button">None</button>
+    <button class="pill-btn" id="sn_fix" type="button">Door / Plate / Location only</button>
+    <label style="font-size:12px;font-weight:700">Cell format: <select id="sn_fmt" class="ctrl-input"><option value="vt" selected>Value (time) &nbsp;— OFF (5 days before)</option><option value="nvt">Naam : Value (time) &nbsp;— Acc : OFF (5 days before)</option><option value="v">Sirf Value</option><option value="n">Sirf number (unit header mein)</option></select></label>
+    <label style="font-size:12px;font-weight:700;cursor:pointer"><input type="checkbox" id="sn_age" /> Time ka alag column bhi</label>
+   </div>
+   <div class="sn-chips" id="sn_chips"></div>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0">
+    <input id="sn_q" class="ctrl-input" placeholder="Door / Plate / Location search…" style="min-width:230px" />
+    <button class="pill-btn" id="sn_prev" type="button">&lsaquo;</button><span class="hint" id="sn_pg" style="margin:0"></span><button class="pill-btn" id="sn_next" type="button">&rsaquo;</button>
+   </div>
+   <div class="table-wrap" style="max-height:60vh;overflow:auto"><table id="sn_tbl"></table></div>
+   <div class="hint" style="margin-top:8px">Header aur kisi bhi cell par click karke edit karo. Download mein sirf chune hue columns aur saari gaadiyan aati hain.</div>
+  </div>
+ </div>
+</div>
+
  <div class="module-view active" id="mod1">
  <div class="grid-3" style="margin-bottom:14px;">
  <!-- Master File -->
@@ -1070,7 +1106,8 @@ try{if(sessionStorage.getItem('ak_3in1_auth_ok')==='1'){unlock(true);arm()}}catc
  mod1: { title: "1. Daily Notification & Diesel Calling Generator", desc: "Master Vehicle Sync (Permanent) • Valid Notification Events • Diesel Fuel Calling (AM/PM & Day/Night Shift)" },
  mod2: { title: "2. Satellite Signal Follow-Up (24H / Day / Night)", desc: "Hourly GSM Signal Tracking • NOT UPDATE & 2-Hr Median Gap Detection • Color-Coded ExcelJS Export" },
  mod3: { title: "3. 5-Group Fleet Last Update Generator", desc: "Fuel & Water, SABIC, Satellite Trucks, Small Car & SPP Project Automated Status & Sensor Reports" },
- mod4: { title: "4. JMP / ERP Export → Source File Generator", desc: "JMP DETAILS or ERP Source layout • GPS Movement distance & rest matching • 33-column Source File (.xlsx)" }
+ mod4: { title: "4. JMP / ERP Export → Source File Generator", desc: "JMP DETAILS or ERP Source layout • GPS Movement distance & rest matching • 33-column Source File (.xlsx)" },
+ mod5: { title: "5. Sensor Table Builder", desc: "Master Last Update sensors → Door • Plate • Location + every sensor column • choose, edit & download (.xlsx)" }
  };
 
  function switchModule(modId) {
@@ -2298,7 +2335,7 @@ $('thMode').onchange=function(){T.mode=this.value;applyT()};[0,1,2,3].forEach(fu
 $('thFont').onchange=function(){T.font=this.value;applyT()};$('thScale').oninput=function(){T.scale=+this.value;applyT()};$('thDense').onchange=function(){T.dense=+this.value;applyT()};
 $('secIdle').onchange=function(){localStorage.setItem('ak_idle_min',this.value);akArm()};
 $('thPresets').innerHTML=Object.keys(P).map(function(n){return'<div class="grad-swatch" style="background:linear-gradient(135deg,'+P[n][0]+','+P[n][2]+')" onclick="akPreset(\''+n+'\')">'+n+'</div>'}).join('');
-addEventListener('keydown',function(e){if(!e.altKey)return;var k=e.key.toLowerCase();if(k==='1'||k==='2'||k==='3'||k==='4'){switchModule('mod'+k);e.preventDefault()}else if(k==='t'){openThemeModal();e.preventDefault()}else if(k==='l'){lockPortalNow();e.preventDefault()}});
+addEventListener('keydown',function(e){if(!e.altKey)return;var k=e.key.toLowerCase();if(k==='1'||k==='2'||k==='3'||k==='4'||k==='5'){switchModule('mod'+k);e.preventDefault()}else if(k==='t'){openThemeModal();e.preventDefault()}else if(k==='l'){lockPortalNow();e.preventDefault()}});
 document.addEventListener('DOMContentLoaded',function(){applyT();logo();loadS();fleetCnt();if(innerWidth<860)$('sidebar').classList.add('collapsed');
  var miss=['XLSX','ExcelJS','pako'].filter(function(n){return!window[n]});if(miss.length){var b=document.createElement('div');b.id='libBanner';b.textContent='Internet needed once: '+miss.join(', ')+' failed to load. Connect and reload (Excel upload/download disabled).';document.body.appendChild(b)}});
 })();
@@ -2641,6 +2678,98 @@ window.akG5Buf=async function(keys){
  window.downloadG5Combined=async function(){if(!window.ExcelJS)return oC();if(!g5MasterRows.length)return toast('Upload Master Last Update file first.');save(await akG5Buf(G5_KEYS),'Al-Khaldi_All_5_Groups_'+(g5RefDateStr||todayStr())+'.xlsx')};
 })();
 </script>
+<style>
+.sn-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;max-height:150px;overflow:auto}
+.sn-chip{border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer;display:flex;gap:5px;align-items:center}
+#sn_tbl th{background:#1A237E!important;color:#fff!important;font-weight:700;border:1px solid #000}
+#sn_tbl td{border:1px solid #94a3b8}
+</style>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},PS=100;
+var FX=[{k:'door',n:'Door',on:1},{k:'plate',n:'Plate',on:1},{k:'loc',n:'Location',on:1},{k:'unit',n:'Unit Name',on:0},{k:'last',n:'Last Update',on:0},{k:'status',n:'Status',on:0}];
+var SN={rows:[],sens:[],sel:{},nm:{},pg:0};
+function numOnly(){return $('sn_fmt').value==='n'}
+function parseSen(t){var o={};
+ String(t==null?'':t).split(/[\r\n;|]+|\s*,\s*(?=[A-Za-z][^:,]{0,40}:)/).forEach(function(p){
+  var m=p.match(/^\s*([^:]{1,45}?)\s*:\s*(.*?)\s*$/);if(!m)return;
+  var n=m[1].trim(),r=m[2],a='',am=r.match(/\(([^()]*(?:before|ago)[^()]*)\)\s*$/i);
+  if(am){a=am[1].trim();r=r.slice(0,am.index).trim()}
+  var v=r,u='',vm=r.match(/^(-?\d[\d.]*)\s*(.*)$/);
+  if(vm&&!/^[-:\d\/]/.test(vm[2])){v=vm[1];u=vm[2].trim()}
+  var k=n.toLowerCase().replace(/\s+/g,' ');if(k&&!(k in o))o[k]={n:n,v:v,u:u,a:a}});
+ return o}
+function fmt(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds())}
+function load(buf){
+ var wb=XLSX.read(new Uint8Array(buf),{type:'array',cellDates:true}),aoa=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}),hi=-1;
+ for(var i=0;i<Math.min(aoa.length,20)&&hi<0;i++)if((aoa[i]||[]).some(function(v){return /^(unit name|unit)$/i.test(String(v).trim())}))hi=i;
+ if(hi<0)return toast("'Unit Name' header nahi mila.");
+ var H=aoa[hi].map(function(v){return String(v).trim().toLowerCase()}),ix=function(f){return H.findIndex(f)};
+ var ci={u:ix(function(h){return h==='unit name'||h==='unit'}),l:ix(function(h){return h==='location'||h==='address'}),t:ix(function(h){return h==='last update'||h==='last message'}),st:ix(function(h){return h==='status'}),s:ix(function(h){return h.indexOf('sensor')>-1})};
+ if(ci.s<0)return toast("'Sensors' column nahi mila.");
+ var M={},rows=[];
+ for(var r=hi+1;r<aoa.length;r++){var row=aoa[r]||[],un=String(row[ci.u]==null?'':row[ci.u]).trim();if(!un)continue;
+  var dm=un.match(/^\s*([^-\s]+)\s*-\s*(.+)$/),lv=ci.t>=0?row[ci.t]:'',d=(lv&&typeof parseSatTimestamp==='function')?parseSatTimestamp(lv):null;
+  var rec={i:rows.length,unit:un,door:dm?dm[1]:un,plate:dm?dm[2].trim():'',loc:ci.l>=0?String(row[ci.l]||'').trim():'',last:d?fmt(d):String(lv||''),status:ci.st>=0?String(row[ci.st]||'').trim():'',s:parseSen(row[ci.s])};
+  Object.keys(rec.s).forEach(function(k){var o=rec.s[k],x=M[k]||(M[k]={k:k,name:o.n,n:0,u:{}});x.n++;if(o.u){var ul=o.u.toLowerCase();x.u[ul]=x.u[ul]||{c:0,t:o.u};x.u[ul].c++}});
+  rows.push(rec)}
+ SN.rows=rows;SN.nm={};SN.pg=0;SN.sel={};
+ SN.sens=Object.keys(M).map(function(k){var x=M[k],b=null;Object.keys(x.u).forEach(function(z){if(!b||x.u[z].c>x.u[b].c)b=z});x.unit=b?x.u[b].t:'';x.ul=b||'';return x}).sort(function(a,b){return b.n-a.n||a.name.localeCompare(b.name)});
+ FX.forEach(function(f){SN.sel[f.k]=!!f.on});SN.sens.forEach(function(s){SN.sel['s:'+s.k]=true});
+ $('sn_info').textContent=rows.length+' gaadiyan • '+SN.sens.length+' alag sensors mile';
+ $('sn_ctl').style.display='block';$('sn_dl').disabled=!rows.length;chips();render()}
+function chips(){
+ var h=FX.map(function(f){return chip(f.k,f.n,'')}).join('')+SN.sens.map(function(s){return chip('s:'+s.k,s.name,s.n)}).join('');
+ $('sn_chips').innerHTML=h}
+function chip(k,n,c){return'<label class="sn-chip"><input type="checkbox" data-k="'+esc(k)+'"'+(SN.sel[k]?' checked':'')+'> '+esc(n)+(c!==''?' ('+c+')':'')+'</label>'}
+function cols(){var o=[];
+ FX.forEach(function(f){if(SN.sel[f.k])o.push({k:f.k,t:'f',n:f.n})});
+ SN.sens.forEach(function(s){if(SN.sel['s:'+s.k]){o.push({k:'s:'+s.k,t:'v',s:s});if($('sn_age').checked)o.push({k:'a:'+s.k,t:'a',s:s})}});return o}
+function label(c){if(c.k in SN.nm)return SN.nm[c.k];if(c.t==='f')return c.n;if(c.t==='a')return c.s.name+' (time)';return c.s.name+(numOnly()&&c.s.unit?' ('+c.s.unit+')':'')}
+function get(r,c){
+ if(r.ov&&c.k in r.ov)return r.ov[c.k];
+ if(c.t==='f')return r[c.k]||'';
+ var o=r.s[c.s.k];if(!o)return'';
+ if(c.t==='a')return o.a;
+ if(numOnly()&&/^-?\d+(\.\d+)?$/.test(o.v)&&(!o.u||o.u.toLowerCase()===c.s.ul))return Number(o.v);
+ var b=(o.v+' '+o.u).trim(),f=$('sn_fmt').value,t=o.a?' ('+o.a+')':'';return f==='nvt'?c.s.name+' : '+b+t:f==='vt'?b+t:b}
+function flt(){var q=$('sn_q').value.trim().toLowerCase();if(!q)return SN.rows;return SN.rows.filter(function(r){return(r.door+' '+r.plate+' '+r.unit+' '+r.loc).toLowerCase().indexOf(q)>-1})}
+function render(){
+ var cs=cols(),f=flt(),pages=Math.max(1,Math.ceil(f.length/PS));SN.pg=Math.max(0,Math.min(SN.pg,pages-1));
+ var h='<thead><tr><th>#</th>'+cs.map(function(c){return'<th contenteditable="true" data-k="'+esc(c.k)+'">'+esc(label(c))+'</th>'}).join('')+'</tr></thead><tbody>';
+ f.slice(SN.pg*PS,SN.pg*PS+PS).forEach(function(r){h+='<tr><td>'+(r.i+1)+'</td>'+cs.map(function(c){return'<td contenteditable="true" data-r="'+r.i+'" data-c="'+esc(c.k)+'">'+esc(get(r,c))+'</td>'}).join('')+'</tr>'});
+ $('sn_tbl').innerHTML=h+'</tbody>';
+ $('sn_pg').textContent='Page '+(SN.pg+1)+' / '+pages+' • '+f.length+' rows • '+cs.length+' columns'}
+function saveBuf(buf,name){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1500)}
+async function dl(){
+ var cs=cols();if(!SN.rows.length||!cs.length)return toast('Pehle file upload karo aur kam se kam ek column chuno.');
+ var hdr=cs.map(label),data=SN.rows.map(function(r){return cs.map(function(c){var v=get(r,c);if(c.t==='v'&&typeof v==='string'&&/^-?\d+(\.\d+)?$/.test(v.trim()))return Number(v);return v})}),name='Al-Khaldi_Sensor_Table_'+todayStr()+'.xlsx';
+ if(!window.ExcelJS){var wb2=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb2,XLSX.utils.aoa_to_sheet([hdr].concat(data)),'Sensors');XLSX.writeFile(wb2,name);return}
+ var wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Sensors'),thin={style:'thin',color:{argb:'FF000000'}},bd={top:thin,left:thin,bottom:thin,right:thin},w=hdr.map(function(x){return Math.min(Math.max(String(x).length+3,10),45)});
+ ws.addRow(hdr);data.forEach(function(r,ri){ws.addRow(r);if(ri<500)r.forEach(function(v,i){w[i]=Math.min(Math.max(w[i],String(v).length+3),45)})});
+ w.forEach(function(x,i){ws.getColumn(i+1).width=x});
+ for(var r=1;r<=data.length+1;r++)for(var c=1;c<=cs.length;c++){var cell=ws.getCell(r,c);cell.border=bd;cell.alignment={vertical:'middle'};
+  if(r===1){cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1A237E'}};cell.font={name:'Calibri',size:11,bold:true,color:{argb:'FFFFFFFF'}}}}
+ ws.views=[{state:'frozen',ySplit:1}];
+ saveBuf(await wb.xlsx.writeBuffer(),name);toast('Sensor table download ho rahi hai…')}
+$('sn_file').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(ev){try{load(ev.target.result)}catch(x){toast('Sensor file error: '+x.message)}};rd.readAsArrayBuffer(f)});
+$('sn_chips').addEventListener('change',function(e){var k=e.target.getAttribute('data-k');if(k){SN.sel[k]=e.target.checked;render()}});
+function setAll(fn){Object.keys(SN.sel).forEach(function(k){SN.sel[k]=fn(k)});chips();render()}
+$('sn_all').onclick=function(){setAll(function(){return true})};
+$('sn_none').onclick=function(){setAll(function(){return false})};
+$('sn_fix').onclick=function(){setAll(function(k){return k==='door'||k==='plate'||k==='loc'})};
+$('sn_fmt').onchange=render;$('sn_age').onchange=render;
+$('sn_q').oninput=function(){SN.pg=0;render()};
+$('sn_prev').onclick=function(){SN.pg--;render()};$('sn_next').onclick=function(){SN.pg++;render()};
+$('sn_dl').onclick=dl;
+$('sn_tbl').addEventListener('focusout',function(e){var t=e.target,k=t.getAttribute&&t.getAttribute('data-k'),tx=t.textContent.trim();
+ if(k&&t.tagName==='TH'){if(tx&&tx!==label(cols().filter(function(c){return c.k===k})[0]))SN.nm[k]=tx;return}
+ var ri=t.getAttribute&&t.getAttribute('data-r');if(ri==null)return;
+ var r=SN.rows[+ri],c=cols().filter(function(x){return x.k===t.getAttribute('data-c')})[0];if(!r||!c)return;
+ if(tx!==String(get(r,c))){r.ov=r.ov||{};r.ov[c.k]=tx}});
+})();
+</script>
+
 <!-- ===== AK HYBRID MULTILINGUAL CHATBOT (offline search + Gemini) ===== -->
 <style>
 #akcFab{position:fixed;bottom:18px;right:18px;z-index:85;width:54px;height:54px;border-radius:50%;background:var(--accent-grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .15s}
@@ -2679,7 +2808,7 @@ window.akG5Buf=async function(keys){
  <div class="akc-cfg" id="akcCfgBox">
   <b>Gemini API (optional)</b>
   <input type="password" id="akcKey" placeholder="Gemini API key" autocomplete="off">
-  <input type="text" id="akcModel" placeholder="Model (default: gemini-2.5-flash)">
+  <input type="text" id="akcModel" placeholder="Model (default: gemini-3.5-flash-lite)">
   <button id="akcSave">Save</button>
   <span>Key sirf is browser ke localStorage mein rehti hai. Gemini tabhi use hota hai jab offline command/search se jawab na mile — tab sirf data summary + matched rows bheje jaate hain.</span>
  </div>
@@ -2750,6 +2879,7 @@ clear:R('\\bclear|\\breset|hata|हटा|साफ|saaf|مسح|ازال|الغ'
 filterW:R('filter|फिल्टर|فلتر|تصفي'),
 searchW:R('search|find|\\blook|dhund|dhoond|khoj|खोज|ढूंढ|ابحث|بحث|\\bwhere\\b|kahan|कहां|कहाँ|اين|\\bwho\\b|kaun|कौन'),
 openW:R('open|\\bgo\\b|show|switch|take me|kholo|khol|dikhao|dikha|jao|chalo|खोल|दिखा|जाओ|चलो|افتح|اذهب|اعرض|اظهر|وريني'),
+tZ:R('sensor table|sensors table|sensor builder|सेंसर टेबल|جدول الحساسات'),
 tJ:R('jmp|source file|\\berp\\b|जेएमपी|سورس|مصدر'),
 tG:R('5.?group|group|ग्रुप|مجموع|sabic|सबिक|سابك|\\bspp\\b|small.?car|स्मॉल|fuel.?water|फ्यूल ?वाटर|last.?update|लास्ट ?अपडेट|اخر تحديث'),
 tS:R('satellite|signal|\\bgsm\\b|सैटेलाइट|सिग्नल|قمر|اشار|ساتل'),
@@ -2762,12 +2892,12 @@ fAll:R('\\ball\\b|सभी|सब |الكل|كل'),
 fuelway:R('fuelway|فيول ?واي'),petro:R('petro|بترو'),allSt:R('all stations|सभी स्टेशन|كل المحطات'),
 satD:R('\\bday\\b|\\bdin\\b|दिन|نهار|يوم'),satN:R('night|raat|रात|नाइट|ليل'),sat24:R('24 ?(h|hr|hour)|24 ?घंट|24 ?ساع|full day|كامل اليوم'),
 thr:R('(?:threshold|limit|seema|सीमा|عتبه)\\D{0,14}(\\d+(?:\\.\\d+)?)'),
-mn:R('(?:module|mod|मॉड्यूल|मोड्यूल|وحده|ماجول)\\s*([1-4])')};
+mn:R('(?:module|mod|मॉड्यूल|मोड्यूल|وحده|ماجول)\\s*([1-5])')};
 var GK=[['Fuel_Water',R('fuel.?water|फ्यूल ?वाटर|فيول ?ووتر')],['SABIC',R('sabic|सबिक|سابك')],['Satellite',R('(satellite|sat\\b|सैटेलाइट|ساتل|قمر).{0,12}(truck|ट्रक|شاحن)')],['Small_Car',R('small.?car|स्मॉल ?कार|سياره صغيره|سيارات صغيره')],['SPP',R('\\bspp\\b|एसपीपी')]];
 var PN={};'Midnight Ocean Emerald Royal Sunset Rose Slate Carbon'.split(' ').forEach(function(n){PN[n.toLowerCase()]=n});
 var STOP={};('search find show please where who what which the for of in is are me my a an to and dhundo dhoondo batao bata dikhao dikha kaun kahan kya hai hain ka ki ke mein se ko wala wali vehicle truck trucks door plate number no info details data khoj खोजो खोज ढूंढो ढूंढ बताओ दिखाओ का की के में है क्या कौन कहां नंबर गाड़ी ابحث بحث عن في ما هو اين من رقم شاحنه مركبه معلومات').split(' ').forEach(function(w){STOP[nz(w)]=1});
 function toks(t){return t.split(/[^\p{L}\p{N}\p{M}_-]+/u).filter(function(w){return w&&!STOP[w]&&(/\d/.test(w)||w.length>2||(/[^\x00-\x7f]/.test(w)&&w.length>1))})}
-function tgt(t){return K.tJ.test(t)?'j':K.tG.test(t)?'g':K.tS.test(t)?'s':K.tN.test(t)?'n':K.tM.test(t)?'m':K.tF.test(t)?'f':null}
+function tgt(t){return K.tZ.test(t)?'z':K.tJ.test(t)?'j':K.tG.test(t)?'g':K.tS.test(t)?'s':K.tN.test(t)?'n':K.tM.test(t)?'m':K.tF.test(t)?'f':null}
 function vis(i){var e=$(i);return!!(e&&e.offsetParent!==null)}
 function curMod(){var m=document.querySelector('.module-view.active');return m?m.id:'mod1'}
 function dflt(c){return c==='mod2'?'sat':c==='mod3'?'g5one':c==='mod4'?'jmp':vis('m1FuelTab')?'fuel':vis('m1MasterTab')?'master':'notif'}
@@ -2802,7 +2932,7 @@ function parse(raw){
  var mn=t.match(K.mn),navOK=!A.some(function(a){return/g5grp|g5flt|station|sat|tfilter/.test(a.t)});
  if(navOK&&!T('searchW')){
   if(mn)A.push({t:'mod',v:'mod'+mn[1]});
-  else if(tg&&(T('openW')||w<4))A.push(tg==='j'?{t:'mod',v:'mod4'}:tg==='s'?{t:'mod',v:'mod2'}:tg==='g'?{t:'mod',v:'mod3'}:{t:'m1tab',v:tg==='n'?'notif':tg==='f'?'fuel':'master'})}
+  else if(tg&&(T('openW')||w<4))A.push(tg==='z'?{t:'mod',v:'mod5'}:tg==='j'?{t:'mod',v:'mod4'}:tg==='s'?{t:'mod',v:'mod2'}:tg==='g'?{t:'mod',v:'mod3'}:{t:'m1tab',v:tg==='n'?'notif':tg==='f'?'fuel':'master'})}
  if(T('sum'))A.push({t:'sum'});
  if(A.length)return A;
  var tk=toks(t),dg=tk.some(function(x){return/\d/.test(x)});
@@ -2863,10 +2993,15 @@ function run(a){
 /* ---- Gemini (fallback NLU + Q&A) ---- */
 async function gem(text){
  var key=localStorage.getItem('ak_chat_gkey');if(!key)return null;
- var model=localStorage.getItem('ak_chat_gmodel')||'gemini-2.5-flash';
+ var model=localStorage.getItem('ak_chat_gmodel_auto')||localStorage.getItem('ak_chat_gmodel')||'gemini-3.5-flash-lite';
  var sys='You are the assistant inside the Al-Khaldi Logistics Operations Suite dashboard (fleet notifications, fuel calling, satellite signal follow-up, 5-group last update, JMP source file). Reply in the language of the latest user message: '+LN[lang]+'. Keep replies short. Answer ONLY from the data below; never invent numbers. Respond with JSON only: {"reply":string,"actions":[]}. Add actions ONLY if the user asks to control the dashboard. Allowed actions: {"t":"theme","v":"dark|light|classic"}, {"t":"preset","v":"Midnight|Ocean|Emerald|Royal|Sunset|Rose|Slate|Carbon"}, {"t":"mod","v":"mod1|mod2|mod3|mod4"}, {"t":"m1tab","v":"notif|fuel|master"}, {"t":"g5grp","v":"Fuel_Water|SABIC|Satellite|Small_Car|SPP"}, {"t":"g5flt","v":"ALL|NOT_UPDATED|UPDATED"}, {"t":"station","v":"ALL|FUELWAY|PETRO APP"}, {"t":"sat","v":"DAY|NIGHT|24HR"}, {"t":"tfilter","v":"search text"}, {"t":"export","v":"notif|fuel|master|sat|g5one|g5all|g5combined|jmp"}.\nDashboard data:\n'+sumLines().join('\n')+(lastHits?'\nMatched rows:\n'+lastHits:'');
- var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:CH.slice(-8).concat([{role:'user',parts:[{text:text}]}]),generationConfig:{responseMimeType:'application/json',temperature:.3}})});
- var j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);
+ var bd=JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:CH.slice(-8).concat([{role:'user',parts:[{text:text}]}]),generationConfig:{responseMimeType:'application/json',temperature:.3}}),U='https://generativelanguage.googleapis.com/v1beta/models',call=async function(mm){var rr=await fetch(U+'/'+encodeURIComponent(mm)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:bd});return{r:rr,j:await rr.json()}};
+ var x=await call(model),r=x.r,j=x.j;
+ if(!r.ok&&/no longer available|not found|not supported|deprecated/i.test((j.error&&j.error.message)||'')){
+  var lj=await (await fetch(U+'?pageSize=200',{headers:{'x-goog-api-key':key}})).json(),best=null;
+  (lj.models||[]).forEach(function(z){var n=(z.name||'').replace('models/','');if(!/^gemini-[\d.]+-flash/.test(n)||/image|tts|live|audio|robot|computer|embed/.test(n)||(z.supportedGenerationMethods||[]).indexOf('generateContent')<0)return;var v=parseFloat(n.split('-')[1])+(/lite/.test(n)?.001:0);if(!best||v>best.v)best={n:n,v:v}});
+  if(best&&best.n!==model){x=await call(best.n);r=x.r;j=x.j;if(r.ok)localStorage.setItem('ak_chat_gmodel_auto',best.n)}}
+ if(!r.ok)throw new Error(j.error&&j.error.message||r.status);
  var tx=((j.candidates||[{}])[0].content||{parts:[{text:''}]}).parts.map(function(p){return p.text||''}).join('').replace(/```json|```/g,'').trim(),o;
  try{o=JSON.parse(tx)}catch(e){o={reply:tx,actions:[]}}
  return o}
@@ -2915,7 +3050,7 @@ $('akcTts').onclick=function(){ttsOn=!ttsOn;localStorage.setItem('ak_chat_tts',t
 $('akcTts').style.opacity=ttsOn?1:.45;
 $('akcCfg').onclick=function(){$('akcCfgBox').classList.toggle('open')};
 $('akcKey').value=localStorage.getItem('ak_chat_gkey')||'';$('akcModel').value=localStorage.getItem('ak_chat_gmodel')||'';
-$('akcSave').onclick=function(){var k=$('akcKey').value.trim(),m=$('akcModel').value.trim();k?localStorage.setItem('ak_chat_gkey',k):localStorage.removeItem('ak_chat_gkey');m?localStorage.setItem('ak_chat_gmodel',m):localStorage.removeItem('ak_chat_gmodel');$('akcCfgBox').classList.remove('open');toast(k?'Gemini key saved.':'Gemini key removed.')};
+$('akcSave').onclick=function(){var k=$('akcKey').value.trim(),m=$('akcModel').value.trim();k?localStorage.setItem('ak_chat_gkey',k):localStorage.removeItem('ak_chat_gkey');m?localStorage.setItem('ak_chat_gmodel',m):localStorage.removeItem('ak_chat_gmodel');localStorage.removeItem('ak_chat_gmodel_auto');$('akcCfgBox').classList.remove('open');toast(k?'Gemini key saved.':'Gemini key removed.')};
 $('akcVl').value=localStorage.getItem('ak_chat_vl')||'en-IN';$('akcVl').onchange=function(){localStorage.setItem('ak_chat_vl',this.value)};
 addEventListener('keydown',function(e){if(e.altKey&&e.key.toLowerCase()==='c'){e.preventDefault();open(!$('akcPanel').classList.contains('open'))}else if(e.key==='Escape')open(false)});
 setUi();
