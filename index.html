@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
- <title>Al-Khaldi Logistics — Unified Daily Operations Suite (7-in-1)</title>
+ <title>Al-Khaldi Logistics —MY_Daily_TASK</title>
  <!-- Core Libraries -->
  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
@@ -553,107 +553,7 @@ body.dark .card h3,body.dark label,body.dark .chip{color:#e2e8f0}body.dark .chip
 @media(max-width:860px){.topbar{height:auto;min-height:58px;padding:8px 12px}.active-tool-info p{display:none}.workspace-scroll{padding:10px}}
 .module-view.dash{max-width:none}
 .dash-frame{display:block;width:100%;height:calc(100vh - 96px);height:calc(100dvh - 96px);border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#0b1329}
-.akadm table{width:100%;border-collapse:collapse;font-size:12px}.akadm td,.akadm th{padding:6px 8px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}.akadm input[type=text],.akadm input[type=password],.akadm select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px}.akadm .mods label{display:inline-flex;gap:4px;margin:2px 10px 2px 0;font-size:11px;white-space:nowrap}.akadm button{padding:6px 12px;border:0;border-radius:6px;background:#2563eb;color:#fff;font-weight:600;font-size:12px;cursor:pointer}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<script>
-/* ===== Supabase login & module access =====
-   Paste your Project URL and anon public key below (Supabase -> Project Settings -> API).
-   Leave both empty to keep the old single-user login. */
-window.AKSB_CONFIG = { url: 'https://sepippvufzarnfcquqqa.supabase.co', key: 'sb_publishable_RiZOlw_xBahEc2qtg7OCnw_0buvOY9M' };
-window.AKSB = (function () {
- const C = window.AKSB_CONFIG, A = { enabled: !!(C.url && C.key && window.supabase), profile: null };
- if (!A.enabled) return A;
- const sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true } });
- /* Module list is read from the sidebar: every <div class="nav-item" id="nav-modN"> is a module.
-    To add a module later: add its nav-item + module-view + MODULE_INFO entry -> it shows up in the Admin Panel by itself. */
- const MODS = [], LABEL = {};
- const scan = () => {
-  MODS.length = 0;
-  document.querySelectorAll('.sidebar .nav-item[id^="nav-mod"]').forEach(n => {
-   const id = n.id.slice(4); MODS.push(id);
-   const t = n.querySelector('.hide-collapsed > div'); LABEL[id] = t ? t.textContent.trim() : id;
-  });
- };
- const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
- A.sb = sb;
- A.can = (m) => !A.profile ? false : (m === 'adminpanel' ? A.profile.role === 'admin' : (A.profile.role === 'admin' || (A.profile.modules || []).includes(m)));
- A.loadProfile = async () => {
-  const u = await sb.auth.getUser(); const user = u && u.data && u.data.user; if (!user) return false;
-  const r = await sb.from('profiles').select('*').eq('id', user.id).single();
-  if (r.error || !r.data || !r.data.active) return false;
-  A.profile = r.data; A.profile.modules = r.data.modules || [];
-  return A.profile.role === 'admin' || A.profile.modules.length > 0;
- };
- A.applyAccess = () => {
-  scan();
-  try {
-   const nm = A.profile.display_name || A.profile.username;
-   const sc = document.querySelector('.sb-user-card .hide-collapsed');
-   if (sc && sc.children.length > 1) { sc.children[0].textContent = nm; sc.children[1].textContent = A.profile.username; }
-   const ch = document.querySelector('.user-profile-chip');
-   if (ch) { const sp = ch.querySelector('span'); if (sp) sp.textContent = A.profile.username; ch.title = 'Logged in as ' + A.profile.username; }
-   const hideAv = A.profile.role !== 'admin' && !localStorage.getItem('ak_avatar_v1');
-   document.querySelectorAll('.sb-user-card img, .user-profile-chip img').forEach(i => { i.style.display = hideAv ? 'none' : ''; });
-  } catch (e) {}
-  MODS.concat('adminpanel').forEach(m => { const n = document.getElementById('nav-' + m); if (n) n.style.display = A.can(m) ? '' : 'none'; });
-  const first = MODS.find(A.can) || (A.can('adminpanel') ? 'adminpanel' : null);
-  if (first && typeof switchModule === 'function') switchModule(first);
-  if (A.can('adminpanel')) A.renderAdmin();
- };
- A.login = async (u, p) => {
-  try {
-   let email = u;
-   if (u.indexOf('@') < 0) { const r = await sb.rpc('email_for_username', { u: u }); if (r.error || !r.data) return { ok: false, msg: 'Invalid username or password' }; email = r.data; }
-   const r2 = await sb.auth.signInWithPassword({ email: email, password: p });
-   if (r2.error) return { ok: false, msg: 'Invalid username or password' };
-   if (!(await A.loadProfile())) { await sb.auth.signOut(); return { ok: false, msg: 'Account not active or no access given. Contact admin.' }; }
-   A.applyAccess();
-   return { ok: true, name: A.profile.display_name || A.profile.username };
-  } catch (e) { return { ok: false, msg: 'Network error: ' + e.message }; }
- };
- A.signOut = () => { try { sb.auth.signOut(); } catch (e) {} A.profile = null; scan(); MODS.concat('adminpanel').forEach(m => { const n = document.getElementById('nav-' + m); if (n) n.style.display = 'none'; }); };
- A.changePass = async (np) => { const r = await sb.auth.updateUser({ password: np }); return r.error ? { ok: false, msg: r.error.message } : { ok: true }; };
- A.createUser = async (o) => {
-  const email = o.email || (o.username + '@ak-users.com');
-  const tmp = window.supabase.createClient(C.url, C.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'ak-tmp' } });
-  const r = await tmp.auth.signUp({ email: email, password: o.password, options: { data: { username: o.username, display_name: o.display_name } } });
-  if (r.error) return { ok: false, msg: r.error.message };
-  const id = r.data && r.data.user && r.data.user.id; if (!id) return { ok: false, msg: 'User was not created' };
-  const u = await sb.from('profiles').update({ modules: o.modules, role: o.role, active: true }).eq('id', id);
-  return u.error ? { ok: false, msg: u.error.message } : { ok: true };
- };
- A.renderAdmin = async () => {
-  const root = document.getElementById('adminRoot'); if (!root) return;
-  scan();
-  const r = await sb.from('profiles').select('*').order('created_at');
-  const rows = r.data || [];
-  const chk = (name, list) => MODS.map(m => '<label><input type="checkbox" data-m="' + m + '" ' + (list.includes(m) ? 'checked' : '') + '> ' + esc(LABEL[m]) + '</label>').join('');
-  root.innerHTML = '<h3 style="margin:0 0 10px">Add user</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:8px">' +
-   '<input type="text" id="auUser" placeholder="username (a-z, 0-9)"><input type="text" id="auName" placeholder="display name"><input type="password" id="auPass" placeholder="password (min 6)"><input type="text" id="auMail" placeholder="email (optional)"><select id="auRole"><option value="user">User</option><option value="admin">Admin</option></select></div>' +
-   '<div class="mods" id="auMods" style="margin-bottom:8px">' + chk('au', []) + '</div><button id="auCreate">Create user</button> <span id="auMsg" style="font-size:12px;margin-left:8px"></span>' +
-   '<h3 style="margin:18px 0 8px">Users</h3><div class="table-wrap"><table><thead><tr><th>User</th><th>Role</th><th>Active</th><th>Modules</th><th></th></tr></thead><tbody>' +
-   rows.map(p => '<tr data-id="' + p.id + '"><td><b>' + esc(p.username) + '</b><br>' + esc(p.display_name) + '</td><td><select class="rRole"><option value="user"' + (p.role === 'user' ? ' selected' : '') + '>User</option><option value="admin"' + (p.role === 'admin' ? ' selected' : '') + '>Admin</option></select></td><td><input type="checkbox" class="rAct" ' + (p.active ? 'checked' : '') + '></td><td class="mods">' + chk('r', p.modules || []) + '</td><td><button class="rSave">Save</button> <span class="rMsg" style="font-size:11px"></span></td></tr>').join('') + '</tbody></table></div>';
-  document.getElementById('auCreate').onclick = async () => {
-   const msg = document.getElementById('auMsg'), g = (i) => document.getElementById(i).value.trim();
-   const o = { username: g('auUser').toLowerCase(), display_name: g('auName'), password: document.getElementById('auPass').value, email: g('auMail'), role: g('auRole'), modules: [...document.querySelectorAll('#auMods input:checked')].map(x => x.dataset.m) };
-   if (!/^[a-z0-9._-]{3,30}$/.test(o.username)) { msg.textContent = 'Username: 3-30 chars, a-z 0-9 . _ -'; return; }
-   if (o.password.length < 6) { msg.textContent = 'Password min 6 characters'; return; }
-   msg.textContent = 'Creating…'; const res = await A.createUser(o);
-   if (res.ok) { msg.textContent = '✔ Created'; A.renderAdmin(); } else msg.textContent = '✖ ' + res.msg;
-  };
-  root.querySelectorAll('.rSave').forEach(b => b.onclick = async () => {
-   const tr = b.closest('tr'), m = tr.querySelector('.rMsg');
-   const u = await sb.from('profiles').update({ role: tr.querySelector('.rRole').value, active: tr.querySelector('.rAct').checked, modules: [...tr.querySelectorAll('.mods input:checked')].map(x => x.dataset.m) }).eq('id', tr.dataset.id);
-   m.textContent = u.error ? '✖ ' + u.error.message : '✔ Saved';
-  });
- };
- document.addEventListener('DOMContentLoaded', async () => {
-  try { const g = await sb.auth.getSession(); if (g.data && g.data.session && await A.loadProfile()) { A.applyAccess(); if (window.akUnlock) akUnlock(true); if (window.akArm) akArm(); } } catch (e) {}
- });
- return A;
-})();
-</script>
 </head>
 <body>
   <!-- LOGIN SCREEN OVERLAY -->
@@ -690,24 +590,22 @@ async function H(s){s='AK3in1|'+s;try{if(window.crypto&&crypto.subtle){var b=awa
 function setAv(){var u=localStorage.getItem('ak_avatar_v1')||AV;document.querySelectorAll('img[data-avatar]').forEach(function(i){i.src=u})}
 window.akSetAvatar=setAv;setAv();document.addEventListener('DOMContentLoaded',setAv);
 function unlock(on){var o=$('loginOverlay');if(!o)return;o.classList.toggle('unlocked',on);o.style.display=on?'none':'flex'}
-window.akUnlock=unlock;
 window.handlePortalLogin=function(e){
  if(e&&e.preventDefault)e.preventDefault();
  var err=$('loginErrorMsg'),lu=+localStorage.getItem('ak_lock_until')||0;
  if(Date.now()<lu){err.textContent='Too many attempts. Wait '+Math.ceil((lu-Date.now())/1000)+'s.';return false}
  var u=$('loginUsername').value.trim().toLowerCase(),p=$('loginPassword').value;
- if(window.AKSB&&AKSB.enabled){err.textContent='Signing in...';AKSB.login(u,p).then(function(r){if(r.ok){fails=0;err.textContent='';unlock(true);arm();if(window.toast)toast('Welcome, '+r.name+'!')}else{fails++;if(fails>=5){fails=0;localStorage.setItem('ak_lock_until',Date.now()+30000);err.textContent='Too many attempts. Locked for 30s.'}else err.textContent=r.msg}});return false}
  H(p).then(function(h){
   var want=localStorage.getItem('ak_auth_hash')||DEF[h[0]];
   if(u===USER&&h===want){fails=0;err.textContent='';try{sessionStorage.setItem('ak_3in1_auth_ok','1')}catch(x){}unlock(true);arm();if(window.toast)toast('Welcome back, Furkan Ahmad!')}
   else{fails++;if(fails>=5){fails=0;localStorage.setItem('ak_lock_until',Date.now()+30000);err.textContent='Too many attempts. Locked for 30s.'}else err.textContent='Invalid username or password ('+(5-fails)+' tries left).'}
  });
  return false};
-window.lockPortalNow=function(){if(window.AKSB&&AKSB.enabled)AKSB.signOut();try{sessionStorage.removeItem('ak_3in1_auth_ok')}catch(x){}$('loginUsername').value='';$('loginPassword').value='';$('loginErrorMsg').textContent='';clearTimeout(it);unlock(false)};
+window.lockPortalNow=function(){try{sessionStorage.removeItem('ak_3in1_auth_ok')}catch(x){}$('loginUsername').value='';$('loginPassword').value='';$('loginErrorMsg').textContent='';clearTimeout(it);unlock(false)};
 function arm(){clearTimeout(it);var m=+(localStorage.getItem('ak_idle_min')||15);if(m>0&&sessionStorage.getItem('ak_3in1_auth_ok')==='1')it=setTimeout(window.lockPortalNow,m*60000)}
 window.akArm=arm;['mousemove','keydown','click','touchstart'].forEach(function(e){addEventListener(e,arm,{passive:true})});
-window.akChangePass=async function(){var p=$('secNewPass').value;if(window.AKSB&&AKSB.enabled){if(p.length<6)return toast('Password must be at least 6 characters.');var rr=await AKSB.changePass(p);$('secNewPass').value='';return toast(rr.ok?'Password changed.':rr.msg)}if(p.length<6)return toast('Password must be at least 6 characters.');localStorage.setItem('ak_auth_hash',await H(p));$('secNewPass').value='';toast('Password changed.')};
-try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==='1'){unlock(true);arm()}}catch(x){}
+window.akChangePass=async function(){var p=$('secNewPass').value;if(p.length<6)return toast('Password must be at least 6 characters.');localStorage.setItem('ak_auth_hash',await H(p));$('secNewPass').value='';toast('Password changed.')};
+try{if(sessionStorage.getItem('ak_3in1_auth_ok')==='1'){unlock(true);arm()}}catch(x){}
 })();
 </script>
 
@@ -787,13 +685,6 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
 <div style="font-size:10px;opacity:0.8;font-weight:400;">Dashboard • Import → Shareable</div>
 </div>
 </div>
-<div class="nav-item" id="nav-adminpanel" style="display:none" onclick="switchModule('adminpanel')">
-<div class="nav-icon"><i class="fa-solid fa-users-gear"></i></div>
-<div class="hide-collapsed">
-<div>Admin Panel</div>
-<div style="font-size:10px;opacity:0.8;font-weight:400;">Users &amp; module access</div>
-</div>
-</div>
 </div>
 
  <div class="sb-footer">
@@ -834,7 +725,6 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <!-- =================================================================== -->
  <div class="module-view dash" id="mod6"><iframe id="fr_mod6" class="dash-frame" title="Notification Follow-Up Dashboard" allow="clipboard-write; fullscreen"></iframe></div>
 <div class="module-view dash" id="mod7"><iframe id="fr_mod7" class="dash-frame" title="Daily Fuel Call Receiving Dashboard" allow="clipboard-write; fullscreen"></iframe></div>
-<div class="module-view" id="adminpanel"><div class="card akadm" id="adminRoot" style="padding:16px">Admin panel loads after Supabase login.</div></div>
 <div class="module-view" id="mod5">
  <div class="card">
   <div class="toolbar">
@@ -1235,14 +1125,12 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  mod2: { title: "2. Satellite Signal Follow-Up (24H / Day / Night)", desc: "Hourly GSM Signal Tracking • NOT UPDATE & 2-Hr Median Gap Detection • Color-Coded ExcelJS Export" },
  mod3: { title: "3. 5-Group Fleet Last Update Generator", desc: "Fuel & Water, SABIC, Satellite Trucks, Small Car & SPP Project Automated Status & Sensor Reports" },
  mod4: { title: "4. JMP / ERP Export → Source File Generator", desc: "JMP DETAILS or ERP Source layout • GPS Movement distance & rest matching • 33-column Source File (.xlsx)" },
- adminpanel: { title: "Admin Panel", desc: "Create users • give each user only the modules they need • activate / deactivate" },
  mod6: { title: "6. Notification Follow-Up Dashboard", desc: "Import notification Excel/CSV • Filters • KPI & charts • Theme, Gradient & Chart colors • Shareable File" },
  mod7: { title: "7. Daily Fuel Call Receiving Dashboard", desc: "Fuel call KPIs, charts & call table • Fuel restrictions • Theme & Chart colors • Shareable File" },
  mod5: { title: "5. Sensor Table Builder", desc: "Master Last Update sensors → Door • Plate • Location + every sensor column • choose, edit & download (.xlsx)" }
  };
 
  function switchModule(modId) {
- if (window.AKSB && AKSB.enabled && !AKSB.can(modId)) return;
  document.querySelectorAll('.module-view').forEach(el => el.classList.remove('active'));
  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
  document.getElementById(modId).classList.add('active');
@@ -2468,7 +2356,7 @@ $('thMode').onchange=function(){T.mode=this.value;applyT()};[0,1,2,3].forEach(fu
 $('thFont').onchange=function(){T.font=this.value;applyT()};$('thScale').oninput=function(){T.scale=+this.value;applyT()};$('thDense').onchange=function(){T.dense=+this.value;applyT()};
 $('secIdle').onchange=function(){localStorage.setItem('ak_idle_min',this.value);akArm()};
 $('thPresets').innerHTML=Object.keys(P).map(function(n){return'<div class="grad-swatch" style="background:linear-gradient(135deg,'+P[n][0]+','+P[n][2]+')" onclick="akPreset(\''+n+'\')">'+n+'</div>'}).join('');
-addEventListener('keydown',function(e){if(!e.altKey)return;var k=e.key.toLowerCase();if(/^[1-9]$/.test(k)){if($('mod'+k)){switchModule('mod'+k);e.preventDefault()}}else if(k==='t'){openThemeModal();e.preventDefault()}else if(k==='l'){lockPortalNow();e.preventDefault()}});
+addEventListener('keydown',function(e){if(!e.altKey)return;var k=e.key.toLowerCase();if(k==='1'||k==='2'||k==='3'||k==='4'||k==='5'){switchModule('mod'+k);e.preventDefault()}else if(k==='t'){openThemeModal();e.preventDefault()}else if(k==='l'){lockPortalNow();e.preventDefault()}});
 document.addEventListener('DOMContentLoaded',function(){applyT();logo();loadS();fleetCnt();if(innerWidth<860)$('sidebar').classList.add('collapsed');
  var miss=['XLSX','ExcelJS','pako'].filter(function(n){return!window[n]});if(miss.length){var b=document.createElement('div');b.id='libBanner';b.textContent='Internet needed once: '+miss.join(', ')+' failed to load. Connect and reload (Excel upload/download disabled).';document.body.appendChild(b)}});
 })();
@@ -2964,7 +2852,6 @@ var IX={en:0,hl:1,hi:2,ar:3},LN={en:'English',hl:'Hinglish (Hindi in Roman scrip
 var S={
 hi:["Hi! I am your Ops Assistant. Try: “dark mode”, “open satellite module”, “show not updated”, “export notification”, or search a door/plate number. Mic 🎤 works too.","Assalamu Alaikum! Main aapka Ops Assistant hoon. Try karo: “dark mode”, “satellite module kholo”, “not updated dikhao”, “am here to help!","नमस्ते! मैं आपका ऑप्स असिस्टेंट हूँ। कोशिश करें: “डार्क मोड”, “सैटेलाइट मॉड्यूल खोलो”, “नॉट अपडेटेड दिखाओ”, “नोटिफिकेशन एक्सपोर्ट करो”, या कोई डोर/प्लेट नंबर खोजें। 🎤 भी चलता है।","مرحباً! أنا مساعد العمليات. جرّب: «الوضع الداكن»، «افتح وحدة القمر الصناعي»، «أظهر غير المحدّث»، «صدّر الإشعارات»، أو ابحث برقم الباب/اللوحة. الميكروفون 🎤 متاح أيضاً."],
 who:["This dashboard was designed by Furkan Ahmad, IVMS Coordinator at Al Khaldi Logistics.","Is dashboard ko Furkan Ahmad ne design kiya hai — IVMS Coordinator, Al Khaldi Logistics.","इस डैशबोर्ड को फुरकान अहमद ने डिज़ाइन किया है — IVMS कोऑर्डिनेटर, अल खालदी लॉजिस्टिक्स।","صمّم هذه اللوحة فرقان أحمد، منسّق IVMS في الخالدي للوجستيات."],
-noacc:["You do not have access to that module.","Is module ka access aapko nahi diya gaya.","आपको इस मॉड्यूल का एक्सेस नहीं है।","ليس لديك صلاحية الوصول إلى هذه الوحدة."],
 ok:["Done ✅","Ho gaya ✅","हो गया ✅","تم ✅"],
 mod:["Opened: {0}","Khol diya: {0}","खोला गया: {0}","تم فتح: {0}"],
 theme:["Theme changed: {0}","Theme badal di: {0}","थीम बदली: {0}","تم تغيير المظهر: {0}"],
@@ -3076,15 +2963,11 @@ function parse(raw){
  var tk=toks(t),dg=tk.some(function(x){return/\d/.test(x)});
  if(tk.length&&(T('searchW')||dg||tk.length<4))return[{t:'search',v:tk.join(' '),soft:!(T('searchW')||dg)}];
  return null}
-/* ---- module access (Supabase login) ---- */
-function can(m){return!(window.AKSB&&AKSB.enabled)||AKSB.can(m)}
-var NEEDM={m1tab:'mod1',station:'mod1',g5grp:'mod3',g5flt:'mod3',thr:'mod3',sat:'mod2'};
-function needMod(a){if(a.t==='mod')return a.v;if(a.t==='export')return{notif:'mod1',fuel:'mod1',master:'mod1',sat:'mod2',jmp:'mod4'}[a.v]||'mod3';return NEEDM[a.t]||null}
 /* ---- offline data search ---- */
 function find(tk){
  var q=tk.map(nk).filter(Boolean);if(!q.length)return null;
  var o=[],tot=0,ok=function(s){s=nk(s);return q.every(function(x){return s.indexOf(x)>-1})};
- function sec(n,rows,tx,fm){if(!can({Master:'mod1',Notification:'mod1','Fuel Calling':'mod1','Source File':'mod4'}[n]||'mod3'))return;var r=rows.filter(function(x){return ok(tx(x))});if(r.length){tot+=r.length;o.push({n:n,c:r.length,l:r.slice(0,4).map(fm)})}}
+ function sec(n,rows,tx,fm){var r=rows.filter(function(x){return ok(tx(x))});if(r.length){tot+=r.length;o.push({n:n,c:r.length,l:r.slice(0,4).map(fm)})}}
  var j=function(a){return a.filter(Boolean).join(' • ')};
  sec('Master',m1Master,function(r){return[r.door,r.plate,r.id,r.name,r.project,r.contact].join(' ')},function(r){return j([r.door,r.plate,r.name,r.project,r.contact])});
  sec('Notification',m1NotifRows,function(r){return[r.door,r.plate,r.driverName,r.project,r.eventName,r.location].join(' ')},function(r){return j([r.door,r.plate,r.driverName,r.eventName,r.notifTimeDate,r.location])});
@@ -3093,17 +2976,14 @@ function find(tk){
  sec('Source File',[].slice.call(document.querySelectorAll('#jm_tableBody tr')),function(r){return r.textContent},function(r){return r.textContent.replace(/\s+/g,' ').trim().slice(0,160)});
  return{tot:tot,o:o}}
 function sumLines(){
- var o=[];
- if(can('mod1')){var lt=m1FuelRows.reduce(function(a,r){return a+(parseFloat(r.rawLiters)||0)},0).toFixed(0);o.push(L('sum',[m1Master.length,m1NotifRows.length,m1FuelRows.length,lt]))}
- if(can('mod3')){if(Object.keys(g5Reports).length)G5_KEYS.forEach(function(k){var r=g5Reports[k];if(r)o.push(L('g5l',[G5_CONFIG[k].label,r.stats.total,r.stats.updated,r.stats.notUpdated]))});else o.push(L('nog5'))}
- if(!o.length)o.push(L('noacc'));
+ var lt=m1FuelRows.reduce(function(a,r){return a+(parseFloat(r.rawLiters)||0)},0).toFixed(0),o=[L('sum',[m1Master.length,m1NotifRows.length,m1FuelRows.length,lt])];
+ if(Object.keys(g5Reports).length)G5_KEYS.forEach(function(k){var r=g5Reports[k];if(r)o.push(L('g5l',[G5_CONFIG[k].label,r.stats.total,r.stats.updated,r.stats.notUpdated]))});else o.push(L('nog5'));
  return o}
 /* ---- executor ---- */
 var EXN={notif:'Notification',fuel:'Fuel Calling',master:'Master',sat:'Satellite Report',g5one:'5-Group (current)',g5all:'All 5 Files',g5combined:'5-in-1 Excel',jmp:'Source File'};
 function fire(id,ev){var e=$(id);if(e)e.dispatchEvent(new Event(ev,{bubbles:true}))}
 function run(a){
  var v=a.v;
- var nm=needMod(a);if(nm&&!can(nm))return{m:h(L('noacc'))};
  try{switch(a.t){
  case'help':return{m:h(L('hi'))};
  case'who':return{m:h(L('who'))};
