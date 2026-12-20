@@ -737,7 +737,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <div class="nav-item active" id="nav-mod1" onclick="switchModule('mod1')">
  <div class="nav-icon"><i class="fa-solid fa-bell"></i></div>
  <div class="hide-collapsed">
- <div>1. Notification & Fuel Calling</div>
+ <div>Notification & Fuel Calling</div>
  <div style="font-size:10px;opacity:0.8;font-weight:400;">Events + Diesel Bills + Master</div>
  </div>
  </div>
@@ -745,7 +745,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <div class="nav-item" id="nav-mod2" onclick="switchModule('mod2')">
  <div class="nav-icon"><i class="fa-solid fa-satellite-dish"></i></div>
  <div class="hide-collapsed">
- <div>2. Satellite Signal Follow-Up</div>
+ <div>Satellite Signal Follow-Up</div>
  <div style="font-size:10px;opacity:0.8;font-weight:400;">Day / Night / 24-Hr GSM Check</div>
  </div>
  </div>
@@ -753,7 +753,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <div class="nav-item" id="nav-mod3" onclick="switchModule('mod3')">
  <div class="nav-icon"><i class="fa-solid fa-truck-fast"></i></div>
  <div class="hide-collapsed">
- <div>3. 5-Group Last Update</div>
+ <div>5-Group Last Update</div>
  <div style="font-size:10px;opacity:0.8;font-weight:400;">Fuel, SABIC, Sat, Car, SPP</div>
  </div>
  </div>
@@ -761,7 +761,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <div class="nav-item" id="nav-mod4" onclick="switchModule('mod4')">
  <div class="nav-icon"><i class="fa-solid fa-file-export"></i></div>
  <div class="hide-collapsed">
- <div>4. JMP &rarr; Source File</div>
+ <div>JMP &rarr; Source File</div>
  <div style="font-size:10px;opacity:0.8;font-weight:400;">JMP / ERP export + GPS Movement</div>
  </div>
  </div>
@@ -769,25 +769,32 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <div class="nav-item" id="nav-mod5" onclick="switchModule('mod5')">
  <div class="nav-icon"><i class="fa-solid fa-microchip"></i></div>
  <div class="hide-collapsed">
- <div>5. Sensor Table Builder</div>
+ <div>Sensor Table Builder</div>
  <div style="font-size:10px;opacity:0.8;font-weight:400;">Door • Plate • Location + all sensors</div>
  </div>
  </div>
  <div class="nav-item" id="nav-mod6" onclick="switchModule('mod6')">
 <div class="nav-icon"><i class="fa-solid fa-chart-line"></i></div>
 <div class="hide-collapsed">
-<div>6. Notification Follow-Up</div>
+<div>Notification Follow-Up</div>
 <div style="font-size:10px;opacity:0.8;font-weight:400;">Dashboard • Import → Shareable</div>
 </div>
 </div>
 <div class="nav-item" id="nav-mod7" onclick="switchModule('mod7')">
 <div class="nav-icon"><i class="fa-solid fa-gas-pump"></i></div>
 <div class="hide-collapsed">
-<div>7. Fuel Call Receiving</div>
+<div>Fuel Call Receiving</div>
 <div style="font-size:10px;opacity:0.8;font-weight:400;">Dashboard • Import → Shareable</div>
 </div>
 </div>
-<div class="nav-item" id="nav-adminpanel" style="display:none" onclick="switchModule('adminpanel')">
+<div class="nav-item" id="nav-mod8" onclick="switchModule('mod8')">
+        <div class="nav-icon"><i class="fa-solid fa-id-card"></i></div>
+        <div class="hide-collapsed">
+          <div>Driver Details Search</div>
+          <div style="font-size:10px;opacity:0.8;font-weight:400;">Search • Admin approval • Excel update</div>
+        </div>
+      </div>
+      <div class="nav-item" id="nav-adminpanel" style="display:none" onclick="switchModule('adminpanel')">
 <div class="nav-icon"><i class="fa-solid fa-users-gear"></i></div>
 <div class="hide-collapsed">
 <div>Admin Panel</div>
@@ -811,7 +818,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <div class="top-left">
  <button class="toggle-btn" onclick="document.getElementById('sidebar').classList.toggle('collapsed')" title="Toggle Sidebar">☰</button>
  <div class="active-tool-info">
- <h1 id="topModuleTitle">1. Daily Notification & Diesel Calling Generator</h1>
+ <h1 id="topModuleTitle">Daily Notification & Diesel Calling Generator</h1>
  <p id="topModuleDesc">Master Vehicle Sync (Permanent) • Valid Notification Events • Diesel Fuel Calling (AM/PM & Day/Night Shift)</p>
  </div>
  </div>
@@ -834,7 +841,18 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <!-- =================================================================== -->
  <div class="module-view dash" id="mod6"><iframe id="fr_mod6" class="dash-frame" title="Notification Follow-Up Dashboard" allow="clipboard-write; fullscreen"></iframe></div>
 <div class="module-view dash" id="mod7"><iframe id="fr_mod7" class="dash-frame" title="Daily Fuel Call Receiving Dashboard" allow="clipboard-write; fullscreen"></iframe></div>
-<div class="module-view" id="adminpanel"><div class="card akadm" id="adminRoot" style="padding:16px">Admin panel loads after Supabase login.</div></div>
+<div class="module-view dash" id="mod8"><div style="display:flex;justify-content:flex-end;padding:0 4px 6px"><a href="https://driverdetailsearch2026.oneapp.dev/" target="_blank" rel="noopener" style="font-size:12px;color:inherit;opacity:.8;text-decoration:none"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open in new tab</a></div><iframe id="fr_mod8" class="dash-frame" style="height:calc(100vh - 134px);height:calc(100dvh - 134px)" data-src="https://driverdetailsearch2026.oneapp.dev/" title="Driver Details Search" allow="clipboard-write; fullscreen"></iframe></div>
+<div class="module-view" id="adminpanel"><div class="card akadm" id="adminRoot" style="padding:16px">Admin panel loads after Supabase login.</div><div class="card akadm" id="akDrvCard" style="padding:16px;margin-top:14px">
+<h3 style="margin:0 0 6px"><i class="fa-solid fa-id-card"></i> Driver Final Data <span class="badge" id="akDrvBadge">0 Drivers</span></h3>
+<div id="akDrvInfo" style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:8px">No driver data yet.</div>
+<div class="hint" style="margin-bottom:8px">Driver details ki saari alag-alag files ek saath select karo — final list ban jaayegi, aur (tick ho to) <b>Master Vehicle</b> bhi apne-aap update ho jaayega.</div>
+<input type="file" class="file-box" id="akDrvInput" accept=".xlsx,.xls,.csv" multiple />
+<label style="display:flex;gap:6px;align-items:center;font-size:12px;margin:8px 0"><input type="checkbox" id="akDrvToMaster" checked> Master Vehicle file bhi update karo (same upload se)</label>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="pill-btn success" onclick="akDrvDownload()">Download Final Driver List (.xlsx)</button>
+<button class="pill-btn" onclick="akDrvPushMaster()">Final List &rarr; Master</button>
+<button class="pill-btn" style="color:#dc2626" onclick="akDrvClear()">Clear</button>
+</div></div></div>
 <div class="module-view" id="mod5">
  <div class="card">
   <div class="toolbar">
@@ -1260,14 +1278,15 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  // GLOBAL NAVIGATION & THEME
  // =========================================================================
  const MODULE_INFO = {
- mod1: { title: "1. Daily Notification & Diesel Calling Generator", desc: "Master Vehicle Sync (Permanent) • Valid Notification Events • Diesel Fuel Calling (AM/PM & Day/Night Shift)" },
- mod2: { title: "2. Satellite Signal Follow-Up (24H / Day / Night)", desc: "Hourly GSM Signal Tracking • NOT UPDATE & 2-Hr Median Gap Detection • Color-Coded ExcelJS Export" },
- mod3: { title: "3. 5-Group Fleet Last Update Generator", desc: "Fuel & Water, SABIC, Satellite Trucks, Small Car & SPP Project Automated Status & Sensor Reports" },
- mod4: { title: "4. JMP / ERP Export → Source File Generator", desc: "JMP DETAILS or ERP Source layout • GPS Movement distance & rest matching • 33-column Source File (.xlsx)" },
+ mod1: { title: "Daily Notification & Diesel Calling Generator", desc: "Master Vehicle Sync (Permanent) • Valid Notification Events • Diesel Fuel Calling (AM/PM & Day/Night Shift)" },
+ mod2: { title: "Satellite Signal Follow-Up (24H / Day / Night)", desc: "Hourly GSM Signal Tracking • NOT UPDATE & 2-Hr Median Gap Detection • Color-Coded ExcelJS Export" },
+ mod3: { title: "5-Group Fleet Last Update Generator", desc: "Fuel & Water, SABIC, Satellite Trucks, Small Car & SPP Project Automated Status & Sensor Reports" },
+ mod4: { title: "JMP / ERP Export → Source File Generator", desc: "JMP DETAILS or ERP Source layout • GPS Movement distance & rest matching • 33-column Source File (.xlsx)" },
+ mod8: { title: "Driver Details Search", desc: "Search drivers by ID, door, plate, mobile or name • Call / WhatsApp • Admin: approve users, update data from Excel, download final list" },
  adminpanel: { title: "Admin Panel", desc: "Create users • give each user only the modules they need • activate / deactivate" },
- mod6: { title: "6. Notification Follow-Up Dashboard", desc: "Import notification Excel/CSV • Filters • KPI & charts • Theme, Gradient & Chart colors • Shareable File" },
- mod7: { title: "7. Daily Fuel Call Receiving Dashboard", desc: "Fuel call KPIs, charts & call table • Fuel restrictions • Theme & Chart colors • Shareable File" },
- mod5: { title: "5. Sensor Table Builder", desc: "Master Last Update sensors → Door • Plate • Location + every sensor column • choose, edit & download (.xlsx)" }
+ mod6: { title: "Notification Follow-Up Dashboard", desc: "Import notification Excel/CSV • Filters • KPI & charts • Theme, Gradient & Chart colors • Shareable File" },
+ mod7: { title: "Daily Fuel Call Receiving Dashboard", desc: "Fuel call KPIs, charts & call table • Fuel restrictions • Theme & Chart colors • Shareable File" },
+ mod5: { title: "Sensor Table Builder", desc: "Master Last Update sensors → Door • Plate • Location + every sensor column • choose, edit & download (.xlsx)" }
  };
 
  function switchModule(modId) {
@@ -1279,6 +1298,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  document.getElementById('topModuleTitle').textContent = MODULE_INFO[modId].title;
  document.getElementById('topModuleDesc').textContent = MODULE_INFO[modId].desc;
  if (typeof loadDashFrame === 'function') loadDashFrame(modId);
+ var _f = document.getElementById('fr_' + modId); if (_f && _f.dataset.src && !_f.getAttribute('src')) _f.src = _f.dataset.src;
  }
 
  function openThemeModal() { document.getElementById('themeModal').classList.add('open'); }
@@ -1437,6 +1457,94 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  };
  reader.readAsArrayBuffer(file);
  });
+
+
+ // ===== ADMIN: DRIVER FINAL DATA (one upload -> Final list + Master) =====
+ const AK_DRV_KEY = 'ak_driver_final_v1';
+ let akDrv = [];
+ try { akDrv = JSON.parse(localStorage.getItem(AK_DRV_KEY) || '[]') || []; } catch (e) { akDrv = []; }
+ const AK_DRV_ALIAS = {
+  door: ['doorno','door','doornumber','doorid'],
+  plate: ['plate','plateno','platenumber','vehicleplate','plateno'],
+  id: ['id','driverid','empid','employeeid','employeeno','empno'],
+  name: ['name','driver','drivername','employeename','drivernameemp'],
+  project: ['project','projectname'],
+  contact: ['contact','mobileno','mobile','mobilenumber','phone','contactno','phoneno']
+ };
+ const akDrvN = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+ function akDrvParse(rows) {
+  const out = [];
+  rows.forEach(r => {
+   const o = { door: '', plate: '', id: '', name: '', project: '', contact: '', extra: {} };
+   Object.keys(r).forEach(k => {
+    const nk = akDrvN(k), v = String(r[k] == null ? '' : r[k]).trim();
+    if (!nk || v === '') return;
+    const f = Object.keys(AK_DRV_ALIAS).find(x => AK_DRV_ALIAS[x].includes(nk));
+    if (f) { if (!o[f]) o[f] = v; } else o.extra[String(k).trim()] = v;
+   });
+   if (o.door || o.plate || o.id || o.name) out.push(o);
+  });
+  return out;
+ }
+ function akDrvKey(o) { return normKey(o.door) || normKey(o.plate) || ('id:' + akDrvN(o.id)); }
+ function akDrvSave() { try { localStorage.setItem(AK_DRV_KEY, JSON.stringify(akDrv)); } catch (e) { toast('Browser storage full - list download kar lo'); } }
+ function akDrvRender(msg) {
+  const b = document.getElementById('akDrvBadge'); if (!b) return;
+  b.textContent = akDrv.length + ' Drivers'; b.className = akDrv.length ? 'badge ok' : 'badge';
+  document.getElementById('akDrvInfo').textContent = msg || (akDrv.length ? akDrv.length + ' rows in final list' : 'No driver data yet.');
+ }
+ function akDrvPushMaster() {
+  let add = 0, upd = 0;
+  akDrv.forEach(o => {
+   if (!o.door && !o.plate) return;
+   const m = findM1Master(o.door, o.plate);
+   if (m) { ['door','plate','id','name','project','contact'].forEach(f => { if (o[f]) m[f] = o[f]; }); upd++; }
+   else { m1Master.push({ door: o.door, plate: o.plate, id: o.id, name: o.name, project: o.project, contact: o.contact }); add++; }
+  });
+  persistM1Master(m1Master, 'Admin Driver Final Data');
+  updateM1MasterUI({ fileName: 'Admin Driver Final Data', updatedAt: new Date().toLocaleString() });
+  renderM1MasterTable();
+  if (m1NotifRows.length) reMatchM1Notif();
+  if (m1FuelRows.length) reMatchM1Fuel();
+  toast('Master updated: ' + upd + ' updated, ' + add + ' new');
+ }
+ function akDrvDownload() {
+  if (!akDrv.length) { toast('Pehle driver files upload karo'); return; }
+  const extras = []; akDrv.forEach(o => Object.keys(o.extra || {}).forEach(k => { if (!extras.includes(k)) extras.push(k); }));
+  const rows = akDrv.map(o => { const r = { 'DOOR NO.': o.door, 'PLATE': o.plate, 'ID': o.id, 'NAME': o.name, 'PROJECT': o.project, 'CONTACT': o.contact }; extras.forEach(k => r[k] = (o.extra || {})[k] || ''); return r; });
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'FINAL');
+  XLSX.writeFile(wb, 'FINAL_DRIVER_LIST_' + todayStr() + '.xlsx');
+ }
+ function akDrvClear() { if (!confirm('Final driver list clear karni hai? (Master delete nahi hoga)')) return; akDrv = []; akDrvSave(); akDrvRender(); }
+ (function () {
+  const wire = () => {
+   const inp = document.getElementById('akDrvInput'); if (!inp) return;
+   akDrvRender();
+   inp.addEventListener('change', async e => {
+    const files = [...e.target.files]; if (!files.length) return;
+    const map = new Map(akDrv.map(o => [akDrvKey(o), o]));
+    let n = 0;
+    for (const f of files) {
+     try {
+      const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+      const sn = wb.SheetNames.includes('-$-') ? '-$-' : wb.SheetNames[0];
+      akDrvParse(XLSX.utils.sheet_to_json(wb.Sheets[sn], { defval: '' })).forEach(o => {
+       const k = akDrvKey(o), ex = map.get(k);
+       if (ex) { ['door','plate','id','name','project','contact'].forEach(x => { if (o[x]) ex[x] = o[x]; }); Object.assign(ex.extra, o.extra); }
+       else map.set(k, o);
+       n++;
+      });
+     } catch (err) { toast('Error: ' + f.name); }
+    }
+    akDrv = [...map.values()]; akDrvSave();
+    akDrvRender(files.length + ' file(s), ' + n + ' rows read -> ' + akDrv.length + ' in final list');
+    if (document.getElementById('akDrvToMaster').checked) akDrvPushMaster();
+    inp.value = '';
+   });
+  };
+  if (document.readyState !== 'loading') wire(); else document.addEventListener('DOMContentLoaded', wire);
+ })();
 
  function renderM1MasterTable() {
  const q = (document.getElementById('m1MasterSearch').value || '').toLowerCase();
