@@ -737,7 +737,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <div class="nav-item active" id="nav-mod1" onclick="switchModule('mod1')">
  <div class="nav-icon"><i class="fa-solid fa-bell"></i></div>
  <div class="hide-collapsed">
- <div>Notification & Fuel Calling</div>
+ <div>1. Notification & Fuel Calling</div>
  <div style="font-size:10px;opacity:0.8;font-weight:400;">Events + Diesel Bills + Master</div>
  </div>
  </div>
@@ -745,7 +745,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <div class="nav-item" id="nav-mod2" onclick="switchModule('mod2')">
  <div class="nav-icon"><i class="fa-solid fa-satellite-dish"></i></div>
  <div class="hide-collapsed">
- <div>Satellite Signal Follow-Up</div>
+ <div>2. Satellite Signal Follow-Up</div>
  <div style="font-size:10px;opacity:0.8;font-weight:400;">Day / Night / 24-Hr GSM Check</div>
  </div>
  </div>
@@ -753,7 +753,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <div class="nav-item" id="nav-mod3" onclick="switchModule('mod3')">
  <div class="nav-icon"><i class="fa-solid fa-truck-fast"></i></div>
  <div class="hide-collapsed">
- <div>5-Group Last Update</div>
+ <div>3. 5-Group Last Update</div>
  <div style="font-size:10px;opacity:0.8;font-weight:400;">Fuel, SABIC, Sat, Car, SPP</div>
  </div>
  </div>
@@ -761,7 +761,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <div class="nav-item" id="nav-mod4" onclick="switchModule('mod4')">
  <div class="nav-icon"><i class="fa-solid fa-file-export"></i></div>
  <div class="hide-collapsed">
- <div>JMP &rarr; Source File</div>
+ <div>4. JMP &rarr; Source File</div>
  <div style="font-size:10px;opacity:0.8;font-weight:400;">JMP / ERP export + GPS Movement</div>
  </div>
  </div>
@@ -769,32 +769,25 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <div class="nav-item" id="nav-mod5" onclick="switchModule('mod5')">
  <div class="nav-icon"><i class="fa-solid fa-microchip"></i></div>
  <div class="hide-collapsed">
- <div>Sensor Table Builder</div>
+ <div>5. Sensor Table Builder</div>
  <div style="font-size:10px;opacity:0.8;font-weight:400;">Door • Plate • Location + all sensors</div>
  </div>
  </div>
  <div class="nav-item" id="nav-mod6" onclick="switchModule('mod6')">
 <div class="nav-icon"><i class="fa-solid fa-chart-line"></i></div>
 <div class="hide-collapsed">
-<div>Notification Follow-Up</div>
+<div>6. Notification Follow-Up</div>
 <div style="font-size:10px;opacity:0.8;font-weight:400;">Dashboard • Import → Shareable</div>
 </div>
 </div>
 <div class="nav-item" id="nav-mod7" onclick="switchModule('mod7')">
 <div class="nav-icon"><i class="fa-solid fa-gas-pump"></i></div>
 <div class="hide-collapsed">
-<div>Fuel Call Receiving</div>
+<div>7. Fuel Call Receiving</div>
 <div style="font-size:10px;opacity:0.8;font-weight:400;">Dashboard • Import → Shareable</div>
 </div>
 </div>
-<div class="nav-item" id="nav-mod8" onclick="switchModule('mod8')">
-        <div class="nav-icon"><i class="fa-solid fa-id-card"></i></div>
-        <div class="hide-collapsed">
-          <div>Driver Details Search</div>
-          <div style="font-size:10px;opacity:0.8;font-weight:400;">Search • Admin approval • Excel update</div>
-        </div>
-      </div>
-      <div class="nav-item" id="nav-adminpanel" style="display:none" onclick="switchModule('adminpanel')">
+<div class="nav-item" id="nav-adminpanel" style="display:none" onclick="switchModule('adminpanel')">
 <div class="nav-icon"><i class="fa-solid fa-users-gear"></i></div>
 <div class="hide-collapsed">
 <div>Admin Panel</div>
@@ -818,7 +811,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <div class="top-left">
  <button class="toggle-btn" onclick="document.getElementById('sidebar').classList.toggle('collapsed')" title="Toggle Sidebar">☰</button>
  <div class="active-tool-info">
- <h1 id="topModuleTitle">Daily Notification & Diesel Calling Generator</h1>
+ <h1 id="topModuleTitle">1. Daily Notification & Diesel Calling Generator</h1>
  <p id="topModuleDesc">Master Vehicle Sync (Permanent) • Valid Notification Events • Diesel Fuel Calling (AM/PM & Day/Night Shift)</p>
  </div>
  </div>
@@ -841,18 +834,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <!-- =================================================================== -->
  <div class="module-view dash" id="mod6"><iframe id="fr_mod6" class="dash-frame" title="Notification Follow-Up Dashboard" allow="clipboard-write; fullscreen"></iframe></div>
 <div class="module-view dash" id="mod7"><iframe id="fr_mod7" class="dash-frame" title="Daily Fuel Call Receiving Dashboard" allow="clipboard-write; fullscreen"></iframe></div>
-<div class="module-view dash" id="mod8"><div style="display:flex;justify-content:flex-end;padding:0 4px 6px"><a href="https://driverdetailsearch2026.oneapp.dev/" target="_blank" rel="noopener" style="font-size:12px;color:inherit;opacity:.8;text-decoration:none"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open in new tab</a></div><iframe id="fr_mod8" class="dash-frame" style="height:calc(100vh - 134px);height:calc(100dvh - 134px)" data-src="https://driverdetailsearch2026.oneapp.dev/" title="Driver Details Search" allow="clipboard-write; fullscreen"></iframe></div>
-<div class="module-view" id="adminpanel"><div class="card akadm" id="adminRoot" style="padding:16px">Admin panel loads after Supabase login.</div><div class="card akadm" id="akDrvCard" style="padding:16px;margin-top:14px">
-<h3 style="margin:0 0 6px"><i class="fa-solid fa-id-card"></i> Driver Final Data <span class="badge" id="akDrvBadge">0 Drivers</span></h3>
-<div id="akDrvInfo" style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:8px">No driver data yet.</div>
-<div class="hint" style="margin-bottom:8px">Driver details ki saari alag-alag files ek saath select karo — final list ban jaayegi, aur (tick ho to) <b>Master Vehicle</b> bhi apne-aap update ho jaayega.</div>
-<input type="file" class="file-box" id="akDrvInput" accept=".xlsx,.xls,.csv" multiple />
-<label style="display:flex;gap:6px;align-items:center;font-size:12px;margin:8px 0"><input type="checkbox" id="akDrvToMaster" checked> Master Vehicle file bhi update karo (same upload se)</label>
-<div style="display:flex;gap:8px;flex-wrap:wrap">
-<button class="pill-btn success" onclick="akDrvDownload()">Download Final Driver List (.xlsx)</button>
-<button class="pill-btn" onclick="akDrvPushMaster()">Final List &rarr; Master</button>
-<button class="pill-btn" style="color:#dc2626" onclick="akDrvClear()">Clear</button>
-</div></div></div>
+<div class="module-view" id="adminpanel"><div class="card akadm" id="adminRoot" style="padding:16px">Admin panel loads after Supabase login.</div></div>
 <div class="module-view" id="mod5">
  <div class="card">
   <div class="toolbar">
@@ -1077,10 +1059,13 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <button class="pill-btn" onclick="openG5Modal()">
  <i class="fa-solid fa-pen-to-square"></i> Edit Vehicle Lists (<span id="g5TotalSavedBadge">0</span>)
  </button>
+ <button class="pill-btn primary" onclick="openG5NewGroup()" title="Naya project / group add karo">
+ <i class="fa-solid fa-plus"></i> Add New Group
+ </button>
  </div>
  <div class="toolbar-right">
- <button class="pill-btn success" id="g5BtnAll5" disabled onclick="downloadG5All5()"><i class="fa-solid fa-file-arrow-down"></i> Download All 5 Files</button>
- <button class="pill-btn primary" id="g5BtnCombined" disabled onclick="downloadG5Combined()"><i class="fa-solid fa-layer-group"></i> 5-in-1 Excel</button>
+ <button class="pill-btn success" id="g5BtnAll5" disabled onclick="downloadG5All5()"><i class="fa-solid fa-file-arrow-down"></i> <span id="g5LblAll">Download All 5 Files</span></button>
+ <button class="pill-btn primary" id="g5BtnCombined" disabled onclick="downloadG5Combined()"><i class="fa-solid fa-layer-group"></i> <span id="g5LblComb">5-in-1 Excel</span></button>
  </div>
  </div>
 
@@ -1197,7 +1182,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <div class="modal-backdrop" id="g5Modal">
  <div class="modal-box">
  <div class="modal-header">
- <h3>5-Group Vehicle List Manager</h3>
+ <h3>Group Vehicle List Manager</h3>
  <button class="pill-btn" onclick="closeModal('g5Modal')">✕</button>
  </div>
  <div class="modal-body">
@@ -1210,6 +1195,10 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <input type="file" accept=".xlsx,.xls,.csv,.txt" style="display:none;" onchange="importG5GroupFile(event)" />
  </label>
  <button class="pill-btn" onclick="clearG5SingleGroup()">Clear List</button>
+ <span id="g5CustomBtns" style="display:none;gap:6px;">
+ <button class="pill-btn" onclick="renameG5Group()"><i class="fa-solid fa-pen"></i> Rename</button>
+ <button class="pill-btn" style="color:#dc2626;" onclick="deleteG5Group()"><i class="fa-solid fa-trash"></i> Delete Group</button>
+ </span>
  </div>
  </div>
  <div style="display:flex;gap:8px;margin-bottom:10px;">
@@ -1220,6 +1209,28 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  </div>
  </div>
  <div id="g5ChipsBox" style="max-height:220px;overflow-y:auto;padding:10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;display:flex;flex-wrap:wrap;gap:6px;"></div>
+ </div>
+ </div>
+ </div>
+
+<!-- MODAL: ADD NEW GROUP (Module 3) -->
+ <div class="modal-backdrop" id="g5NewModal">
+ <div class="modal-box" style="max-width:520px;">
+ <div class="modal-header">
+ <h3>Add New Group / Project</h3>
+ <button class="pill-btn" onclick="closeModal('g5NewModal')">&#10005;</button>
+ </div>
+ <div class="modal-body">
+ <label style="font-size:12px;font-weight:700;">Group / Project Name</label>
+ <input type="text" id="g5NewName" class="ctrl-input" maxlength="40" style="width:100%;margin:4px 0 10px;" placeholder="e.g. Aramco Project" oninput="g5NewPreview()" onkeydown="if(event.key==='Enter'){event.preventDefault();createG5Group();}" />
+ <label style="font-size:12px;font-weight:700;">Vehicles (optional)</label>
+ <textarea id="g5NewUnits" rows="4" class="ctrl-input" style="width:100%;margin:4px 0 6px;font-family:monospace;" placeholder="Vehicle units paste karo (one per line ya comma separated). Baad mein bhi add kar sakte ho."></textarea>
+ <div class="hint" style="margin:0 0 4px;">Excel file name: <b id="g5NewFile">-</b></div>
+ <div class="hint" style="margin:0;">Report format Fuel / SABIC / SPP jaisa hi hoga (Unit, Last Update, Update Status, Remark, Reason, Action, Acc, Battery).</div>
+ <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+ <button class="pill-btn" onclick="closeModal('g5NewModal')">Cancel</button>
+ <button class="pill-btn success" onclick="createG5Group()"><i class="fa-solid fa-plus"></i> Create Group</button>
+ </div>
  </div>
  </div>
  </div>
@@ -1249,15 +1260,14 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  // GLOBAL NAVIGATION & THEME
  // =========================================================================
  const MODULE_INFO = {
- mod1: { title: "Daily Notification & Diesel Calling Generator", desc: "Master Vehicle Sync (Permanent) • Valid Notification Events • Diesel Fuel Calling (AM/PM & Day/Night Shift)" },
- mod2: { title: "Satellite Signal Follow-Up (24H / Day / Night)", desc: "Hourly GSM Signal Tracking • NOT UPDATE & 2-Hr Median Gap Detection • Color-Coded ExcelJS Export" },
- mod3: { title: "5-Group Fleet Last Update Generator", desc: "Fuel & Water, SABIC, Satellite Trucks, Small Car & SPP Project Automated Status & Sensor Reports" },
- mod4: { title: "JMP / ERP Export → Source File Generator", desc: "JMP DETAILS or ERP Source layout • GPS Movement distance & rest matching • 33-column Source File (.xlsx)" },
- mod8: { title: "Driver Details Search", desc: "Search drivers by ID, door, plate, mobile or name • Call / WhatsApp • Admin: approve users, update data from Excel, download final list" },
+ mod1: { title: "1. Daily Notification & Diesel Calling Generator", desc: "Master Vehicle Sync (Permanent) • Valid Notification Events • Diesel Fuel Calling (AM/PM & Day/Night Shift)" },
+ mod2: { title: "2. Satellite Signal Follow-Up (24H / Day / Night)", desc: "Hourly GSM Signal Tracking • NOT UPDATE & 2-Hr Median Gap Detection • Color-Coded ExcelJS Export" },
+ mod3: { title: "3. 5-Group Fleet Last Update Generator", desc: "Fuel & Water, SABIC, Satellite Trucks, Small Car & SPP Project Automated Status & Sensor Reports" },
+ mod4: { title: "4. JMP / ERP Export → Source File Generator", desc: "JMP DETAILS or ERP Source layout • GPS Movement distance & rest matching • 33-column Source File (.xlsx)" },
  adminpanel: { title: "Admin Panel", desc: "Create users • give each user only the modules they need • activate / deactivate" },
- mod6: { title: "Notification Follow-Up Dashboard", desc: "Import notification Excel/CSV • Filters • KPI & charts • Theme, Gradient & Chart colors • Shareable File" },
- mod7: { title: "Daily Fuel Call Receiving Dashboard", desc: "Fuel call KPIs, charts & call table • Fuel restrictions • Theme & Chart colors • Shareable File" },
- mod5: { title: "Sensor Table Builder", desc: "Master Last Update sensors → Door • Plate • Location + every sensor column • choose, edit & download (.xlsx)" }
+ mod6: { title: "6. Notification Follow-Up Dashboard", desc: "Import notification Excel/CSV • Filters • KPI & charts • Theme, Gradient & Chart colors • Shareable File" },
+ mod7: { title: "7. Daily Fuel Call Receiving Dashboard", desc: "Fuel call KPIs, charts & call table • Fuel restrictions • Theme & Chart colors • Shareable File" },
+ mod5: { title: "5. Sensor Table Builder", desc: "Master Last Update sensors → Door • Plate • Location + every sensor column • choose, edit & download (.xlsx)" }
  };
 
  function switchModule(modId) {
@@ -1269,7 +1279,6 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  document.getElementById('topModuleTitle').textContent = MODULE_INFO[modId].title;
  document.getElementById('topModuleDesc').textContent = MODULE_INFO[modId].desc;
  if (typeof loadDashFrame === 'function') loadDashFrame(modId);
- var _f = document.getElementById('fr_' + modId); if (_f && _f.dataset.src && !_f.getAttribute('src')) _f.src = _f.dataset.src;
  }
 
  function openThemeModal() { document.getElementById('themeModal').classList.add('open'); }
@@ -1428,94 +1437,6 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  };
  reader.readAsArrayBuffer(file);
  });
-
-
- // ===== ADMIN: DRIVER FINAL DATA (one upload -> Final list + Master) =====
- const AK_DRV_KEY = 'ak_driver_final_v1';
- let akDrv = [];
- try { akDrv = JSON.parse(localStorage.getItem(AK_DRV_KEY) || '[]') || []; } catch (e) { akDrv = []; }
- const AK_DRV_ALIAS = {
-  door: ['doorno','door','doornumber','doorid'],
-  plate: ['plate','plateno','platenumber','vehicleplate','plateno'],
-  id: ['id','driverid','empid','employeeid','employeeno','empno'],
-  name: ['name','driver','drivername','employeename','drivernameemp'],
-  project: ['project','projectname'],
-  contact: ['contact','mobileno','mobile','mobilenumber','phone','contactno','phoneno']
- };
- const akDrvN = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
- function akDrvParse(rows) {
-  const out = [];
-  rows.forEach(r => {
-   const o = { door: '', plate: '', id: '', name: '', project: '', contact: '', extra: {} };
-   Object.keys(r).forEach(k => {
-    const nk = akDrvN(k), v = String(r[k] == null ? '' : r[k]).trim();
-    if (!nk || v === '') return;
-    const f = Object.keys(AK_DRV_ALIAS).find(x => AK_DRV_ALIAS[x].includes(nk));
-    if (f) { if (!o[f]) o[f] = v; } else o.extra[String(k).trim()] = v;
-   });
-   if (o.door || o.plate || o.id || o.name) out.push(o);
-  });
-  return out;
- }
- function akDrvKey(o) { return normKey(o.door) || normKey(o.plate) || ('id:' + akDrvN(o.id)); }
- function akDrvSave() { try { localStorage.setItem(AK_DRV_KEY, JSON.stringify(akDrv)); } catch (e) { toast('Browser storage full - list download kar lo'); } }
- function akDrvRender(msg) {
-  const b = document.getElementById('akDrvBadge'); if (!b) return;
-  b.textContent = akDrv.length + ' Drivers'; b.className = akDrv.length ? 'badge ok' : 'badge';
-  document.getElementById('akDrvInfo').textContent = msg || (akDrv.length ? akDrv.length + ' rows in final list' : 'No driver data yet.');
- }
- function akDrvPushMaster() {
-  let add = 0, upd = 0;
-  akDrv.forEach(o => {
-   if (!o.door && !o.plate) return;
-   const m = findM1Master(o.door, o.plate);
-   if (m) { ['door','plate','id','name','project','contact'].forEach(f => { if (o[f]) m[f] = o[f]; }); upd++; }
-   else { m1Master.push({ door: o.door, plate: o.plate, id: o.id, name: o.name, project: o.project, contact: o.contact }); add++; }
-  });
-  persistM1Master(m1Master, 'Admin Driver Final Data');
-  updateM1MasterUI({ fileName: 'Admin Driver Final Data', updatedAt: new Date().toLocaleString() });
-  renderM1MasterTable();
-  if (m1NotifRows.length) reMatchM1Notif();
-  if (m1FuelRows.length) reMatchM1Fuel();
-  toast('Master updated: ' + upd + ' updated, ' + add + ' new');
- }
- function akDrvDownload() {
-  if (!akDrv.length) { toast('Pehle driver files upload karo'); return; }
-  const extras = []; akDrv.forEach(o => Object.keys(o.extra || {}).forEach(k => { if (!extras.includes(k)) extras.push(k); }));
-  const rows = akDrv.map(o => { const r = { 'DOOR NO.': o.door, 'PLATE': o.plate, 'ID': o.id, 'NAME': o.name, 'PROJECT': o.project, 'CONTACT': o.contact }; extras.forEach(k => r[k] = (o.extra || {})[k] || ''); return r; });
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'FINAL');
-  XLSX.writeFile(wb, 'FINAL_DRIVER_LIST_' + todayStr() + '.xlsx');
- }
- function akDrvClear() { if (!confirm('Final driver list clear karni hai? (Master delete nahi hoga)')) return; akDrv = []; akDrvSave(); akDrvRender(); }
- (function () {
-  const wire = () => {
-   const inp = document.getElementById('akDrvInput'); if (!inp) return;
-   akDrvRender();
-   inp.addEventListener('change', async e => {
-    const files = [...e.target.files]; if (!files.length) return;
-    const map = new Map(akDrv.map(o => [akDrvKey(o), o]));
-    let n = 0;
-    for (const f of files) {
-     try {
-      const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
-      const sn = wb.SheetNames.includes('-$-') ? '-$-' : wb.SheetNames[0];
-      akDrvParse(XLSX.utils.sheet_to_json(wb.Sheets[sn], { defval: '' })).forEach(o => {
-       const k = akDrvKey(o), ex = map.get(k);
-       if (ex) { ['door','plate','id','name','project','contact'].forEach(x => { if (o[x]) ex[x] = o[x]; }); Object.assign(ex.extra, o.extra); }
-       else map.set(k, o);
-       n++;
-      });
-     } catch (err) { toast('Error: ' + f.name); }
-    }
-    akDrv = [...map.values()]; akDrvSave();
-    akDrvRender(files.length + ' file(s), ' + n + ' rows read -> ' + akDrv.length + ' in final list');
-    if (document.getElementById('akDrvToMaster').checked) akDrvPushMaster();
-    inp.value = '';
-   });
-  };
-  if (document.readyState !== 'loading') wire(); else document.addEventListener('DOMContentLoaded', wire);
- })();
 
  function renderM1MasterTable() {
  const q = (document.getElementById('m1MasterSearch').value || '').toLowerCase();
@@ -2148,7 +2069,106 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  let g5RefTs = null, g5RefDateStr = '', g5Reports = {};
  let g5ActiveKey = 'Fuel_Water', g5Filter = 'ALL', g5ModalKey = 'Fuel_Water';
 
+ // ---- Custom (user-added) groups: saved separately, plugged into G5_KEYS / G5_CONFIG ----
+ const G5_CUSTOM_STORAGE = 'alkhaldi_fleet_5groups_custom_v1';
+ const G5_DEFAULT_HEADERS = G5_CONFIG.SPP.headers.slice();
+
+ function g5SanLabel(s) { return String(s || '').replace(/[<>&"'`\\\/:*?\[\]|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40); }
+ function g5FileFor(label) { return label + ' Update.xlsx'; }
+ function g5UniqueSheet(label, selfKey) {
+ let sh = label.slice(0, 31), n = 2;
+ const used = () => G5_KEYS.some(k => k !== selfKey && String(G5_CONFIG[k].sheetName).toLowerCase() === sh.toLowerCase());
+ while (used()) { const suf = ' ' + (n++); sh = label.slice(0, 31 - suf.length) + suf; }
+ return sh;
+ }
+ function registerG5Custom(c) {
+ if (!c || !c.key || !c.label || G5_KEYS.includes(c.key)) return;
+ G5_CONFIG[c.key] = { key: c.key, label: c.label, fileName: c.fileName || g5FileFor(c.label), sheetName: c.sheetName || g5UniqueSheet(c.label, c.key), headers: G5_DEFAULT_HEADERS.slice(), custom: true };
+ G5_KEYS.push(c.key);
+ if (!Array.isArray(g5Lists[c.key])) g5Lists[c.key] = [];
+ }
+ function loadG5Custom() {
+ try {
+ const a = JSON.parse(localStorage.getItem(G5_CUSTOM_STORAGE) || '[]');
+ if (Array.isArray(a)) a.forEach(registerG5Custom);
+ } catch (e) {}
+ }
+ function saveG5Custom() {
+ const arr = G5_KEYS.filter(k => G5_CONFIG[k].custom).map(k => ({ key: k, label: G5_CONFIG[k].label, fileName: G5_CONFIG[k].fileName, sheetName: G5_CONFIG[k].sheetName }));
+ try { localStorage.setItem(G5_CUSTOM_STORAGE, JSON.stringify(arr)); } catch (e) {}
+ }
+ function g5CustomMatch(str) {
+ const s = String(str || '').toLowerCase();
+ let best = null;
+ G5_KEYS.forEach(k => {
+ const c = G5_CONFIG[k];
+ if (!c.custom) return;
+ const lb = c.label.toLowerCase();
+ if (lb.length >= 3 && s.includes(lb) && (!best || lb.length > G5_CONFIG[best].label.length)) best = k;
+ });
+ return best;
+ }
+ function g5UpdateLabels() {
+ const n = G5_KEYS.length, a = document.getElementById('g5LblAll'), b = document.getElementById('g5LblComb');
+ if (a) a.textContent = `Download All ${n} Files`;
+ if (b) b.textContent = `${n}-in-1 Excel`;
+ }
+ function g5RefreshAll() {
+ updateG5SavedBadge(); renderG5Kpis(); renderG5Tabs(); renderG5Table();
+ if (document.getElementById('g5Modal').classList.contains('open')) renderG5Modal();
+ reprocessG5();
+ }
+ function openG5NewGroup() {
+ document.getElementById('g5NewName').value = '';
+ document.getElementById('g5NewUnits').value = '';
+ g5NewPreview();
+ document.getElementById('g5NewModal').classList.add('open');
+ setTimeout(() => document.getElementById('g5NewName').focus(), 60);
+ }
+ function g5NewPreview() {
+ const l = g5SanLabel(document.getElementById('g5NewName').value);
+ document.getElementById('g5NewFile').textContent = l ? g5FileFor(l) : '-';
+ }
+ function createG5Group() {
+ const label = g5SanLabel(document.getElementById('g5NewName').value);
+ if (!label) return toast('Group ka naam likho.');
+ if (G5_KEYS.some(k => G5_CONFIG[k].label.toLowerCase() === label.toLowerCase())) return toast('Ye group pehle se hai: ' + label);
+ const base = 'C_' + (label.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'Group');
+ let key = base, n = 2;
+ while (G5_KEYS.includes(key) || g5Lists[key] !== undefined) key = base + '_' + (n++);
+ registerG5Custom({ key, label, fileName: g5FileFor(label), sheetName: g5UniqueSheet(label, key) });
+ const tokens = document.getElementById('g5NewUnits').value.split(/[\r\n\t,]+/).map(x => x.trim()).filter(Boolean);
+ g5Lists[key] = [...new Set(tokens)];
+ saveG5Custom(); saveG5Lists();
+ g5ActiveKey = key; g5ModalKey = key;
+ closeModal('g5NewModal');
+ g5RefreshAll();
+ toast(`Group "${label}" add ho gaya${tokens.length ? ' (' + g5Lists[key].length + ' vehicles)' : ''}.`);
+ if (!tokens.length && !document.getElementById('g5Modal').classList.contains('open')) openG5Modal(key);
+ }
+ function renameG5Group() {
+ const k = g5ModalKey, c = G5_CONFIG[k];
+ if (!c || !c.custom) return;
+ const nv = g5SanLabel(prompt('Group ka naya naam:', c.label) || '');
+ if (!nv || nv === c.label) return;
+ if (G5_KEYS.some(x => x !== k && G5_CONFIG[x].label.toLowerCase() === nv.toLowerCase())) return toast('Ye naam pehle se hai: ' + nv);
+ c.label = nv; c.fileName = g5FileFor(nv); c.sheetName = g5UniqueSheet(nv, k);
+ saveG5Custom(); g5RefreshAll(); toast('Group rename ho gaya.');
+ }
+ function deleteG5Group() {
+ const k = g5ModalKey, c = G5_CONFIG[k];
+ if (!c || !c.custom) return;
+ if (!confirm(`"${c.label}" group aur uski ${(g5Lists[k] || []).length} vehicles delete karni hain?`)) return;
+ const i = G5_KEYS.indexOf(k); if (i > -1) G5_KEYS.splice(i, 1);
+ delete G5_CONFIG[k]; delete g5Lists[k]; delete g5Reports[k];
+ saveG5Custom(); saveG5Lists();
+ if (g5ActiveKey === k) g5ActiveKey = G5_KEYS[0];
+ g5ModalKey = g5ActiveKey;
+ g5RefreshAll(); toast('Group delete ho gaya.');
+ }
+
  function loadG5Lists() {
+ loadG5Custom();
  try {
  const s = localStorage.getItem(G5_STORAGE);
  if (s) g5Lists = { ...g5Lists, ...JSON.parse(s) };
@@ -2271,7 +2291,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  if (G5_KEYS.reduce((a, k) => a + g5Lists[k].length, 0) === 0 && g5WialonGroups.size > 0) {
  g5WialonGroups.forEach((units, gName) => {
  const gl = gName.toLowerCase();
- let target = gl.includes('fuel') || gl.includes('water') ? 'Fuel_Water' : gl.includes('sabic') ? 'SABIC' : gl.includes('sat') ? 'Satellite' : gl.includes('small') || gl.includes('car') ? 'Small_Car' : gl.includes('spp') ? 'SPP' : null;
+ let target = g5CustomMatch(gl) || (gl.includes('fuel') || gl.includes('water') ? 'Fuel_Water' : gl.includes('sabic') ? 'SABIC' : gl.includes('sat') ? 'Satellite' : gl.includes('small') || gl.includes('car') ? 'Small_Car' : gl.includes('spp') ? 'SPP' : null);
  if (target) g5Lists[target] = [...new Set([...g5Lists[target], ...units])];
  });
  saveG5Lists();
@@ -2343,7 +2363,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  const notU = rep ? rep.stats.notUpdated : '-';
  const upd = rep ? rep.stats.updated : '-';
  return `
- <div class="kpi-grad ${grads[idx]}" style="cursor:pointer;outline:${g5ActiveKey===k?'3px solid #fff':'none'}" onclick="g5ActiveKey='${k}';renderG5Kpis();renderG5Tabs();renderG5Table();">
+ <div class="kpi-grad ${grads[idx % grads.length]}" style="cursor:pointer;outline:${g5ActiveKey===k?'3px solid #fff':'none'}" onclick="g5ActiveKey='${k}';renderG5Kpis();renderG5Tabs();renderG5Table();">
  <h4>${G5_CONFIG[k].label} (${tot})</h4>
  <div class="num">${notU} <span style="font-size:12px;font-weight:600;">Not Upd</span></div>
  <p>Updated: ${upd}</p>
@@ -2357,8 +2377,9 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <button class="pill-btn ${g5ActiveKey===k?'primary':''}" onclick="g5ActiveKey='${k}';renderG5Kpis();renderG5Tabs();renderG5Table();">
  ${G5_CONFIG[k].label} (${(g5Lists[k]||[]).length})
  </button>
- `).join('');
+ `).join('') + `<button class="pill-btn success" onclick="openG5NewGroup()" title="Naya group add karo"><i class="fa-solid fa-plus"></i> New Group</button>`;
  document.getElementById('g5BtnCurrent').textContent = `Download ${G5_CONFIG[g5ActiveKey].fileName}`;
+ g5UpdateLabels();
  }
 
  function setG5Filter(f) {
@@ -2444,7 +2465,8 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <button class="pill-btn ${g5ModalKey===k?'primary':''}" onclick="g5ModalKey='${k}';renderG5Modal();">
  ${G5_CONFIG[k].label} (${(g5Lists[k]||[]).length})
  </button>
- `).join('');
+ `).join('') + `<button class="pill-btn success" onclick="openG5NewGroup()"><i class="fa-solid fa-plus"></i> New Group</button>`;
+ document.getElementById('g5CustomBtns').style.display = G5_CONFIG[g5ModalKey].custom ? 'inline-flex' : 'none';
  document.getElementById('g5ModalGroupTitle').textContent = `${G5_CONFIG[g5ModalKey].label} (${(g5Lists[g5ModalKey]||[]).length} vehicles)`;
  document.getElementById('g5ChipsBox').innerHTML = (g5Lists[g5ModalKey] || []).map((u, idx) => `
  <span class="chip">${esc(u)} <button onclick="g5Lists['${g5ModalKey}'].splice(${idx},1);saveG5Lists();renderG5Modal();reprocessG5();">×</button></span>
@@ -2502,7 +2524,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  let synced = 0;
  for (const f of files) {
  const nl = f.name.toLowerCase();
- const target = nl.includes('fuel') || nl.includes('water') ? 'Fuel_Water' : nl.includes('sabic') ? 'SABIC' : nl.includes('sat') ? 'Satellite' : nl.includes('small') || nl.includes('car') ? 'Small_Car' : nl.includes('spp') ? 'SPP' : null;
+ const target = g5CustomMatch(nl) || (nl.includes('fuel') || nl.includes('water') ? 'Fuel_Water' : nl.includes('sabic') ? 'SABIC' : nl.includes('sat') ? 'Satellite' : nl.includes('small') || nl.includes('car') ? 'Small_Car' : nl.includes('spp') ? 'SPP' : null);
  if (!target) continue;
  const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
  const aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
@@ -2568,7 +2590,7 @@ function crc(u){var t=crc.t||(crc.t=Array.from({length:256},function(_,n){for(va
 function zip(fs){var en=new TextEncoder(),p=[],cd=[],off=0;fs.forEach(function(f){var n=en.encode(f.name),c=crc(f.data),s=f.data.length,h=new DataView(new ArrayBuffer(30)),d=new DataView(new ArrayBuffer(46));h.setUint32(0,0x04034b50,1);h.setUint16(4,20,1);h.setUint16(6,0x800,1);h.setUint32(14,c,1);h.setUint32(18,s,1);h.setUint32(22,s,1);h.setUint16(26,n.length,1);p.push(new Uint8Array(h.buffer),n,f.data);d.setUint32(0,0x02014b50,1);d.setUint16(4,20,1);d.setUint16(6,20,1);d.setUint16(8,0x800,1);d.setUint32(16,c,1);d.setUint32(20,s,1);d.setUint32(24,s,1);d.setUint16(28,n.length,1);d.setUint32(42,off,1);cd.push(new Uint8Array(d.buffer),n);off+=30+n.length+s});var sz=cd.reduce(function(a,x){return a+x.length},0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,1);e.setUint16(8,fs.length,1);e.setUint16(10,fs.length,1);e.setUint32(12,sz,1);e.setUint32(16,off,1);return new Blob(p.concat(cd,[new Uint8Array(e.buffer)]),{type:'application/zip'})}
 window.downloadG5All5=async function(){if(!g5MasterRows.length)return toast('Upload Master Last Update file first.');var fs=[];for(var i=0;i<G5_KEYS.length;i++){var k=G5_KEYS[i],d;if(window.ExcelJS){d=new Uint8Array(await akG5Buf([k]))}else{var x=buildG5AOA(k),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(x.aoa),x.sheetName.slice(0,31));d=new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'}))}fs.push({name:G5_CONFIG[k].fileName,data:d})}dl(zip(fs),'Al-Khaldi_5_Groups_'+(g5RefDateStr||todayStr())+'.zip')};
 /* ---- backup / restore ---- */
-var BK=['alkhaldi_fleet_5groups_v2',SK,'ak_theme_v2','ak_sat_fleet_v1','ak_avatar_v1','ak_logo_v1'];
+var BK=['alkhaldi_fleet_5groups_v2','alkhaldi_fleet_5groups_custom_v1',SK,'ak_theme_v2','ak_sat_fleet_v1','ak_avatar_v1','ak_logo_v1'];
 window.akBackup=function(){var o={_app:'AK3in1',_at:new Date().toISOString()};BK.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)o[k]=v});o.ak_master_v1=JSON.stringify(m1Master);dl(new Blob([JSON.stringify(o)],{type:'application/json'}),'AlKhaldi_Backup_'+todayStr()+'.json')};
 window.akRestore=function(e){var f=e.target.files[0];if(!f)return;f.text().then(function(s){var o=JSON.parse(s);if(o._app!=='AK3in1')return toast('Not a valid backup file.');BK.forEach(function(k){if(o[k]!==undefined)localStorage.setItem(k,o[k])});var m=o.ak_master_v1&&JSON.parse(o.ak_master_v1);if(m&&m.length)persistM1Master(m,'backup');toast('Restored. Reloading...');setTimeout(function(){location.reload()},900)}).catch(function(){toast('Invalid backup file.')})};
 /* ---- init ---- */
