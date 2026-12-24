@@ -3338,7 +3338,7 @@ $('sn_tbl').addEventListener('focusout',function(e){var t=e.target,k=t.getAttrib
   <input type="password" id="akcKey" placeholder="Gemini API key" autocomplete="off">
   <input type="text" id="akcModel" placeholder="Model (default: gemini-3.5-flash-lite)">
   <button id="akcSave">Save</button>
-  <span>Hint: Offline commands work for everyone. Gemini key stays on this device only.</span>
+  <span>Hint: Offline commands work for everyone. Shared Gemini key loads automatically after login.</span>
  </div>
  <div class="akc-msgs" id="akcMsgs"></div>
  <div class="akc-chips" id="akcChips"></div>
@@ -3941,6 +3941,47 @@ function enhanceUploads(){
   g5.insertBefore(btn,meta);g5.insertBefore(hint,meta);
  }
 }
+
+
+/* ---------- Shared Gemini key (Supabase, admin sets once) ---------- */
+var akSharedKeyLoaded=false;
+function loadSharedKey(){
+ if(akSharedKeyLoaded||!window.AKSB||!AKSB.enabled||!AKSB.sb||!AKSB.profile)return;
+ akSharedKeyLoaded=true;
+ AKSB.sb.from('app_settings').select('value').eq('key','gemini_key').maybeSingle().then(function(r){
+  if(r&&r.data&&r.data.value){
+   localStorage.setItem('ak_chat_gkey',r.data.value);
+   var inp=document.getElementById('akcKey');if(inp)inp.value=r.data.value;
+  }
+ }).catch(function(){});
+}
+function adminKeyCard(){
+ var root=document.getElementById('adminRoot');
+ if(!root||document.getElementById('akSharedKeyCard'))return;
+ if(!window.AKSB||!AKSB.profile||AKSB.profile.role!=='admin')return;
+ var card=document.createElement('div');card.id='akSharedKeyCard';
+ card.style.cssText='margin-bottom:18px;padding:14px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc';
+ card.innerHTML='<h3 style="margin:0 0 8px">AI Agent API Key</h3>'+
+  '<div style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="akSharedKeyInput" placeholder="Paste Gemini API key" style="flex:1;min-width:220px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px">'+
+  '<button type="button" id="akSharedKeySave">Save for all users</button></div>'+
+  '<span class="ak-upload-hint">Hint: Save once here. Every user gets it automatically after login.</span>'+
+  '<div id="akSharedKeyMsg" style="font-size:12px;margin-top:6px"></div>';
+ root.prepend(card);
+ AKSB.sb.from('app_settings').select('value').eq('key','gemini_key').maybeSingle().then(function(r){
+  if(r&&r.data&&r.data.value)document.getElementById('akSharedKeyInput').value=r.data.value;
+ }).catch(function(){});
+ document.getElementById('akSharedKeySave').onclick=function(){
+  var v=document.getElementById('akSharedKeyInput').value.trim(),m=document.getElementById('akSharedKeyMsg');
+  if(!v){m.textContent='Paste the key first.';return}
+  m.textContent='Saving...';
+  AKSB.sb.from('app_settings').upsert({key:'gemini_key',value:v}).then(function(r){
+   if(r.error){m.textContent='Not saved: '+r.error.message+' (run the one-time SQL first)';return}
+   localStorage.setItem('ak_chat_gkey',v);akSharedKeyLoaded=true;
+   m.textContent='Saved. All users will get it after login.';
+  });
+ };
+}
+setInterval(function(){loadSharedKey();adminKeyCard()},1500);
 
 function init(){applyPrefs();enhanceLogin();enhanceSidebar();enhanceExtras();enhanceUploads();enhanceTopbar();enhancePassword();enhanceTheme();buildPalette()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init); else init();
