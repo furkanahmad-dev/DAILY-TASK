@@ -593,8 +593,7 @@ window.AKSB = (function () {
    if (sc && sc.children.length > 1) { sc.children[0].textContent = nm; sc.children[1].textContent = A.profile.username; }
    const ch = document.querySelector('.user-profile-chip');
    if (ch) { const sp = ch.querySelector('span'); if (sp) sp.textContent = A.profile.username; ch.title = 'Logged in as ' + A.profile.username; }
-   const hideAv = A.profile.role !== 'admin' && !localStorage.getItem('ak_avatar_v1');
-   document.querySelectorAll('.sb-user-card img, .user-profile-chip img').forEach(i => { i.style.display = hideAv ? 'none' : ''; });
+   if (window.akSetAvatar) akSetAvatar();
   } catch (e) {}
   MODS.concat('adminpanel').forEach(m => { const n = document.getElementById('nav-' + m); if (n) n.style.display = A.can(m) ? '' : 'none'; });
   const first = MODS.find(A.can) || (A.can('adminpanel') ? 'adminpanel' : null);
@@ -614,7 +613,14 @@ window.AKSB = (function () {
  };
  A.signOut = () => { try { sb.auth.signOut(); } catch (e) {} A.profile = null; scan(); MODS.concat('adminpanel').forEach(m => { const n = document.getElementById('nav-' + m); if (n) n.style.display = 'none'; }); };
  A.changePass = async (np) => { const r = await sb.auth.updateUser({ password: np }); return r.error ? { ok: false, msg: r.error.message } : { ok: true }; };
- A.createUser = async (o) => {
+ A.rpcMsg = (e) => /could not find|does not exist|schema cache/i.test(e.message) ? 'Run admin_setup.sql in Supabase first' : e.message;
+  A.changeOwn = async (cur, np) => {
+   const g = await sb.auth.getUser(); const user = g.data && g.data.user; if (!user) return 'Please sign in again';
+   const tmp = window.supabase.createClient(C.url, C.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'ak-tmp' } });
+   if ((await tmp.auth.signInWithPassword({ email: user.email, password: cur })).error) return 'Current password is wrong';
+   const r = await sb.auth.updateUser({ password: np }); return r.error ? r.error.message : '';
+  };
+  A.createUser = async (o) => {
   const email = o.email || (o.username + '@ak-users.com');
   const tmp = window.supabase.createClient(C.url, C.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'ak-tmp' } });
   const r = await tmp.auth.signUp({ email: email, password: o.password, options: { data: { username: o.username, display_name: o.display_name } } });
@@ -629,12 +635,32 @@ window.AKSB = (function () {
   const r = await sb.from('profiles').select('*').order('created_at');
   const rows = r.data || [];
   const chk = (name, list) => MODS.map(m => '<label><input type="checkbox" data-m="' + m + '" ' + (list.includes(m) ? 'checked' : '') + '> ' + esc(LABEL[m]) + '</label>').join('');
-  root.innerHTML = '<h3 style="margin:0 0 10px">Add user</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:8px">' +
+  root.innerHTML = '<h3 style="margin:0 0 10px">My password</h3><div class="ak-row"><input type="password" id="myCur" placeholder="Current password" autocomplete="current-password"><input type="password" id="myNew" placeholder="New password (min 6)" autocomplete="new-password"><input type="password" id="myRep" placeholder="Repeat new password" autocomplete="new-password"><button id="myBtn">Change password</button></div><div id="myMsg" role="status" style="font-size:12px;margin-bottom:18px"></div>' +
+   '<h3 style="margin:0 0 10px">Add user</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:8px">' +
    '<input type="text" id="auUser" placeholder="username (a-z, 0-9)"><input type="text" id="auName" placeholder="display name"><input type="password" id="auPass" placeholder="password (min 6)"><input type="text" id="auMail" placeholder="email (optional)"><select id="auRole"><option value="user">User</option><option value="admin">Admin</option></select></div>' +
    '<div class="mods" id="auMods" style="margin-bottom:8px">' + chk('au', []) + '</div><button id="auCreate">Create user</button> <span id="auMsg" style="font-size:12px;margin-left:8px"></span>' +
    '<h3 style="margin:18px 0 8px">Users</h3><div class="table-wrap"><table><thead><tr><th>User</th><th>Role</th><th>Active</th><th>Modules</th><th></th></tr></thead><tbody>' +
-   rows.map(p => '<tr data-id="' + p.id + '"><td><b>' + esc(p.username) + '</b><br>' + esc(p.display_name) + '</td><td><select class="rRole"><option value="user"' + (p.role === 'user' ? ' selected' : '') + '>User</option><option value="admin"' + (p.role === 'admin' ? ' selected' : '') + '>Admin</option></select></td><td><input type="checkbox" class="rAct" ' + (p.active ? 'checked' : '') + '></td><td class="mods">' + chk('r', p.modules || []) + '</td><td><button class="rSave">Save</button> <span class="rMsg" style="font-size:11px"></span></td></tr>').join('') + '</tbody></table></div>';
-  document.getElementById('auCreate').onclick = async () => {
+   rows.map(p => '<tr data-id="' + p.id + '"><td><b>' + esc(p.username) + '</b><br>' + esc(p.display_name) + '</td><td><select class="rRole"><option value="user"' + (p.role === 'user' ? ' selected' : '') + '>User</option><option value="admin"' + (p.role === 'admin' ? ' selected' : '') + '>Admin</option></select></td><td><input type="checkbox" class="rAct" ' + (p.active ? 'checked' : '') + '></td><td class="mods">' + chk('r', p.modules || []) + '</td><td><button class="rSave">Save</button>' + (p.id === A.profile.id ? ' <small>(you)</small>' : ' <input type="password" class="rPw" placeholder="New password" autocomplete="new-password"><button class="rSet">Set password</button> <button class="rDel">Delete</button>') + ' <span class="rMsg" style="font-size:11px"></span></td></tr>').join('') + '</tbody></table></div>';
+  document.getElementById('myBtn').onclick = async () => {
+    const v = (i) => document.getElementById(i), m = v('myMsg');
+    if (v('myNew').value.length < 6) { m.textContent = 'New password must be at least 6 characters'; return; }
+    if (v('myNew').value !== v('myRep').value) { m.textContent = 'New passwords do not match'; return; }
+    m.textContent = 'Saving…'; const err = await A.changeOwn(v('myCur').value, v('myNew').value);
+    m.textContent = err || 'Password changed'; if (!err) v('myCur').value = v('myNew').value = v('myRep').value = '';
+   };
+   root.querySelectorAll('.rSet').forEach(b => b.onclick = async () => {
+    const tr = b.closest('tr'), m = tr.querySelector('.rMsg'), i = tr.querySelector('.rPw');
+    if (i.value.length < 6) { m.textContent = 'Password min 6 characters'; return; }
+    const r = await sb.rpc('admin_set_password', { target: tr.dataset.id, new_password: i.value });
+    m.textContent = r.error ? A.rpcMsg(r.error) : 'Password updated'; if (!r.error) i.value = '';
+   });
+   root.querySelectorAll('.rDel').forEach(b => b.onclick = async () => {
+    const tr = b.closest('tr'), m = tr.querySelector('.rMsg');
+    if (!confirm('Delete user "' + tr.querySelector('b').textContent + '"? This cannot be undone.')) return;
+    const r = await sb.rpc('admin_delete_user', { target: tr.dataset.id });
+    if (r.error) m.textContent = A.rpcMsg(r.error); else A.renderAdmin();
+   });
+   document.getElementById('auCreate').onclick = async () => {
    const msg = document.getElementById('auMsg'), g = (i) => document.getElementById(i).value.trim();
    const o = { username: g('auUser').toLowerCase(), display_name: g('auName'), password: document.getElementById('auPass').value, email: g('auMail'), role: g('auRole'), modules: [...document.querySelectorAll('#auMods input:checked')].map(x => x.dataset.m) };
    if (!/^[a-z0-9._-]{3,30}$/.test(o.username)) { msg.textContent = 'Username: 3-30 chars, a-z 0-9 . _ -'; return; }
@@ -654,6 +680,24 @@ window.AKSB = (function () {
  return A;
 })();
 </script>
+<style id="ak-modern">
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.card{border-radius:14px!important;box-shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px -12px rgba(15,23,42,.18)!important}
+.pill-btn,.toggle-btn,.akadm button,#loginSubmitBtn{border-radius:8px!important;font-weight:600;transition:filter .15s,transform .1s}
+.pill-btn:hover,.toggle-btn:hover,.akadm button:hover,#loginSubmitBtn:hover{filter:brightness(1.08)}
+.pill-btn:active,.akadm button:active{transform:scale(.98)}
+.nav-item{border-radius:10px!important;transition:background-color .15s}
+input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select,textarea{border-radius:8px!important}
+:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+table th{font-weight:600}
+.table-wrap{border-radius:10px}
+.sb-user-card img,.user-profile-chip img{border-radius:50%;object-fit:cover}
+.akadm .ak-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.akadm input[type=text],.akadm input[type=password],.akadm select{padding:8px 10px;border:1px solid #cbd5e1;font-size:13px}
+.akadm button{padding:8px 14px;border:0;background:#2563eb;color:#fff;cursor:pointer}
+.akadm button.rDel{background:#dc2626}
+.akadm .rPw{width:130px;margin:4px 4px 0 0}
+</style>
 </head>
 <body>
   <!-- LOGIN SCREEN OVERLAY -->
@@ -687,7 +731,10 @@ window.AKSB = (function () {
 (function(){
 var $=function(i){return document.getElementById(i)},DEF={S:'S8c8e50b42c79de077025a35114fc031ce1ba1fea4b9c7259fcbf2f0bcc424113',F:'F1719766083'},USER='furkan_ahmad',AV="data:image/jpeg;base64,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",fails=0,it;
 async function H(s){s='AK3in1|'+s;try{if(window.crypto&&crypto.subtle){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return 'S'+Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}}catch(e){}var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return 'F'+h}
-function setAv(){var u=localStorage.getItem('ak_avatar_v1')||AV;document.querySelectorAll('img[data-avatar]').forEach(function(i){i.src=u})}
+function avUser(){var p=window.AKSB&&AKSB.profile;return p?p.username:USER}
+window.akAvKey=function(){return 'ak_avatar_v1_'+avUser()};
+function initials(n){var t=String(n).split(/[\s._-]+/).filter(Boolean).slice(0,2).map(function(w){return w[0].toUpperCase()}).join(''),h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="hsl('+h+',55%,42%)"/><text x="32" y="41" font-family="Arial" font-size="26" font-weight="700" fill="#fff" text-anchor="middle">'+t.replace(/[&<>]/g,'')+'</text></svg>')}
+function setAv(){var p=window.AKSB&&AKSB.profile,n=avUser(),u=localStorage.getItem('ak_avatar_v1_'+n)||(n===USER?(localStorage.getItem('ak_avatar_v1')||AV):initials((p&&p.display_name)||n));document.querySelectorAll('img[data-avatar], .sb-user-card img, .user-profile-chip img').forEach(function(i){i.src=u;i.style.display=''})}
 window.akSetAvatar=setAv;setAv();document.addEventListener('DOMContentLoaded',setAv);
 function unlock(on){var o=$('loginOverlay');if(!o)return;o.classList.toggle('unlocked',on);o.style.display=on?'none':'flex'}
 window.akUnlock=unlock;
@@ -845,9 +892,9 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
 <div class="module-view" id="adminpanel"><div class="card akadm" id="adminRoot" style="padding:16px">Admin panel loads after Supabase login.</div><div class="card akadm" id="akDrvCard" style="padding:16px;margin-top:14px">
 <h3 style="margin:0 0 6px"><i class="fa-solid fa-id-card"></i> Driver Final Data <span class="badge" id="akDrvBadge">0 Drivers</span></h3>
 <div id="akDrvInfo" style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:8px">No driver data yet.</div>
-<div class="hint" style="margin-bottom:8px">Driver details ki saari alag-alag files ek saath select karo — final list ban jaayegi, aur (tick ho to) <b>Master Vehicle</b> bhi apne-aap update ho jaayega.</div>
+<div class="hint" style="margin-bottom:8px">Select all the separate driver detail files together to build the final list. If ticked, the <b>Master Vehicle</b> file is updated automatically too.</div>
 <input type="file" class="file-box" id="akDrvInput" accept=".xlsx,.xls,.csv" multiple />
-<label style="display:flex;gap:6px;align-items:center;font-size:12px;margin:8px 0"><input type="checkbox" id="akDrvToMaster" checked> Master Vehicle file bhi update karo (same upload se)</label>
+<label style="display:flex;gap:6px;align-items:center;font-size:12px;margin:8px 0"><input type="checkbox" id="akDrvToMaster" checked> Also update the Master Vehicle file (from the same upload)</label>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
 <button class="pill-btn success" onclick="akDrvDownload()">Download Final Driver List (.xlsx)</button>
 <button class="pill-btn" onclick="akDrvPushMaster()">Final List &rarr; Master</button>
@@ -856,19 +903,19 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
 <div class="module-view" id="mod5">
  <div class="card">
   <div class="toolbar">
-   <div class="toolbar-left"><span class="hint" style="margin:0">Master Last Update file (<b>Unit Name • Location • Sensors</b>) upload karo — har gaadi ke <b>saare sensors</b> alag-alag columns mein aa jaayenge.</span></div>
+   <div class="toolbar-left"><span class="hint" style="margin:0">Upload the Master Last Update file (<b>Unit Name • Location • Sensors</b>). <b>All sensors</b> of each vehicle appear in separate columns.</span></div>
    <div class="toolbar-right"><button class="pill-btn success" id="sn_dl" type="button" disabled><i class="fa-solid fa-file-arrow-down"></i> Download Sensor Table (.xlsx)</button></div>
   </div>
   <input type="file" class="file-box" id="sn_file" accept=".xlsx,.xls,.csv" />
   <div class="hint" id="sn_info" style="margin:6px 0 0;min-height:14px"></div>
   <div id="sn_ctl" style="display:none">
-   <h3 style="margin:14px 0 6px">Columns chuno</h3>
+   <h3 style="margin:14px 0 6px">Choose columns</h3>
    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <button class="pill-btn" id="sn_all" type="button">All</button>
     <button class="pill-btn" id="sn_none" type="button">None</button>
     <button class="pill-btn" id="sn_fix" type="button">Door / Plate / Location only</button>
-    <label style="font-size:12px;font-weight:700">Cell format: <select id="sn_fmt" class="ctrl-input"><option value="vt" selected>Value (time) &nbsp;— OFF (5 days before)</option><option value="nvt">Naam : Value (time) &nbsp;— Acc : OFF (5 days before)</option><option value="v">Sirf Value</option><option value="n">Sirf number (unit header mein)</option></select></label>
-    <label style="font-size:12px;font-weight:700;cursor:pointer"><input type="checkbox" id="sn_age" /> Time ka alag column bhi</label>
+    <label style="font-size:12px;font-weight:700">Cell format: <select id="sn_fmt" class="ctrl-input"><option value="vt" selected>Value (time) &nbsp;— OFF (5 days before)</option><option value="nvt">Name : Value (time) &nbsp;— Acc : OFF (5 days before)</option><option value="v">Value only</option><option value="n">Number only (unit in header)</option></select></label>
+    <label style="font-size:12px;font-weight:700;cursor:pointer"><input type="checkbox" id="sn_age" /> Separate time column too</label>
    </div>
    <div class="sn-chips" id="sn_chips"></div>
    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0">
@@ -876,7 +923,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
     <button class="pill-btn" id="sn_prev" type="button">&lsaquo;</button><span class="hint" id="sn_pg" style="margin:0"></span><button class="pill-btn" id="sn_next" type="button">&rsaquo;</button>
    </div>
    <div class="table-wrap" style="max-height:60vh;overflow:auto"><table id="sn_tbl"></table></div>
-   <div class="hint" style="margin-top:8px">Header aur kisi bhi cell par click karke edit karo. Download mein sirf chune hue columns aur saari gaadiyan aati hain.</div>
+   <div class="hint" style="margin-top:8px">Click a header or any cell to edit. The download includes only the selected columns, for all vehicles.</div>
   </div>
  </div>
 </div>
@@ -1077,7 +1124,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <button class="pill-btn" onclick="openG5Modal()">
  <i class="fa-solid fa-pen-to-square"></i> Edit Vehicle Lists (<span id="g5TotalSavedBadge">0</span>)
  </button>
- <button class="pill-btn primary" onclick="openG5NewGroup()" title="Naya project / group add karo">
+ <button class="pill-btn primary" onclick="openG5NewGroup()" title="Add a new project / group">
  <i class="fa-solid fa-plus"></i> Add New Group
  </button>
  </div>
@@ -1242,9 +1289,9 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <label style="font-size:12px;font-weight:700;">Group / Project Name</label>
  <input type="text" id="g5NewName" class="ctrl-input" maxlength="40" style="width:100%;margin:4px 0 10px;" placeholder="e.g. Aramco Project" oninput="g5NewPreview()" onkeydown="if(event.key==='Enter'){event.preventDefault();createG5Group();}" />
  <label style="font-size:12px;font-weight:700;">Vehicles (optional)</label>
- <textarea id="g5NewUnits" rows="4" class="ctrl-input" style="width:100%;margin:4px 0 6px;font-family:monospace;" placeholder="Vehicle units paste karo (one per line ya comma separated). Baad mein bhi add kar sakte ho."></textarea>
+ <textarea id="g5NewUnits" rows="4" class="ctrl-input" style="width:100%;margin:4px 0 6px;font-family:monospace;" placeholder="Paste vehicle units (one per line or comma separated). You can add more later."></textarea>
  <div class="hint" style="margin:0 0 4px;">Excel file name: <b id="g5NewFile">-</b></div>
- <div class="hint" style="margin:0;">Report format Fuel / SABIC / SPP jaisa hi hoga (Unit, Last Update, Update Status, Remark, Reason, Action, Acc, Battery).</div>
+ <div class="hint" style="margin:0;">Report format is the same as Fuel / SABIC / SPP (Unit, Last Update, Update Status, Remark, Reason, Action, Acc, Battery).</div>
  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
  <button class="pill-btn" onclick="closeModal('g5NewModal')">Cancel</button>
  <button class="pill-btn success" onclick="createG5Group()"><i class="fa-solid fa-plus"></i> Create Group</button>
@@ -1487,7 +1534,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
   return out;
  }
  function akDrvKey(o) { return normKey(o.door) || normKey(o.plate) || ('id:' + akDrvN(o.id)); }
- function akDrvSave() { try { localStorage.setItem(AK_DRV_KEY, JSON.stringify(akDrv)); } catch (e) { toast('Browser storage full - list download kar lo'); } }
+ function akDrvSave() { try { localStorage.setItem(AK_DRV_KEY, JSON.stringify(akDrv)); } catch (e) { toast('Browser storage is full. Please download the list.'); } }
  function akDrvRender(msg) {
   const b = document.getElementById('akDrvBadge'); if (!b) return;
   b.textContent = akDrv.length + ' Drivers'; b.className = akDrv.length ? 'badge ok' : 'badge';
@@ -1509,14 +1556,14 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
   toast('Master updated: ' + upd + ' updated, ' + add + ' new');
  }
  function akDrvDownload() {
-  if (!akDrv.length) { toast('Pehle driver files upload karo'); return; }
+  if (!akDrv.length) { toast('Upload the driver files first'); return; }
   const extras = []; akDrv.forEach(o => Object.keys(o.extra || {}).forEach(k => { if (!extras.includes(k)) extras.push(k); }));
   const rows = akDrv.map(o => { const r = { 'DOOR NO.': o.door, 'PLATE': o.plate, 'ID': o.id, 'NAME': o.name, 'PROJECT': o.project, 'CONTACT': o.contact }; extras.forEach(k => r[k] = (o.extra || {})[k] || ''); return r; });
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'FINAL');
   XLSX.writeFile(wb, 'FINAL_DRIVER_LIST_' + todayStr() + '.xlsx');
  }
- function akDrvClear() { if (!confirm('Final driver list clear karni hai? (Master delete nahi hoga)')) return; akDrv = []; akDrvSave(); akDrvRender(); }
+ function akDrvClear() { if (!confirm('Clear the final driver list? (Master will not be deleted)')) return; akDrv = []; akDrvSave(); akDrvRender(); }
  (function () {
   const wire = () => {
    const inp = document.getElementById('akDrvInput'); if (!inp) return;
@@ -2240,7 +2287,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  function createG5Group() {
  const label = g5SanLabel(document.getElementById('g5NewName').value);
  if (!label) return toast('Group ka naam likho.');
- if (G5_KEYS.some(k => G5_CONFIG[k].label.toLowerCase() === label.toLowerCase())) return toast('Ye group pehle se hai: ' + label);
+ if (G5_KEYS.some(k => G5_CONFIG[k].label.toLowerCase() === label.toLowerCase())) return toast('This group already exists: ' + label);
  const base = 'C_' + (label.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'Group');
  let key = base, n = 2;
  while (G5_KEYS.includes(key) || g5Lists[key] !== undefined) key = base + '_' + (n++);
@@ -2251,7 +2298,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  g5ActiveKey = key; g5ModalKey = key;
  closeModal('g5NewModal');
  g5RefreshAll();
- toast(`Group "${label}" add ho gaya${tokens.length ? ' (' + g5Lists[key].length + ' vehicles)' : ''}.`);
+ toast(`Group "${label}" added${tokens.length ? ' (' + g5Lists[key].length + ' vehicles)' : ''}.`);
  if (!tokens.length && !document.getElementById('g5Modal').classList.contains('open')) openG5Modal(key);
  }
  function renameG5Group() {
@@ -2259,20 +2306,20 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  if (!c || !c.custom) return;
  const nv = g5SanLabel(prompt('Group ka naya naam:', c.label) || '');
  if (!nv || nv === c.label) return;
- if (G5_KEYS.some(x => x !== k && G5_CONFIG[x].label.toLowerCase() === nv.toLowerCase())) return toast('Ye naam pehle se hai: ' + nv);
+ if (G5_KEYS.some(x => x !== k && G5_CONFIG[x].label.toLowerCase() === nv.toLowerCase())) return toast('This name already exists: ' + nv);
  c.label = nv; c.fileName = g5FileFor(nv); c.sheetName = g5UniqueSheet(nv, k);
- saveG5Custom(); g5RefreshAll(); toast('Group rename ho gaya.');
+ saveG5Custom(); g5RefreshAll(); toast('Group renamed.');
  }
  function deleteG5Group() {
  const k = g5ModalKey, c = G5_CONFIG[k];
  if (!c || !c.custom) return;
- if (!confirm(`"${c.label}" group aur uski ${(g5Lists[k] || []).length} vehicles delete karni hain?`)) return;
+ if (!confirm(`Delete the "${c.label}" group and its ${(g5Lists[k] || []).length} vehicles?`)) return;
  const i = G5_KEYS.indexOf(k); if (i > -1) G5_KEYS.splice(i, 1);
  delete G5_CONFIG[k]; delete g5Lists[k]; delete g5Reports[k];
  saveG5Custom(); saveG5Lists();
  if (g5ActiveKey === k) g5ActiveKey = G5_KEYS[0];
  g5ModalKey = g5ActiveKey;
- g5RefreshAll(); toast('Group delete ho gaya.');
+ g5RefreshAll(); toast('Group deleted.');
  }
 
  function loadG5Lists() {
@@ -2485,7 +2532,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  <button class="pill-btn ${g5ActiveKey===k?'primary':''}" onclick="g5ActiveKey='${k}';renderG5Kpis();renderG5Tabs();renderG5Table();">
  ${G5_CONFIG[k].label} (${(g5Lists[k]||[]).length})
  </button>
- `).join('') + `<button class="pill-btn success" onclick="openG5NewGroup()" title="Naya group add karo"><i class="fa-solid fa-plus"></i> New Group</button>`;
+ `).join('') + `<button class="pill-btn success" onclick="openG5NewGroup()" title="Add a new group"><i class="fa-solid fa-plus"></i> New Group</button>`;
  document.getElementById('g5BtnCurrent').textContent = `Download ${G5_CONFIG[g5ActiveKey].fileName}`;
  g5UpdateLabels();
  }
@@ -2677,7 +2724,7 @@ function applyT(){var r=document.documentElement.style,c=T.c;r.setProperty('--bg
 window.akPreset=function(n){T.c=P[n].slice();applyT();sync()};
 window.akResetTheme=function(){T={mode:'classic',c:P.Midnight.slice(),font:"'Segoe UI', Tahoma, sans-serif",scale:1,dense:0};applyT();sync()};
 window.openThemeModal=function(){sync();$('themeModal').classList.add('open')};
-window.akImg=function(e,kind){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var i=new Image();i.onload=function(){var s=kind==='logo'?96:160,c=document.createElement('canvas');c.width=c.height=s;var m=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,s,s);var u=c.toDataURL('image/jpeg',.85);try{localStorage.setItem(kind==='logo'?'ak_logo_v1':'ak_avatar_v1',u)}catch(x){}kind==='logo'?logo():akSetAvatar()};i.src=r.result};r.readAsDataURL(f)};
+window.akImg=function(e,kind){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var i=new Image();i.onload=function(){var s=kind==='logo'?96:160,c=document.createElement('canvas');c.width=c.height=s;var m=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,s,s);var u=c.toDataURL('image/jpeg',.85);try{localStorage.setItem(kind==='logo'?'ak_logo_v1':akAvKey(),u)}catch(x){}kind==='logo'?logo():akSetAvatar()};i.src=r.result};r.readAsDataURL(f)};
 function logo(){var u=localStorage.getItem('ak_logo_v1');if(u)$('tcLogoBox').innerHTML='<img src="'+u+'" alt="Logo">'}
 /* ---- remember non-daily settings ---- */
 var SK='ak_settings_v2',IDS=['m1DefaultFollower','m1DefaultReceiver','m1FuelStationFilter','satFirstSlotHour','satNSlots','satStoppedAfter','satTwoHrGap','satLongGapSlots','g5ThresholdHrs','g5ActionMode','g5SameDateCheck'],curMod='mod1';
@@ -3000,7 +3047,7 @@ function renderTable(shipCount,matchedCount){
   generatedRows.forEach((row,ri)=>{
     const tr=document.createElement('tr');
     if(row._matched)tr.className='mov-row';
-    if(row._partial){tr.classList.add('partial-row');tr.title='Movement data poori trip cover nahi karta - distance check karo';}
+    if(row._partial){tr.classList.add('partial-row');tr.title='Movement data does not cover the full trip. Check the distance.';}
     SRC_HEADERS.forEach(col=>{
       const td=document.createElement('td');
       if(editable.has(col)){
@@ -3074,10 +3121,10 @@ function fmt(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDa
 function load(buf){
  var wb=XLSX.read(new Uint8Array(buf),{type:'array',cellDates:true}),aoa=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''}),hi=-1;
  for(var i=0;i<Math.min(aoa.length,20)&&hi<0;i++)if((aoa[i]||[]).some(function(v){return /^(unit name|unit)$/i.test(String(v).trim())}))hi=i;
- if(hi<0)return toast("'Unit Name' header nahi mila.");
+ if(hi<0)return toast("'Unit Name' header not found.");
  var H=aoa[hi].map(function(v){return String(v).trim().toLowerCase()}),ix=function(f){return H.findIndex(f)};
  var ci={u:ix(function(h){return h==='unit name'||h==='unit'}),l:ix(function(h){return h==='location'||h==='address'}),t:ix(function(h){return h==='last update'||h==='last message'}),st:ix(function(h){return h==='status'}),s:ix(function(h){return h.indexOf('sensor')>-1})};
- if(ci.s<0)return toast("'Sensors' column nahi mila.");
+ if(ci.s<0)return toast("'Sensors' column not found.");
  var M={},rows=[];
  for(var r=hi+1;r<aoa.length;r++){var row=aoa[r]||[],un=String(row[ci.u]==null?'':row[ci.u]).trim();if(!un)continue;
   var dm=un.match(/^\s*([^-\s]+)\s*-\s*(.+)$/),lv=ci.t>=0?row[ci.t]:'',d=(lv&&typeof parseSatTimestamp==='function')?parseSatTimestamp(lv):null;
@@ -3113,7 +3160,7 @@ function render(){
  $('sn_pg').textContent='Page '+(SN.pg+1)+' / '+pages+' • '+f.length+' rows • '+cs.length+' columns'}
 function saveBuf(buf,name){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1500)}
 async function dl(){
- var cs=cols();if(!SN.rows.length||!cs.length)return toast('Pehle file upload karo aur kam se kam ek column chuno.');
+ var cs=cols();if(!SN.rows.length||!cs.length)return toast('Upload a file and choose at least one column.');
  var hdr=cs.map(label),data=SN.rows.map(function(r){return cs.map(function(c){var v=get(r,c);if(c.t==='v'&&typeof v==='string'&&/^-?\d+(\.\d+)?$/.test(v.trim()))return Number(v);return v})}),name='Al-Khaldi_Sensor_Table_'+todayStr()+'.xlsx';
  if(!window.ExcelJS){var wb2=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb2,XLSX.utils.aoa_to_sheet([hdr].concat(data)),'Sensors');XLSX.writeFile(wb2,name);return}
  var wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Sensors'),thin={style:'thin',color:{argb:'FF000000'}},bd={top:thin,left:thin,bottom:thin,right:thin},w=hdr.map(function(x){return Math.min(Math.max(String(x).length+3,10),45)});
@@ -3122,7 +3169,7 @@ async function dl(){
  for(var r=1;r<=data.length+1;r++)for(var c=1;c<=cs.length;c++){var cell=ws.getCell(r,c);cell.border=bd;cell.alignment={vertical:'middle'};
   if(r===1){cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1A237E'}};cell.font={name:'Calibri',size:11,bold:true,color:{argb:'FFFFFFFF'}}}}
  ws.views=[{state:'frozen',ySplit:1}];
- saveBuf(await wb.xlsx.writeBuffer(),name);toast('Sensor table download ho rahi hai…')}
+ saveBuf(await wb.xlsx.writeBuffer(),name);toast('Downloading sensor table…')}
 $('sn_file').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(ev){try{load(ev.target.result)}catch(x){toast('Sensor file error: '+x.message)}};rd.readAsArrayBuffer(f)});
 $('sn_chips').addEventListener('change',function(e){var k=e.target.getAttribute('data-k');if(k){SN.sel[k]=e.target.checked;render()}});
 function setAll(fn){Object.keys(SN.sel).forEach(function(k){SN.sel[k]=fn(k)});chips();render()}
@@ -3181,7 +3228,7 @@ $('sn_tbl').addEventListener('focusout',function(e){var t=e.target,k=t.getAttrib
   <input type="password" id="akcKey" placeholder="Gemini API key" autocomplete="off">
   <input type="text" id="akcModel" placeholder="Model (default: gemini-3.5-flash-lite)">
   <button id="akcSave">Save</button>
-  <span>Key sirf is browser ke localStorage mein rehti hai. Gemini tabhi use hota hai jab offline command/search se jawab na mile — tab sirf data summary + matched rows bheje jaate hain.</span>
+  <span>The key stays only in this browser’s localStorage. Gemini is used only when offline commands/search cannot answer, and then only a data summary and matched rows are sent.</span>
  </div>
  <div class="akc-msgs" id="akcMsgs"></div>
  <div class="akc-chips" id="akcChips"></div>
