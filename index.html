@@ -3514,5 +3514,87 @@ function loadDashFrame(modId) {
  } catch (e) { console.error('Dashboard load failed', e); fr.removeAttribute('data-loaded'); }
 }
 </script>
+
+<style id="ak-ui">
+body[data-ui=neumorphic]{--ub:#e0e5ec;--uc:#e0e5ec;--ui:#3d4654;--us:#e0e5ec;--usi:#4a5466;--ua:linear-gradient(145deg,#6b86ff,#3a55d6);--uai:#fff;--ush:7px 7px 14px rgba(163,177,198,.65),-7px -7px 14px rgba(255,255,255,.9);--uin:inset 4px 4px 8px rgba(163,177,198,.65),inset -4px -4px 8px rgba(255,255,255,.9)}
+body[data-ui=skeuomorphic]{--ub:linear-gradient(160deg,#e8dcc8,#bfa37c);--uc:#f6efdf;--ui:#4a3a26;--us:linear-gradient(180deg,#f4ead6,#c9b28a);--usi:#4a3a26;--ua:linear-gradient(180deg,#ffe9b8,#f2b64f 48%,#d98e26 52%,#f7cd7d);--uai:#4a2f08}
+body[data-ui=dark-soft]{--ub:#14161d;--uc:#1b1e28;--ui:#e8eaf2;--us:#1b1e28;--usi:#c9cde0;--ua:linear-gradient(145deg,#454d68,#2b3145);--uai:#fff;--ush:6px 6px 14px #0b0d12,-5px -5px 12px #242836;--uin:inset 4px 4px 9px #0b0d12,inset -4px -4px 9px #242836}
+body[data-ui=frosted]{--ub:linear-gradient(150deg,#7ec8f7,#4a7de2 55%,#7a5fd0);--uc:rgba(255,255,255,.9);--ui:#1d2f55;--us:rgba(255,255,255,.26);--usi:#fff;--ua:linear-gradient(180deg,#fff,#dbe8ff);--uai:#1d3a75}
+body[data-ui=chrome]{--ub:linear-gradient(165deg,#f2f4f7,#c3ccd8 55%,#e8ecf1);--uc:#f8fafc;--ui:#2c3646;--us:linear-gradient(180deg,#fdfefe,#c9d3df 42%,#a9b7c8 52%,#e6ecf3);--usi:#22304a;--ua:linear-gradient(180deg,#fff,#dfe7f0 34%,#7e93ad 50%,#c8d5e4 58%,#fff);--uai:#14213a}
+body[data-ui=acrylic]{--ub:linear-gradient(140deg,#2b1b5e,#5b2ea6 48%,#b03a8c);--uc:rgba(255,255,255,.93);--ui:#2b1b5e;--us:rgba(255,255,255,.14);--usi:#fff;--ua:linear-gradient(160deg,#9a5be0,#c0469a);--uai:#fff}
+body[data-ui=clay]{--ub:#f1eafd;--uc:#fff;--ui:#4a3a6b;--us:#fff;--usi:#4a3a6b;--ua:linear-gradient(160deg,#b794f4,#8a63d8);--uai:#fff;--ush:8px 8px 18px rgba(122,90,180,.25),inset -3px -3px 8px rgba(122,90,180,.15)}
+body[data-ui=candy]{--ub:linear-gradient(155deg,#ffe3f1,#ff9ecb);--uc:#fff5fa;--ui:#7a1f4d;--us:rgba(255,255,255,.72);--usi:#7a1f4d;--ua:linear-gradient(180deg,#ff9ecb,#f24d9c 55%,#e0337f);--uai:#fff}
+body[data-ui=inflatable]{--ub:linear-gradient(170deg,#bfe9ff,#4aa8ec);--uc:#f2faff;--ui:#144a75;--us:linear-gradient(180deg,#fff,#d6f0ff);--usi:#144a75;--ua:radial-gradient(130% 160% at 50% 0,#a8ddff,#3d9be8 55%,#1f78c8);--uai:#fff}
+body[data-ui]{--ush:0 8px 22px rgba(20,30,60,.18);--uin:inset 0 2px 6px rgba(20,30,60,.18);font-family:Poppins,system-ui,"Segoe UI",sans-serif}
+body[data-ui=neumorphic]{--ush:7px 7px 14px rgba(163,177,198,.65),-7px -7px 14px rgba(255,255,255,.9);--uin:inset 4px 4px 8px rgba(163,177,198,.65),inset -4px -4px 8px rgba(255,255,255,.9)}
+body[data-ui=dark-soft]{--ush:6px 6px 14px #0b0d12,-5px -5px 12px #242836;--uin:inset 4px 4px 9px #0b0d12,inset -4px -4px 9px #242836}
+body[data-ui=clay]{--ush:8px 8px 18px rgba(122,90,180,.25),inset -3px -3px 8px rgba(122,90,180,.15)}
+body[data-ui],body[data-ui] .main-area{background:var(--ub)!important}
+body[data-ui] .main-area{color:var(--ui)}
+body[data-ui] .sidebar{background:var(--us)!important;color:var(--usi)!important;backdrop-filter:blur(14px)}
+body[data-ui] .sidebar :is(.sb-title h2,.sb-title span,.sb-section-label,.nav-item div,.nav-item i,.sb-user-card div,.sb-btn){color:var(--usi)!important}
+body[data-ui] .sidebar .sb-user-card,body[data-ui] .sidebar .sb-btn{background:transparent!important;box-shadow:var(--ush);border-color:transparent!important}
+body[data-ui] .sidebar .nav-item{border-radius:18px;border-color:transparent}
+body[data-ui] .sidebar .nav-item.active{background:var(--ua)!important;box-shadow:var(--ush)}
+body[data-ui] .sidebar .nav-item.active :is(div,i){color:var(--uai)!important}
+body[data-ui] :is(.topbar,.card){background:var(--uc)!important;color:var(--ui);border-color:transparent!important;border-radius:22px!important;box-shadow:var(--ush)!important}
+body[data-ui] :is(.card h3,.card label,.topbar h1,.topbar h2){color:var(--ui)}
+body[data-ui] :is(.pill-btn,.sub-tab){border-radius:999px!important;border:0!important;box-shadow:var(--ush)}
+body[data-ui] :is(.pill-btn:not(.primary):not(.success),.sub-tab:not(.active)){background:var(--uc)!important;color:var(--ui)!important}
+body[data-ui] :is(.pill-btn.primary,.sub-tab.active){background:var(--ua)!important;color:var(--uai)!important}
+body[data-ui] .ctrl-input{background:var(--uc)!important;color:var(--ui)!important;border-color:transparent!important;border-radius:14px!important;box-shadow:var(--uin)}
+.ui-pick{display:flex;flex-wrap:wrap;gap:6px;padding:8px}
+.ui-pick button{border:1px solid rgba(128,140,165,.45);border-radius:999px;padding:5px 10px;font:600 11px Poppins,system-ui,sans-serif;background:rgba(255,255,255,.14);color:inherit;cursor:pointer}
+.ui-pick button.on{background:#4f6df5;color:#fff;border-color:transparent}
+.sidebar{overflow-y:auto}.sidebar.collapsed .ui-pick{display:none}
+#loginOverlay{flex-direction:column;overflow:auto;gap:14px}
+body[data-ui] #loginOverlay{background:var(--ub)!important}
+body[data-ui] #loginOverlay .login-card{background:var(--uc)!important;border:0;border-radius:36px;box-shadow:var(--ush);padding:40px 34px;margin:auto}
+body[data-ui] #loginOverlay .login-card :is(div,label){color:var(--ui)!important}
+body[data-ui] #loginOverlay .login-field input{min-height:52px;border:0!important;border-radius:18px;background:var(--uc)!important;color:var(--ui);box-shadow:var(--uin)}
+body[data-ui] #loginOverlay .login-submit-btn{min-height:52px;border:0;border-radius:18px!important;background:var(--ua)!important;color:var(--uai);box-shadow:var(--ush)}
+body[data-ui] #loginOverlay .login-error{color:#d6455b!important}
+#loginOverlay .ui-pick{justify-content:center;max-width:440px;margin-bottom:auto;color:var(--usi,#333)}
+</style>
+<script>
+(function(){
+var N={neumorphic:'Neumorphic',skeuomorphic:'Skeuomorphic','dark-soft':'Dark soft',frosted:'Frosted',chrome:'Chrome',acrylic:'Acrylic',clay:'Clay',candy:'Candy',inflatable:'Inflatable',original:'Original'},added=false;
+function set(k){var b=document.body;if(!N[k])k='neumorphic';
+ if(k==='original')b.removeAttribute('data-ui');else b.setAttribute('data-ui',k);
+ if(k==='dark-soft'){if(!b.classList.contains('dark')){b.classList.add('dark');added=true}}else if(added){b.classList.remove('dark');added=false}
+ try{localStorage.setItem('ak_ui_style',k)}catch(e){}
+ document.querySelectorAll('.ui-pick button').forEach(function(x){x.classList.toggle('on',x.dataset.k===k)})}
+function pick(host){if(!host)return;var d=document.createElement('div');d.className='ui-pick';
+ Object.keys(N).forEach(function(k){var x=document.createElement('button');x.type='button';x.dataset.k=k;x.textContent=N[k];x.onclick=function(){set(k)};d.appendChild(x)});host.appendChild(d)}
+var k;try{k=localStorage.getItem('ak_ui_style')}catch(e){}set(k||'neumorphic');
+
+/* Shared Gemini key: admin saves once in Supabase, every logged-in user receives it */
+var sb=window.AKSB&&AKSB.sb,cfg=document.getElementById('akcCfg'),box=document.getElementById('akcCfgBox');
+if(!sb)return;
+if(cfg)cfg.style.display='none';if(box)box.style.display='none';
+var ap=document.getElementById('adminpanel'),c=document.createElement('div');c.className='card akadm';c.style.padding='16px';
+c.innerHTML='<h3>Gemini API key (sab users ke liye)</h3><input type="password" id="gKey" placeholder="Gemini API key" autocomplete="off"> <button id="gSave">Save for everyone</button> <span id="gMsg"></span>';
+ap.appendChild(c);
+var sc=document.createElement('div');sc.className='card akadm';sc.style.padding='16px';
+sc.innerHTML='<h3>Design style (sab users ke liye)</h3><span id="sMsg"></span>';ap.appendChild(sc);pick(sc);set(document.body.getAttribute('data-ui')||'original');
+var sm=sc.querySelector('#sMsg');
+sc.querySelector('.ui-pick').addEventListener('click',async function(e){var k=e.target.dataset.k;if(!k)return;
+ var r=await sb.from('app_settings').upsert({key:'ui_style',value:k});sm.textContent=r.error?'✖ '+r.error.message:'✔ Saved'});
+var inp=c.querySelector('#gKey'),msg=c.querySelector('#gMsg');
+async function sync(){var st=await sb.from('app_settings').select('value').eq('key','ui_style').maybeSingle();
+ if(!st.error)set(st.data?st.data.value:'neumorphic');
+ var r=await sb.from('app_settings').select('value').eq('key','gemini_key').maybeSingle();
+ if(r.error){msg.textContent='Setup pending: SQL file Supabase mein run karein';inp.value=localStorage.getItem('ak_chat_gkey')||'';return}
+ if(r.data){localStorage.setItem('ak_chat_gkey',r.data.value);inp.value=r.data.value}
+ else{inp.value=localStorage.getItem('ak_chat_gkey')||'';msg.textContent=inp.value?'Save dabayein taaki sabko mile':''}
+ var a=document.getElementById('akcKey');if(a)a.value=localStorage.getItem('ak_chat_gkey')||''}
+c.querySelector('#gSave').onclick=async function(){var v=inp.value.trim();
+ var r=v?await sb.from('app_settings').upsert({key:'gemini_key',value:v}):await sb.from('app_settings').delete().eq('key','gemini_key');
+ if(r.error){msg.textContent='✖ '+r.error.message;return}
+ if(v)localStorage.setItem('ak_chat_gkey',v);else localStorage.removeItem('ak_chat_gkey');msg.textContent='✔ Saved'};
+sb.auth.onAuthStateChange(function(ev,sess){setTimeout(function(){
+ if(ev==='SIGNED_OUT'){localStorage.removeItem('ak_chat_gkey');inp.value=''}else if(sess)sync()},0)});
+})();
+</script>
 </body>
 </html>
