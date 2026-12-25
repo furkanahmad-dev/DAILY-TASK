@@ -743,15 +743,19 @@ window.handlePortalLogin=function(e){
  var err=$('loginErrorMsg'),lu=+localStorage.getItem('ak_lock_until')||0;
  if(Date.now()<lu){err.textContent='Too many attempts. Wait '+Math.ceil((lu-Date.now())/1000)+'s.';return false}
  var u=$('loginUsername').value.trim().toLowerCase(),p=$('loginPassword').value;
- if(window.AKSB&&AKSB.enabled){err.textContent='Signing in...';AKSB.login(u,p).then(function(r){if(r.ok){fails=0;err.textContent='';unlock(true);arm();if(window.toast)toast('Welcome, '+r.name+'!')}else{fails++;if(fails>=5){fails=0;localStorage.setItem('ak_lock_until',Date.now()+30000);err.textContent='Too many attempts. Locked for 30s.'}else err.textContent=r.msg}});return false}
+ if(window.AKSB&&AKSB.enabled){err.textContent='Signing in...';AKSB.login(u,p).then(function(r){if(r.ok){fails=0;err.textContent='';localStorage.removeItem('ak_last');unlock(true);arm();if(window.toast)toast('Welcome, '+r.name+'!')}else{fails++;if(fails>=5){fails=0;localStorage.setItem('ak_lock_until',Date.now()+30000);err.textContent='Too many attempts. Locked for 30s.'}else err.textContent=r.msg}});return false}
  H(p).then(function(h){
   var want=localStorage.getItem('ak_auth_hash')||DEF[h[0]];
-  if(u===USER&&h===want){fails=0;err.textContent='';try{sessionStorage.setItem('ak_3in1_auth_ok','1')}catch(x){}unlock(true);arm();if(window.toast)toast('Welcome back, Furkan Ahmad!')}
+  if(u===USER&&h===want){fails=0;err.textContent='';try{sessionStorage.setItem('ak_3in1_auth_ok','1');localStorage.removeItem('ak_last')}catch(x){}unlock(true);arm();if(window.toast)toast('Welcome back, Furkan Ahmad!')}
   else{fails++;if(fails>=5){fails=0;localStorage.setItem('ak_lock_until',Date.now()+30000);err.textContent='Too many attempts. Locked for 30s.'}else err.textContent='Invalid username or password ('+(5-fails)+' tries left).'}
  });
  return false};
-window.lockPortalNow=function(){if(window.AKSB&&AKSB.enabled)AKSB.signOut();try{sessionStorage.removeItem('ak_3in1_auth_ok')}catch(x){}$('loginUsername').value='';$('loginPassword').value='';$('loginErrorMsg').textContent='';clearTimeout(it);unlock(false)};
-function arm(){clearTimeout(it);var m=+(localStorage.getItem('ak_idle_min')||15);if(m>0&&sessionStorage.getItem('ak_3in1_auth_ok')==='1')it=setTimeout(window.lockPortalNow,m*60000)}
+window.lockPortalNow=function(){if(window.akcReset)akcReset();try{localStorage.removeItem('ak_last')}catch(x){}if(window.AKSB&&AKSB.enabled)AKSB.signOut();try{sessionStorage.removeItem('ak_3in1_auth_ok')}catch(x){}$('loginUsername').value='';$('loginPassword').value='';$('loginErrorMsg').textContent='';clearTimeout(it);unlock(false)};
+function idleMs(){var v=localStorage.getItem('ak_idle_min');return(v===null?15:+v)*60000}
+function arm(){clearTimeout(it);var o=$('loginOverlay'),m=idleMs();if(!o||!o.classList.contains('unlocked')||!(m>0))return;
+ var last=+localStorage.getItem('ak_last')||0;if(last&&Date.now()-last>m){window.lockPortalNow();return}
+ localStorage.setItem('ak_last',Date.now());it=setTimeout(expire,m)}
+function expire(){var left=(+localStorage.getItem('ak_last')||0)+idleMs()-Date.now();if(left>0)it=setTimeout(expire,left);else window.lockPortalNow()}
 window.akArm=arm;['mousemove','keydown','click','touchstart'].forEach(function(e){addEventListener(e,arm,{passive:true})});
 window.akChangePass=async function(){var p=$('secNewPass').value;if(window.AKSB&&AKSB.enabled){if(p.length<6)return toast('Password must be at least 6 characters.');var rr=await AKSB.changePass(p);$('secNewPass').value='';return toast(rr.ok?'Password changed.':rr.msg)}if(p.length<6)return toast('Password must be at least 6 characters.');localStorage.setItem('ak_auth_hash',await H(p));$('secNewPass').value='';toast('Password changed.')};
 try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==='1'){unlock(true);arm()}}catch(x){}
@@ -3365,6 +3369,11 @@ function parse(raw){
 function can(m){return!(window.AKSB&&AKSB.enabled)||AKSB.can(m)}
 var NEEDM={m1tab:'mod1',station:'mod1',g5grp:'mod3',g5flt:'mod3',thr:'mod3',sat:'mod2'};
 function needMod(a){if(a.t==='mod')return a.v;if(a.t==='export')return{notif:'mod1',fuel:'mod1',master:'mod1',sat:'mod2',jmp:'mod4'}[a.v]||'mod3';return NEEDM[a.t]||null}
+var EXM={mod1:['export notification','Export notification'],mod2:['open satellite module','Open satellite'],mod3:['show not updated','Not updated dikhao'],mod4:['open source file','Source file kholo']};
+function mine(){return Object.keys(EXM).filter(can)}
+function hello(){var ex=['dark mode'].concat(mine().map(function(m){return EXM[m][0]})).map(function(x){return'“'+x+'”'}).join(', ');
+ var f=can('mod1')||can('mod3')||can('mod4');
+ return[['Hi! I am your Ops Assistant. Try: ',' or search a door/plate number.'],['Hi! Main aapka Ops Assistant hoon. Try karein: ',' ya door/plate number search karein.'],['नमस्ते! मैं आपका Ops Assistant हूँ। आज़माएँ: ',' या डोर/प्लेट नंबर खोजें।'],['مرحباً! أنا مساعدك. جرّب: ',' أو ابحث برقم الباب أو اللوحة.']][IX[lang]].map(function(t,i){return i?(f?t:'.'):t}).join(ex)}
 /* ---- offline data search ---- */
 function find(tk){
  var q=tk.map(nk).filter(Boolean);if(!q.length)return null;
@@ -3390,7 +3399,7 @@ function run(a){
  var v=a.v;
  var nm=needMod(a);if(nm&&!can(nm))return{m:h(L('noacc'))};
  try{switch(a.t){
- case'help':return{m:h(L('hi'))};
+ case'help':return{m:h(hello())};
  case'who':return{m:h(L('who'))};
  case'theme':if(!/^(dark|light|classic)$/.test(v))break;$('thMode').value=v;fire('thMode','change');return{m:h(L('theme',[v]))};
  case'preset':var pn=PN[String(v).toLowerCase()];if(!pn)break;akPreset(pn);return{m:h(L('theme',[pn]))};
@@ -3425,7 +3434,7 @@ function run(a){
 async function gem(text){
  var key=localStorage.getItem('ak_chat_gkey');if(!key)return null;
  var model=localStorage.getItem('ak_chat_gmodel_auto')||localStorage.getItem('ak_chat_gmodel')||'gemini-3.5-flash-lite';
- var sys='You are the assistant inside the Al-Khaldi Logistics Operations Suite dashboard (fleet notifications, fuel calling, satellite signal follow-up, 5-group last update, JMP source file). Reply in the language of the latest user message: '+LN[lang]+'. Keep replies short. If asked who designed, built or created this dashboard, answer: Furkan Ahmad, IVMS Coordinator at Al Khaldi Logistics. Answer ONLY from the data below; never invent numbers. Respond with JSON only: {"reply":string,"actions":[]}. Add actions ONLY if the user asks to control the dashboard. Allowed actions: {"t":"theme","v":"dark|light|classic"}, {"t":"preset","v":"Midnight|Ocean|Emerald|Royal|Sunset|Rose|Slate|Carbon"}, {"t":"mod","v":"mod1|mod2|mod3|mod4"}, {"t":"m1tab","v":"notif|fuel|master"}, {"t":"g5grp","v":"Fuel_Water|SABIC|Satellite|Small_Car|SPP"}, {"t":"g5flt","v":"ALL|NOT_UPDATED|UPDATED"}, {"t":"station","v":"ALL|FUELWAY|PETRO APP"}, {"t":"sat","v":"DAY|NIGHT|24HR"}, {"t":"tfilter","v":"search text"}, {"t":"export","v":"notif|fuel|master|sat|g5one|g5all|g5combined|jmp"}.\nDashboard data:\n'+sumLines().join('\n')+(lastHits?'\nMatched rows:\n'+lastHits:'');
+ var sys='You are the assistant inside the Al-Khaldi Logistics Operations Suite dashboard. This user can ONLY use these modules: '+([].map.call(document.querySelectorAll('.sidebar .nav-item[id^="nav-mod"]'),function(n){var id=n.id.slice(4),t=n.querySelector('.hide-collapsed > div');return can(id)&&t?id+' = '+t.textContent.trim():null}).filter(Boolean).join('; ')||'none')+'. Never mention, offer or give information about any other module. Reply in the language of the latest user message: '+LN[lang]+'. Keep replies short. If asked who designed, built or created this dashboard, answer: Furkan Ahmad, IVMS Coordinator at Al Khaldi Logistics. Answer ONLY from the data below; never invent numbers. Respond with JSON only: {"reply":string,"actions":[]}. Add actions ONLY if the user asks to control the dashboard. Allowed actions: {"t":"theme","v":"dark|light|classic"}, {"t":"preset","v":"Midnight|Ocean|Emerald|Royal|Sunset|Rose|Slate|Carbon"}, {"t":"mod","v":"one of the allowed module ids"}, {"t":"m1tab","v":"notif|fuel|master"}, {"t":"g5grp","v":"Fuel_Water|SABIC|Satellite|Small_Car|SPP"}, {"t":"g5flt","v":"ALL|NOT_UPDATED|UPDATED"}, {"t":"station","v":"ALL|FUELWAY|PETRO APP"}, {"t":"sat","v":"DAY|NIGHT|24HR"}, {"t":"tfilter","v":"search text"}, {"t":"export","v":"notif|fuel|master|sat|g5one|g5all|g5combined|jmp"}.\nDashboard data:\n'+sumLines().join('\n')+(lastHits?'\nMatched rows:\n'+lastHits:'');
  var bd=JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:CH.slice(-8).concat([{role:'user',parts:[{text:text}]}]),generationConfig:{responseMimeType:'application/json',temperature:.3}}),U='https://generativelanguage.googleapis.com/v1beta/models',call=async function(mm){var rr=await fetch(U+'/'+encodeURIComponent(mm)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:bd});return{r:rr,j:await rr.json()}};
  var x=await call(model),r=x.r,j=x.j;
  if(!r.ok&&/no longer available|not found|not supported|deprecated/i.test((j.error&&j.error.message)||'')){
@@ -3452,7 +3461,7 @@ function add(role,html,ln){var m=document.createElement('div');m.className='akc-
 function speak(t){try{if(!ttsOn||!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t.slice(0,400));u.lang={en:'en-IN',hl:'en-IN',hi:'hi-IN',ar:'ar-SA'}[lang];speechSynthesis.speak(u)}catch(e){}}
 function reply(html,voice){var m=add('bot',html,lang);if(voice)speak(m.textContent);return m}
 function setUi(){$('akcInp').placeholder=L('ph');$('akcPanel').dir=lang==='ar'?'rtl':'ltr';
- $('akcChips').innerHTML=CHIPS[lang].map(function(c){return'<button>'+h(c)+'</button>'}).join('');
+ $('akcChips').innerHTML=CHIPS[lang].filter(function(c,i){return i===0||(i===1?can('mod3'):mine().length>0)}).map(function(c){return'<button>'+h(c)+'</button>'}).join('');
  [].forEach.call($('akcChips').children,function(b){b.onclick=function(){send(b.textContent)}})}
 async function send(raw,voice){
  raw=(raw||'').trim();if(!raw)return;
@@ -3464,14 +3473,14 @@ async function send(raw,voice){
  var local=R2.length&&!R2.every(function(x){return x.none});
  if(local){reply(R2.map(function(x){return x.m}).join('<br>'),voice);return}
  var key=localStorage.getItem('ak_chat_gkey');
- if(!key){reply(R2.length&&!R2[0].soft?R2[0].m:h(L('unk')),voice);return}
+ if(!key){reply(R2.length&&!R2[0].soft?R2[0].m:h(can('mod1')?L('unk'):hello()),voice);return}
  var tp=reply(h(L('think')));
  try{var g=await gem(raw);CH.push({role:'user',parts:[{text:raw}]},{role:'model',parts:[{text:g.reply||''}]});
   var extra=(g.actions||[]).slice(0,4).map(run).filter(Boolean).map(function(x){return x.m});
   tp.remove();reply(h(g.reply||L('ok'))+(extra.length?'<small>'+extra.join('<br>')+'</small>':''),voice)}
  catch(e){tp.remove();reply(h(L('gerr')+e.message),voice)}}
 function open(on){var p=$('akcPanel');p.classList.toggle('open',on);p.setAttribute('aria-hidden',!on);
- if(on){if(!greeted){greeted=true;setUi();reply(h(L('hi')))}$('akcInp').focus()}}
+ if(on){if(!greeted){greeted=true;setUi();reply(h(hello()))}$('akcInp').focus()}}
 /* ---- voice ---- */
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false;
 function mic(){
@@ -3490,6 +3499,7 @@ $('akcSend').onclick=function(){send($('akcInp').value)};
 $('akcInp').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();send(this.value)}});
 $('akcMic').onclick=mic;
 $('akcClr').onclick=function(){$('akcMsgs').innerHTML='';CH=[];greeted=false;open(true)};
+window.akcReset=function(){$('akcMsgs').innerHTML='';CH=[];lastHits='';greeted=false;$('akcPanel').classList.remove('open');setUi()};
 $('akcTts').onclick=function(){ttsOn=!ttsOn;localStorage.setItem('ak_chat_tts',ttsOn?'1':'0');this.style.opacity=ttsOn?1:.45;if(!ttsOn)try{speechSynthesis.cancel()}catch(e){}};
 $('akcTts').style.opacity=ttsOn?1:.45;
 $('akcCfg').onclick=function(){$('akcCfgBox').classList.toggle('open')};
