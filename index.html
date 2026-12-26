@@ -3069,9 +3069,12 @@ function renderTable(shipCount,matchedCount){
 
 function downloadExcel(){
   if(!generatedRows.length)return;
-  const textFields=new Set(['Serial No.','Driver 1 Badge No.','Driver 2 Badge No.','Shipment No.','Total waybills']);
-  const out=generatedRows.map(r=>{const c={};SRC_HEADERS.forEach(h=>{c[h]=textFields.has(h)?String(r[h]??''):r[h];});return c;});
-  const ws=XLSX.utils.json_to_sheet(out,{header:SRC_HEADERS}),wb=XLSX.utils.book_new();
+  const textFields=new Set(['Driver 1 Badge No.','Driver 2 Badge No.','Shipment No.','Total waybills']);
+  const dateFields=new Set(['Dispatch Date','LP Arrival Date','DP Arrival Date','Base Arrival Date']);
+  const toDate=v=>{if(v instanceof Date)return v;const m=String(v||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?new Date(+m[3],+m[1]-1,+m[2]):(v??'');};
+  const out=generatedRows.map(r=>{const c={};SRC_HEADERS.forEach(h=>{c[h]=h==='Serial No.'?(Number(r[h])||r[h]):dateFields.has(h)?toDate(r[h]):textFields.has(h)?String(r[h]??''):r[h];});return c;});
+  const ws=XLSX.utils.json_to_sheet(out,{header:SRC_HEADERS,cellDates:true}),wb=XLSX.utils.book_new();
+  SRC_HEADERS.forEach((h,ci)=>{if(!dateFields.has(h))return;for(let ri=1;ri<=out.length;ri++){const cell=ws[XLSX.utils.encode_cell({r:ri,c:ci})];if(cell&&cell.t==='d')cell.z='m/d/yyyy';}});
   XLSX.utils.book_append_sheet(wb,ws,'data');
   XLSX.writeFile(wb,`Source File ${$('jm_baseDateSelect').value||'Export'}.xlsx`);
 }
