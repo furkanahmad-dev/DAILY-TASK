@@ -3322,7 +3322,7 @@ $('sn_tbl').addEventListener('focusout',function(e){var t=e.target,k=t.getAttrib
  <div class="akc-msgs" id="akcMsgs"></div>
  <div class="akc-chips" id="akcChips"></div>
  <div class="akc-in">
-  <select id="akcVl" title="Voice language" style="display:none;"><option value="en-IN">EN / Hinglish</option><option value="hi-IN">हिन्दी</option><option value="ar-SA">العربية</option></select>
+  <select id="akcVl" title="Language"><option value="en-IN">EN / Hinglish</option><option value="hi-IN">हिन्दी</option><option value="ar-SA">العربية</option></select>
   <button id="akcMic" style="display:none;"></button>
   <input id="akcInp" dir="auto" autocomplete="off">
   <button id="akcSend" title="Send">➤</button>
@@ -3376,7 +3376,7 @@ exp:R('export|download|save as|nikal|निकाल|डाउनलोड|ए�
 comb:R('combined|5.?in.?1|ek file|एक फाइल|ملف واحد'),
 all5:R('all ?5|all files|all five|सभी ?5|सारी|كل الملفات'),
 dark:R('\\bdark|डार्क|अंधेर|andhera|داكن|ليلي|مظلم|ظلام'),
-light:R('\\blight\\b|लाइट|उजाल|ujala|فاتح|نهاري|مضيء|सफेद'),
+light:R('\\blight\\b|\\bलाइट\\b|उजाला|ujala|فاتح|نهاري|مضيء|सफेद'),
 classic:R('classic|क्लासिक|كلاسيك'),
 themeW:R('theme|\\bmode\\b|थीम|मोड|रंग|\\brang\\b|colou?r|مظهر|ثيم|وضع|لون'),
 settings:R('setting|सेटिंग|اعدادات|اعداد'),
@@ -3593,7 +3593,8 @@ $('akcTts').style.opacity=ttsOn?1:.45;
 $('akcCfg').onclick=function(){$('akcCfgBox').classList.toggle('open')};
 $('akcKey').value=localStorage.getItem('ak_chat_gkey')||'';$('akcModel').value=localStorage.getItem('ak_chat_gmodel')||'';
 $('akcSave').onclick=function(){var k=$('akcKey').value.trim(),m=$('akcModel').value.trim();k?localStorage.setItem('ak_chat_gkey',k):localStorage.removeItem('ak_chat_gkey');m?localStorage.setItem('ak_chat_gmodel',m):localStorage.removeItem('ak_chat_gmodel');localStorage.removeItem('ak_chat_gmodel_auto');$('akcCfgBox').classList.remove('open');toast(k?'Gemini key saved.':'Gemini key removed.')};
-$('akcVl').value=localStorage.getItem('ak_chat_vl')||'en-IN';$('akcVl').onchange=function(){localStorage.setItem('ak_chat_vl',this.value)};
+$('akcVl').value=localStorage.getItem('ak_chat_vl')||'en-IN';lang={'en-IN':'hl','hi-IN':'hi','ar-SA':'ar'}[$('akcVl').value]||'hl';setUi();
+$('akcVl').onchange=function(){localStorage.setItem('ak_chat_vl',this.value);lang={'en-IN':'hl','hi-IN':'hi','ar-SA':'ar'}[this.value]||'hl';setUi();add('bot',h(hello()))};
 addEventListener('keydown',function(e){if(e.altKey&&e.key.toLowerCase()==='c'){e.preventDefault();open(!$('akcPanel').classList.contains('open'))}else if(e.key==='Escape')open(false)});
 setUi();
 })();
