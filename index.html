@@ -3695,10 +3695,5 @@ sb.auth.onAuthStateChange(function(ev,sess){setTimeout(function(){
  if(ev==='SIGNED_OUT'){localStorage.removeItem('ak_chat_gkey');inp.value=''}else if(sess)sync()},0)});
 })();
 </script>
-<button id="akDarkToggle" onclick="akToggleDark()" title="Dark / Light" style="position:fixed;right:14px;bottom:14px;z-index:9999;padding:10px 14px;border-radius:999px;border:1px solid #334155;background:#0f172a;color:#fff;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3);">Dark</button>
-<script>
-function akToggleDark(){ var dark=!document.body.classList.contains('dark'); document.body.classList.toggle('dark',dark); var sel=document.getElementById('thMode'); if(sel){sel.value=dark?'dark':'classic'; sel.dispatchEvent(new Event('change'));} try{localStorage.setItem('ak_dark_toggle',dark?'1':'0')}catch(e){} document.getElementById('akDarkToggle').textContent=dark?'Light':'Dark'; }
-try{ if(localStorage.getItem('ak_dark_toggle')==='1'){document.body.classList.add('dark'); document.getElementById('akDarkToggle').textContent='Light';} }catch(e){}
-</script>
 </body>
 </html>
