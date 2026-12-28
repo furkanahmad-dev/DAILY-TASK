@@ -2799,7 +2799,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
 var $=function(i){return document.getElementById(i)};
 function dl(b,n){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1500)}
 window.akFmt=function(v){if(typeof v==='string')return v;var d=parseSatTimestamp(v);return d?d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds()):''};
-window.satLabel=function(h,n){var p={DAY:[8,11],NIGHT:[19,11],'24HR':[0,24]}[satCurrentMode];return p&&p[0]===h&&p[1]===n?satCurrentMode:'CUSTOM'};
+window.satLabel=function(h,n){var p={DAY:[7,12],NIGHT:[19,12],'24HR':[0,24]}[satCurrentMode];return p&&p[0]===h&&p[1]===n?satCurrentMode:'CUSTOM'};
 /* ---- theme ---- */
 var P={Midnight:['#0f172a','#1e1b4b','#2563eb','#06b6d4'],Ocean:['#0c4a6e','#1e3a8a','#0284c7','#22d3ee'],Emerald:['#134e4a','#0f172a','#059669','#34d399'],Royal:['#311042','#1e1b4b','#7c3aed','#ec4899'],Sunset:['#7c2d12','#1f1147','#ea580c','#fbbf24'],Rose:['#4c0519','#1e1b4b','#e11d48','#fb7185'],Slate:['#1e293b','#334155','#475569','#94a3b8'],Carbon:['#18181b','#27272a','#52525b','#a1a1aa']};
 var T={mode:'classic',c:P.Midnight.slice(),font:"'Segoe UI', Tahoma, sans-serif",scale:1,dense:0};
@@ -3308,9 +3308,9 @@ $('sn_tbl').addEventListener('focusout',function(e){var t=e.target,k=t.getAttrib
 @media(max-width:520px){#akcPanel{right:12px;bottom:80px}}
 </style>
 
-<div id="akcFab" title="Assistant (Alt+C)"><i class="fa-solid fa-comments"></i></div>
+<div id="akcFab" title="Faris — Assistant (Alt+C)"><i class="fa-solid fa-robot"></i></div>
 <div id="akcPanel" aria-hidden="true">
- <div class="akc-head"><b>🤖 Private Assistant</b><span class="akc-sp"></span>
+ <div class="akc-head"><b>🤖 Faris</b> <small style="opacity:.75">Al-Khaldi Assistant</small><span class="akc-sp"></span>
   <button id="akcTts" title="Voice reply">🔊</button><button id="akcCfg" title="Gemini API">⚙️</button><button id="akcClr" title="Clear">🗑️</button><button id="akcX" title="Close">✕</button></div>
  <div class="akc-cfg" id="akcCfgBox">
   <b>Gemini API (optional)</b>
@@ -3322,8 +3322,8 @@ $('sn_tbl').addEventListener('focusout',function(e){var t=e.target,k=t.getAttrib
  <div class="akc-msgs" id="akcMsgs"></div>
  <div class="akc-chips" id="akcChips"></div>
  <div class="akc-in">
-  <select id="akcVl" title="Voice language"><option value="en-IN">EN / Hinglish</option><option value="hi-IN">हिन्दी</option><option value="ar-SA">العربية</option></select>
-  <button id="akcMic" title="Voice command">🎤</button>
+  <select id="akcVl" title="Voice language" style="display:none;"><option value="en-IN">EN / Hinglish</option><option value="hi-IN">हिन्दी</option><option value="ar-SA">العربية</option></select>
+  <button id="akcMic" style="display:none;"></button>
   <input id="akcInp" dir="auto" autocomplete="off">
   <button id="akcSend" title="Send">➤</button>
  </div>
@@ -3336,7 +3336,7 @@ var $=function(i){return document.getElementById(i)};
 var lang='hl',CH=[],ttsOn=localStorage.getItem('ak_chat_tts')!=='0',greeted=false,lastHits='';
 var IX={en:0,hl:1,hi:2,ar:3},LN={en:'English',hl:'Hinglish (Hindi in Roman script)',hi:'Hindi (Devanagari)',ar:'Arabic'};
 var S={
-hi:["Hi! I am your Ops Assistant. Try: “dark mode”, “open satellite module”, “show not updated”, “export notification”, or search a door/plate number. Mic 🎤 works too.","Assalamu Alaikum! Main aapka Ops Assistant hoon. Try karo: “dark mode”, “satellite module kholo”, “not updated dikhao”, “am here to help!","नमस्ते! मैं आपका ऑप्स असिस्टेंट हूँ। कोशिश करें: “डार्क मोड”, “सैटेलाइट मॉड्यूल खोलो”, “नॉट अपडेटेड दिखाओ”, “नोटिफिकेशन एक्सपोर्ट करो”, या कोई डोर/प्लेट नंबर खोजें। 🎤 भी चलता है।","مرحباً! أنا مساعد العمليات. جرّب: «الوضع الداكن»، «افتح وحدة القمر الصناعي»، «أظهر غير المحدّث»، «صدّر الإشعارات»، أو ابحث برقم الباب/اللوحة. الميكروفون 🎤 متاح أيضاً."],
+hi:["Hi! I am your Faris. Try: “dark mode”, “open satellite module”, “show not updated”, “export notification”, or search a door/plate number. ","Assalamu Alaikum! Main aapka Faris hoon. Try karo: “dark mode”, “satellite module kholo”, “not updated dikhao”, “am here to help!","नमस्ते! मैं आपका ऑप्स असिस्टेंट हूँ। कोशिश करें: “डार्क मोड”, “सैटेलाइट मॉड्यूल खोलो”, “नॉट अपडेटेड दिखाओ”, “नोटिफिकेशन एक्सपोर्ट करो”, या कोई डोर/प्लेट नंबर खोजें।  भी चलता है।","مرحباً! أنا مساعد العمليات. جرّب: «الوضع الداكن»، «افتح وحدة القمر الصناعي»، «أظهر غير المحدّث»، «صدّر الإشعارات»، أو ابحث برقم الباب/اللوحة. الميكروفون  متاح أيضاً."],
 who:["This dashboard was designed by Furkan Ahmad, IVMS Coordinator at Al Khaldi Logistics.","Is dashboard ko Furkan Ahmad ne design kiya hai — IVMS Coordinator, Al Khaldi Logistics.","इस डैशबोर्ड को फुरकान अहमद ने डिज़ाइन किया है — IVMS कोऑर्डिनेटर, अल खालदी लॉजिस्टिक्स।","صمّم هذه اللوحة فرقان أحمد، منسّق IVMS في الخالدي للوجستيات."],
 noacc:["You do not have access to that module.","Is module ka access aapko nahi diya gaya.","आपको इस मॉड्यूल का एक्सेस नहीं है।","ليس لديك صلاحية الوصول إلى هذه الوحدة."],
 ok:["Done ✅","Ho gaya ✅","हो गया ✅","تم ✅"],
@@ -3356,7 +3356,7 @@ sum:["Master: {0} vehicles • Notifications: {1} • Fuel bills: {2} ({3} L)","
 g5l:["{0}: {1} total • {2} updated • {3} not updated","{0}: {1} total • {2} updated • {3} not updated","{0}: कुल {1} • {2} अपडेटेड • {3} नॉट अपडेटेड","{0}: الإجمالي {1} • محدّث {2} • غير محدّث {3}"],
 nog5:["5-Group data not loaded yet.","5-Group data abhi load nahi hai.","5-ग्रुप डेटा अभी लोड नहीं है।","بيانات المجموعات الخمس غير محمّلة بعد."],
 clr:["Filters cleared","Filters hata diye","फ़िल्टर हटा दिए","تمت إزالة الفلاتر"],
-ph:["Type or tap 🎤…","Likho ya 🎤 dabao…","लिखें या 🎤 दबाएँ…","اكتب أو اضغط 🎤…"]};
+ph:["Type or tap …","Likho ya  dabao…","लिखें या  दबाएँ…","اكتب أو اضغط …"]};
 var CHIPS={en:['Dark mode','Show not updated','Export current','Summary'],hl:['Dark mode','Not updated dikhao','Export karo','Summary'],hi:['डार्क मोड','नॉट अपडेटेड दिखाओ','एक्सपोर्ट करो','सारांश'],ar:['الوضع الداكن','أظهر غير المحدث','تصدير','ملخص']};
 function L(k,a){var s=S[k][IX[lang]];(a||[]).forEach(function(v,i){s=s.split('{'+i+'}').join(v)});return s}
 function h(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -3414,6 +3414,8 @@ function dflt(c){return c==='mod2'?'sat':c==='mod3'?'g5one':c==='mod4'?'jmp':vis
 /* ---- command parser -> action list (null = not a command) ---- */
 function parse(raw){
  var t=nz(raw),A=[],cur=curMod(),w=t.split(/\s+/).length,T=function(k){return K[k].test(t)},tg=tgt(t);
+ if(/\b(kya|kitna|kitne|kab|kaun|kahan|kyun|what|when|who|where|why|how)\b|क्या|कितना|कब|कौन|कहाँ/.test(t)&&/shift|time|samay|समय|शिफ्ट/.test(t))return[{t:'say',v:'Day shift: subah 7:00 se shaam 7:00 tak. Night shift: shaam 7:00 se subah 7:00 tak.'}];
+ if(/\b(kya|kitna|kitne|kab|kaun|kahan|kyun|what|when|who|where|why|how)\b|क्या|कितना|कब|कौन|कहाँ/.test(t)&&!/\b(lagao|laga|karo|kar do|kholo|dikhao|export|download|search|dhundo)\b/.test(t))return null;
  if(T('help')||(T('hi')&&w<4))return[{t:'help'}];
  if(T('who'))return[{t:'who'}];
   if(T('openW')&&!T('exp')){if(/follow.?up|notification dashboard|alert dashboard/.test(t))return[{t:'mod',v:'mod6'}];if(/call receiving|fuel dashboard|receiving dashboard/.test(t))return[{t:'mod',v:'mod7'}]}
@@ -3458,7 +3460,7 @@ var EXM={mod1:['export notification','Export notification'],mod2:['open satellit
 function mine(){return Object.keys(EXM).filter(can)}
 function hello(){var ex=['dark mode'].concat(mine().map(function(m){return EXM[m][0]})).map(function(x){return'“'+x+'”'}).join(', ');
  var f=can('mod1')||can('mod3')||can('mod4');
- return[['Hi! I am your Ops Assistant. Try: ',' or search a door/plate number.'],['Hi! Main aapka Ops Assistant hoon. Try karein: ',' ya door/plate number search karein.'],['नमस्ते! मैं आपका Ops Assistant हूँ। आज़माएँ: ',' या डोर/प्लेट नंबर खोजें।'],['مرحباً! أنا مساعدك. جرّب: ',' أو ابحث برقم الباب أو اللوحة.']][IX[lang]].map(function(t,i){return i?(f?t:'.'):t}).join(ex)}
+ return[['Hi! I am your Faris. Try: ',' or search a door/plate number.'],['Hi! Main aapka Faris hoon. Try karein: ',' ya door/plate number search karein.'],['नमस्ते! मैं आपका Faris हूँ। आज़माएँ: ',' या डोर/प्लेट नंबर खोजें।'],['مرحباً! أنا مساعدك. جرّب: ',' أو ابحث برقم الباب أو اللوحة.']][IX[lang]].map(function(t,i){return i?(f?t:'.'):t}).join(ex)}
 /* ---- offline data search ---- */
 function find(tk){
  var q=tk.map(nk).filter(Boolean);if(!q.length)return null;
@@ -3484,6 +3486,7 @@ function run(a){
  var v=a.v;
  var nm=needMod(a);if(nm&&!can(nm))return{m:h(L('noacc'))};
  try{switch(a.t){
+ case'say':return{m:h(v)};
  case'help':return{m:h(hello())};
  case'who':return{m:h(L('who'))};
  case'theme':if(!/^(dark|light|classic)$/.test(v))break;$('thMode').value=v;fire('thMode','change');return{m:h(L('theme',[v]))};
@@ -3574,7 +3577,7 @@ function mic(){
  rec=new SR();rec.lang=$('akcVl').value;rec.interimResults=true;rec.maxAlternatives=1;
  rec.onstart=function(){listening=true;$('akcMic').classList.add('on');$('akcInp').placeholder=L('listen')};
  rec.onresult=function(e){var s='';for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;$('akcInp').value=s};
- rec.onerror=function(e){reply(h('🎤 '+e.error))};
+ rec.onerror=function(e){reply(h(' '+e.error))};
  rec.onend=function(){listening=false;$('akcMic').classList.remove('on');setUi();var v=$('akcInp').value.trim();if(v)send(v,true)};
  rec.start()}
 /* ---- wiring ---- */
