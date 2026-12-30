@@ -1086,7 +1086,8 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  </div>
  <button class="pill-btn primary" onclick="satSetDayShift()">Day Shift 7 AM to 7 PM</button>
  <button class="pill-btn primary" onclick="satSetYesterdayNight()">Night Shift 7 PM to 7 AM</button>
- <p class="hint" style="margin:0;width:100%;">Hint: Select date range, then upload Excel. Report will be made for this range only. Leave empty for auto mode.</p>
+ <button class="pill-btn success" onclick="satApplyFilter()">Apply Filter</button>
+ <p class="hint" style="margin:0;width:100%;">Hint: Upload Excel once, then select FROM/TO and Day/Night and click Apply Filter. Only the selected date data will show.</p>
  </div>
  <div class="grid-5">
  <div>
@@ -2110,7 +2111,10 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
  applySatPreset('NIGHT');
  toast('Date range set: Yesterday 7 PM to today 7 AM. Now upload Excel.');
  }
- async function handleSatFile(file) {
+ let SAT_LAST_FILE=null;
+function satApplyFilter(){ if(!SAT_LAST_FILE) return toast('First upload multi-sensor Excel.'); handleSatFile(SAT_LAST_FILE); }
+async function handleSatFile(file) {
+ SAT_LAST_FILE=file;
  let FIRST_SLOT_HOUR = Math.min(23, Math.max(0, parseInt(document.getElementById('satFirstSlotHour').value, 10) || 0));
  let N_SLOTS = Math.min(24, Math.max(1, parseInt(document.getElementById('satNSlots').value, 10) || 1));
  const STOPPED_AFTER_HRS = (parseFloat(document.getElementById('satStoppedAfter').value) || 3);
@@ -2268,7 +2272,7 @@ try{if(!(window.AKSB&&AKSB.enabled)&&sessionStorage.getItem('ak_3in1_auth_ok')==
 
  [11, 20, 10, 17, 16, 28].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
  for (let c = 7; c < 7 + N_SLOTS; c++) ws.getColumn(c).width = 10;
- ws.views = [{ state: 'frozen', xSplit: 6, ySplit: 1 }];
+ 
 
  const outName = `SATELLITE_SIGNAL_FOLLOW-UP_${satCurrentMode}_${startDate.getFullYear()}-${pad2(startDate.getMonth()+1)}-${pad2(startDate.getDate())}.xlsx`;
  const buffer = await wb.xlsx.writeBuffer();
