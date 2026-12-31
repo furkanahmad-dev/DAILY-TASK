@@ -2282,7 +2282,7 @@ async function handleSatFile(file) {
  const satEsc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const slotHeads = Array.from({length:N_SLOTS},(_,s)=>{ const d=new Date(wStart.getTime()+s*3600000); return pad2(d.getHours())+':00'; });
  document.getElementById('satPreview').innerHTML = '<h3 style="margin:0 0 8px;">Preview</h3><table style="border-collapse:collapse;font-size:12px;min-width:100%;"><thead><tr>' + ['UNIT','PLATE','LOCATION','STATUS','REMARK',...slotHeads].map(h=>'<th style="border:1px solid #cbd5e1;background:#92d050;padding:6px;white-space:nowrap;">'+satEsc(h)+'</th>').join('') + '</tr></thead><tbody>' + satPreviewRows.map(r=>'<tr><td style="border:1px solid #e2e8f0;padding:5px;white-space:nowrap;">'+satEsc(r.unit)+'</td><td style="border:1px solid #e2e8f0;padding:5px;">'+satEsc(r.plate)+'</td><td style="border:1px solid #e2e8f0;padding:5px;white-space:nowrap;">'+satEsc(r.loc)+'</td><td style="border:1px solid #e2e8f0;padding:5px;white-space:nowrap;font-weight:700;">'+satEsc(r.status)+'</td><td style="border:1px solid #e2e8f0;padding:5px;white-space:nowrap;">'+satEsc(r.remark)+'</td>' + r.slots.map(v=>'<td style="border:1px solid #e2e8f0;padding:5px;text-align:center;">'+satEsc(v)+'</td>').join('') + '</tr>').join('') + '</tbody></table>';
- toast('Report ready. Preview dekho, phir Download Report dabao.');
+ toast('Report ready. Check preview, then click Download Report.');
 
  document.getElementById('satKpiRow').style.display = 'grid';
  document.getElementById('satKTotal').textContent = rows.length;
@@ -2292,7 +2292,7 @@ async function handleSatFile(file) {
 
  const logBox = document.getElementById('satLogBox');
  logBox.style.display = 'block';
- logBox.textContent = `Mode : ${satCurrentMode} (Start ${pad2(FIRST_SLOT_HOUR)}:00, ${N_SLOTS} slots)\nUnits : ${rows.length} | GSM: ${counts[ST_HOURLY]} | 2-Hr: ${counts[ST_2HR]} | Not Update: ${counts[ST_STOP]}\nNo data (${noData.length}): ${noData.join(', ')}\nOrange 3+ slots (${longGaps.length}): ${longGaps.join(', ')}\nReady: ${outName} (Download Report dabane par download hoga)`;
+ logBox.textContent = `Mode : ${satCurrentMode} (Start ${pad2(FIRST_SLOT_HOUR)}:00, ${N_SLOTS} slots)\nUnits : ${rows.length} | GSM: ${counts[ST_HOURLY]} | 2-Hr: ${counts[ST_2HR]} | Not Update: ${counts[ST_STOP]}\nNo data (${noData.length}): ${noData.join(', ')}\nOrange 3+ slots (${longGaps.length}): ${longGaps.join(', ')}\nReady: ${outName} (Click Download Report to download)`;
  toast(`Generated ${outName}`);
  }
 
@@ -3174,7 +3174,7 @@ $('jm_downloadBtn').addEventListener('click',downloadExcel);
 window.akG5Buf=async function(keys){
  var wb=new ExcelJS.Workbook(),thin={style:'thin',color:{argb:'FF000000'}},bd={top:thin,left:thin,bottom:thin,right:thin};
  keys.forEach(function(k){
-  var x=buildG5AOA(k),ws=wb.addWorksheet(x.sheetName.slice(0,31)),nc=x.aoa[0].length,w=[];
+  var x=buildG5AOA(k),ws=wb.addWorksheet(x.sheetName.slice(0,31),{views:[{rightToLeft:false}]}),nc=x.aoa[0].length,w=[];
   x.aoa.forEach(function(r){ws.addRow(r)});
   x.aoa.forEach(function(r,ri){for(var c=0;c<nc;c++){var cell=ws.getCell(ri+1,c+1),len=String(r[c]==null?'':r[c]).length;w[c]=Math.max(w[c]||10,Math.min(len+3,45));
    cell.border=bd;cell.alignment={vertical:'middle'};
